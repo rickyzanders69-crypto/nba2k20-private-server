@@ -49,11 +49,56 @@ Near the end of UpdateRequest, the code calls 0x1cf2ef0 at 0x1f182e3,
 updates session members +0x1b0/+0x1b8 under a lock, destroys the pending request
 through a virtual call, clears session+0x168, then writes SUCCESS at 0x1f18330.
 This describes the reviewed completion path, not proof that later career/profile
-services accept the resulting state. The semantics of 0x1cf2ef0 are unresolved.
+services accept the resulting state. Its cache operations are mapped in the follow-up below; its consumer role remains unresolved.
 
 ## Next work
 
-Trace 0x1cf5840 and 0x1cf2ef0, identify the nested schemas and physical cache
+Continue from the parser and setup findings below, identify the nested schemas and physical cache
 routing, then design an isolated fixture experiment with a separate test profile
 and a documented rollback. Do not send invented nested data to the original game
 profile. MyCAREER and MyPARK remain unimplemented.
+
+## Follow-up: text parser and final cache setup
+
+Read-only inspection followed 0x1cf5840 through its token reader 0x1cf5070.
+The token reader checks double quotes and colon-separated names (0x1cf5102,
+0x1cf517a), handles escaped string characters (0x1cf5134..0x1cf5149), and
+references the exact literals `true`, `false`, and `null` at 0x1cf52af,
+0x1cf52f2, and 0x1cf532e. Opening/closing object and array characters adjust
+nesting state (0x1cf5357..0x1cf537b, 0x1cf546e..0x1cf54b2).
+This establishes a JSON-like text parser, not its exact conformance or the
+application's required property names. The outer structured field identifiers
+must not be confused with this parser's separate node representation.
+
+The loader uses 32-byte child slots (for example 0x1cf5a60..0x1cf5a6a) and
+checks nesting state against 0x40 at 0x1cf5bf2. These are implementation observations,
+not permissions to feed malformed or deeply nested input to the game. Full parse
+termination, duplicate-name behavior, and schema validation remain unresolved.
+
+The final call to 0x1cf2ef0 now has a reviewed continuation through its return
+at 0x1cf3094:
+
+| RVA | Observed operation | Limit |
+| --- | --- | --- |
+| 0x1cf2f38 | Locks object+0x28 | Object role still unidentified |
+| 0x1cf2f41 | Frees prior buffer at object+0x38 | Not a career-save operation established by evidence |
+| 0x1cf2f6a | Calls the reviewed delete helper with `cf.bin` and selector 0xc453733f when object+0 is nonzero | Physical destination and selector name unknown |
+| 0x1cf2fc3 | Passes supplied text to 0x1cf56c0 | Wrapper/schema behavior requires further tracing |
+| 0x1cf3003 | Calls the save helper with `cf.bin`, supplied text and length on the populated-node branch | No actual file write observed |
+| 0x1cf3022 | Allocates/copies text through 0x1ce3c40 and stores returned pointer at object+0x38 | No text contents read |
+| 0x1cf3060 | Calls 0x1cf1860 when object+0x58 is not positive | Consumer/service semantics remain unresolved |
+
+`cf.bin` is a distinct literal at RVA 0x2ac4b2c. It must not be equated with
+`PLS:fc.bin` or a Windows path without routing evidence.
+
+UpdateRequest does not inspect the result returned by 0x1cf2ef0 between the call
+at 0x1f182e3 and its final SUCCESS write at 0x1f18330. Similarly, the separate
+payload-loader error at 0x1f18154 leads through conditional diagnostics and then
+continues its loop; it is not an immediate login failure in the reviewed branch.
+Consequently a reported login SUCCESS is not evidence that every nested payload
+loaded successfully or that the cache/service initialization completed.
+
+The next concrete inspection targets are 0x1cf56c0, 0x1cf1860 and the file-service
+routing for selector 0xc453733f. A local experiment must check downstream consumers
+and cache outcomes as well as login status. No guessed response is ready for a
+live game test yet.

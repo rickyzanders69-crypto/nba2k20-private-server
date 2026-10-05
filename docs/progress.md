@@ -242,3 +242,12 @@ payload loader recognizes several text/compression signatures; its schema remain
 unresolved. Mapped the final request cleanup and SUCCESS write without claiming
 career-service readiness. See nested-login-data.md for addresses and limits.
 No game function was invoked and no cache, save or original installation was changed.
+
+## Final setup consumer checkpoint — October 5, 2026
+
+Mapped JSON-like token handling behind the separate nested loader and followed
+the final setup call into a second cf.bin cache path and a further consumer.
+The reviewed login path writes SUCCESS without inspecting that setup call's result;
+login status alone therefore cannot validate initialization. Updated
+nested-login-data.md with exact RVAs, unresolved schema/routing, and next targets.
+Read-only inspection left the game responsive; no payload was sent or files changed.
