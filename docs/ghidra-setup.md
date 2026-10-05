@@ -19,3 +19,7 @@ First analysis target: the URL at file offset 0x2978870 documented in static-ana
 Follow references to identify request construction and response parsing. Record reviewed
 findings and provenance in docs/, distinguishing static interpretation from tested behavior.
 Do not patch executable code, disable certificate validation, or export game binaries.
+
+The initial headless import is saved as `captures/ghidra-projects/NBA2K20Research.gpr`.
+Open that existing project in Ghidra to continue. Analysis is partial: see session-trace.md
+for the timeout/error, recorded import addresses, and what remains unresolved.

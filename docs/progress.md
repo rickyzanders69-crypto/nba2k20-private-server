@@ -126,3 +126,14 @@ verified before extraction. Eclipse Temurin Java 21 was installed and version ou
 verified. Ghidra launched successfully; the Java process has the window title
 "Ghidra: NO ACTIVE PROJECT". No game binary has been imported or analyzed in Ghidra
 yet. Tools remain ignored under captures/; setup is documented in ghidra-setup.md.
+
+## Ghidra import and trace checkpoint — October 5, 2026
+
+The local analysis project now contains an imported NBA2K20.exe database; import/save
+were verified. Automatic entry-point analysis timed out at 300 seconds with a function
+consistency error. A post-script located the session URL and selected WinHTTP import
+addresses but recovered no application functions. Direct-reference scans also produced
+no matches for their limited patterns. See session-trace.md for provenance and limits.
+Request/response behavior remains unknown. No original game files, saves, TLS settings,
+or routing were changed. Follow-up requires targeted call-site analysis or a documented
+runtime observation experiment rather than guessed server responses.
