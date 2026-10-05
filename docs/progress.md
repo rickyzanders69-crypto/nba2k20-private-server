@@ -164,3 +164,12 @@ initial in-memory region followed by a nested stream, using the two stored lengt
 and a position cursor. A nearby setup routine gives targeted construction leads.
 Reviewed layout and limits are in body-stream.md. No payload or credential dump was
 captured; login field schema and responses remain unknown. No game files were changed.
+
+## Construction trace correction — October 5, 2026
+
+Following the nearby setup lead identified a Content-Length collection lookup and
+numeric conversion, rather than a verified login-body buffer. The earlier constructor
+interpretation is withdrawn. Executable-section references located initialization
+of the observed embedded stream at parent+0xf8. Login-specific builder, segment values,
+and response schema remain unknown. See body-stream.md for confirmed instructions,
+limits, and the next runtime gate. Read-only sessions detached; game remained responding.

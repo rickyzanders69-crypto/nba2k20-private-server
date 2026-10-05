@@ -92,3 +92,8 @@ was captured, and raw code/log output remains ignored locally.
 Runtime-006 subsequently inspected slot 0x68 in a fresh game session. See body-stream.md
 for the two-part reader layout and construction leads. This adds code evidence, not
 body contents or a verified login schema.
+
+Runtime-007/008/009 followed the setup lead and located embedded-stream initialization
+references. The nearby setup routine must not be treated as the login constructor:
+its accessor looks up Content-Length and converts a numeric value. See body-stream.md
+for the corrected interpretation. No request payload, token, or credential was dumped.

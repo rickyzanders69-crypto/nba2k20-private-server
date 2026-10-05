@@ -49,3 +49,32 @@ The next targeted inspection should follow the construction lead and record segm
 lengths/classification for a real login without publishing values or credentials.
 No stream method was invoked by the debugger, no body bytes were dumped, and no code
 or transport result was modified. The short command script ended with qd.
+
+## Construction-lead correction — runtime-007/008/009
+
+The nearby routine at RVA 0x1f06a40 is **not established as a login constructor**.
+Following its accessor at RVA 0x1d7d870 showed a lookup of the literal
+`Content-Length` in an associated collection, followed by numeric conversion.
+Consequently its returned value cannot be treated as a body-buffer address.
+This rejects the earlier construction interpretation; the actual two-part reader
+and size method remain corroborated independently.
+
+That routine also writes a 32-bit value at stream+0x1c, overlapping the upper half
+of the qword interpreted as length at +0x18. This reinforces the need to distinguish
+stream roles and instances before applying its layout to login.
+The helper at RVA 0x1f078a0 contains cached status handling and collection lookups;
+its serialization role is not established.
+
+A read-only scan of executable sections in the running process found two RIP-relative
+references to the observed stream vtable: RVAs 0x1ef5fe3 and 0x1ef6172.
+Instruction inspection at those references showed the vtable stored into parent+0xf8,
+with parent stored at subobject+0x08 and adjacent fields zeroed. This establishes
+embedded-stream initialization sites, not login body serialization or field names.
+Only executable sections were scanned; no process-memory file was saved.
+Some earlier disassembly started within an instruction; those prefix instructions
+are excluded from interpretation. The aligned vtable-reference instructions are used.
+
+Next experiment: at the already observed network caller, verify the stream vtable
+and record the two lengths and nested-stream method addresses. Do not dump the body
+or assume this shared stream class alone identifies the login builder.
+CDB detached after all three inspections; the game was verified responding.
