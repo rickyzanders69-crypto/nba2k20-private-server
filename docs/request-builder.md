@@ -61,3 +61,21 @@ and writes buffer/length through the passed output locations.
 Follow the formatter at RVA 0x1d90e60 and alternate encoder at RVA 0x1d87100 through
 read-only code inspection. Corroborate the login's format selection before constructing
 fixtures. Prefer this non-pausing method after the runtime-010 debugger failure.
+
+## Formatter follow-up
+
+Non-pausing inspection followed RVA 0x1d90e60 into a loop over entries obtained
+through RVA 0x1cec610. It extracts a count-like value from entry+4 bits 5..30,
+uses the low five bits as a type selector (bounded by 0x13), and calls type-specific
+accessors before writing formatted output. It calls RVA 0x1d917b0 for entry names.
+Referenced literals include tab indentation and an opening array bracket.
+This is code evidence of typed formatting, not recovery of the login fields.
+
+The alternate output path at RVA 0x1d87100 computes an allocation size through
+RVA 0x1d87b50, allocates, calls RVA 0x1d871d0, and returns output buffer/length.
+Its wire representation remains unverified.
+
+The next bounded runtime check will log only the selector passed into RVA 0x1cebbd0
+and the previously observed send caller's total length, with thread IDs for correlation.
+A selector event alone may belong to another request. No payload dumps or field values
+are necessary to establish whether the login uses the JSON or alternate branch.
