@@ -57,3 +57,34 @@ recover indexed numeric wire framing, and identify the download buffer's downstr
 reader. Only then prepare response fixtures for an isolated local exchange. Record
 request/result codes and returned list structure independently from career gameplay.
 A successful download still needs save-format validation before any profile uses it.
+
+## Request-manager dispatch follow-up
+
+Manager accessor 0x1ef5550 selects one of two objects: global+0x20 when flag+0x68
+is zero, or global+0x28 otherwise. Its constructor path 0x1ef5050 constructs the
+first object through 0x1ef5670 and stores it at global+0x20 (0x1ef51f8).
+That constructor stores vtable image RVA 0x2b99c38. Reading the relocated image
+vtable's slot +0x68 gives code RVA 0x1ef7ef0. This establishes the normal constructed
+object's target; the alternate object's virtual target and active runtime selection
+were not sampled. No live object/session contents were read.
+
+The reviewed target 0x1ef7ef0 has these prerequisites before creating a request:
+
+- Internal initialized-state members must exist and receiver+0x88 must be zero.
+- Receiver+0x60 must be nonzero; zero returns error 0x4b69c76b at 0x1ef7f79.
+- Requested identifier is looked up through 0x1ef7460 at 0x1ef7fa2. A missing
+  service entry returns 0x4221af76 at 0x1ef7fb2.
+- A successful match supplies the service object to request constructor 0x1ef5f40
+  at 0x1ef800c. The concrete endpoint still depends on that entry's data.
+
+The dispatcher inserts qword fields 0x31783019 and 0x7f6cc3e0 from manager+0x60
+and +0x68, and string field 0x6051b188 from manager+0x70 at 0x1ef805a,
+0x1ef807d and 0x1ef80a0. Those members are set by the login-related call to
+0x1ef8290 described in login-service-consumer.md. Field names and credential
+semantics are unresolved. No values were extracted, fabricated, or transmitted.
+
+This connects MyCAREER request creation to the previously reviewed service
+installation path. A save-list fixture alone cannot test this prerequisite chain:
+request creation can fail before any server exchange. Next work must resolve the
+matching service entries and request construction's endpoint/method mapping, then
+verify login acceptance and service state in an isolated experiment.

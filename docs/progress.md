@@ -313,3 +313,11 @@ enumerate/download request IDs, SUCCESS checks, a capped count, and three indexe
 fields copied into 24-byte enumeration slots. No live request was invoked; endpoint
 dispatch and numeric-array framing remain unresolved. See mycareer-remote-read.md.
 No upload/delete operation, save access, or game modification occurred.
+
+## MyCAREER request dispatch checkpoint — October 5, 2026
+
+Resolved the normal constructed manager's virtual request slot to 0x1ef7ef0.
+It checks session-related state and looks up a configured service before creating
+the request. Missing state/service have distinct errors. Mapped field insertions
+without reading credential values. Alternate manager selection and endpoint mapping
+remain unresolved; no live career request ran. See mycareer-remote-read.md.
