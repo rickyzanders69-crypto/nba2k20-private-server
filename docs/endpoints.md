@@ -31,3 +31,11 @@ server response format remain unknown. Address mappings can change over time.
 The executable contains `https://nba2k20-ws.2ksports.com:20217/Session` at file offset
 0x2978870. See static-analysis.md for provenance. This corroborates the hostname/port
 and gives a candidate HTTPS path; no HTTP method, TLS behavior, or payload is verified.
+
+## Runtime request construction
+
+Runtime-002 WinHTTP observation confirmed host nba2k20-ws.2ksports.com, port 20217,
+method POST, and path /Session/login. WinHttpSendRequest declared total body length
+592 bytes on both observed sequences. The URL scheme remains supported by static
+evidence; TLS/request flags were not logged. No server reply or actual body transfer
+was established. See runtime-observation.md for argument provenance and limits.

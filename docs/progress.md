@@ -137,3 +137,12 @@ no matches for their limited patterns. See session-trace.md for provenance and l
 Request/response behavior remains unknown. No original game files, saves, TLS settings,
 or routing were changed. Follow-up requires targeted call-site analysis or a documented
 runtime observation experiment rather than guessed server responses.
+
+## Runtime request checkpoint — October 5, 2026
+
+Hardware-breakpoint observation produced two WinHTTP sequences confirming POST
+/Session/login on the recorded host/port, with 592 bytes declared as total body length.
+The second sequence appeared after the user reported selecting CONNECT. No body
+contents or server responses were recovered. The debugger was detached, breakpoints
+cleared, and the game verified as responding. See runtime-observation.md for limits.
+Next gate: establish body construction and response parsing from actual caller evidence.
