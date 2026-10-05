@@ -77,3 +77,16 @@ separately. The installer has not been launched by the agent. User installation 
 
 After Npcap installation, enumerate interfaces again and verify a short local capture
 before recording CONNECT. No game files or saves were changed and no capture was started.
+
+## Capture readiness verified — October 5, 2026
+
+After the user completed installation, the Npcap service was running and TShark
+enumerated local adapters. A three-second non-promiscuous Ethernet capture recorded
+53 packets and reported zero dropped packets. The saved capture was successfully
+exported through TShark and analyzed with the project's evidence tool: 53 metadata
+rows, 15 outbound packets, and five destination groups. These are background host
+traffic observations, not game endpoint findings. Raw capture, metadata, and report
+remain under ignored captures/; addresses and hostnames are not published.
+
+Live capture and the real-file export/report path are now verified. A timed NBA 2K20
+CONNECT attempt is still pending. No game process was found during the readiness check.

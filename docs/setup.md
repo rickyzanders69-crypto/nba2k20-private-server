@@ -55,7 +55,8 @@ Both commands restrict outputs to this project's `captures/` folder.
 
 Wireshark/TShark and Npcap are separate prerequisites for this live capture workflow.
 On this PC, TShark 4.6.8 is installed at `C:\Program Files\Wireshark\tshark.exe`.
-Npcap installation is pending. Download Npcap only from [its official site](https://npcap.com/).
+Npcap is installed and its service and local capture were verified on October 5, 2026.
+Download Npcap only from [its official site](https://npcap.com/).
 Do not add installers to Git. Complete its installer and any Windows prompts yourself.
 
 After installation, verify local adapters are available:
