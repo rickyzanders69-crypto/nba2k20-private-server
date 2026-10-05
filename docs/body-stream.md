@@ -78,3 +78,34 @@ Next experiment: at the already observed network caller, verify the stream vtabl
 and record the two lengths and nested-stream method addresses. Do not dump the body
 or assume this shared stream class alone identifies the login builder.
 CDB detached after all three inspections; the game was verified responding.
+
+## Login segment values — runtime-010
+
+After the user reported pressing Connect, the hardware breakpoint at the previously
+observed send call (RVA 0x1d97541) was hit. Selected arguments/fields recorded:
+
+| Value | Observation |
+| --- | --- |
+| Declared total | 592 bytes |
+| First segment length (+0x18) | 592 bytes |
+| Second segment length (+0x20) | 0 bytes |
+| Position (+0x28) | 0 |
+| Stream vtable RVA | 0x2b99d28 |
+| Parent vtable RVA | 0x2b99f30 |
+| Reader RVA | 0x1f06920 |
+
+This instance's total equals the first segment length; no second-segment bytes are
+required for this observed request. The parent vtable gives another code-reference
+lead for locating where the first buffer is assigned. None of these observations
+identifies serialization, field names, authentication, or a compatible response.
+This callsite is associated with the earlier login observation; the URL was not
+independently reread in this experiment. No body bytes were captured or sent by
+the debugger, and no stream method was invoked.
+
+The breakpoint command's conditional expression used unsupported MASM `&&` syntax,
+so execution paused at the caller rather than automatically logging and detaching.
+The selected readings were recovered interactively, all breakpoints cleared, and
+qd detached. The game was subsequently verified running and responding. This was
+an instrumentation error; it provides no evidence about a game/server failure.
+Future breakpoint commands must use nested conditions or an explicitly selected
+expression evaluator, with syntax checked before describing them as automatic.

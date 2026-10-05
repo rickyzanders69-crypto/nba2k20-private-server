@@ -173,3 +173,12 @@ interpretation is withdrawn. Executable-section references located initializatio
 of the observed embedded stream at parent+0xf8. Login-specific builder, segment values,
 and response schema remain unknown. See body-stream.md for confirmed instructions,
 limits, and the next runtime gate. Read-only sessions detached; game remained responding.
+
+## Login segment checkpoint — October 5, 2026
+
+Runtime-010 recorded total=592, first=592, second=0, position=0 at the observed send
+caller after the user's Connect report. The reader and stream vtable matched earlier
+observations; parent vtable RVA 0x2b99f30 is a new builder-reference lead. No payload
+contents or server response were captured. A debugger conditional syntax error briefly
+paused the game; metadata was recovered, breakpoints cleared, and debugger detached.
+The game was verified responding afterward. See body-stream.md for attribution limits.
