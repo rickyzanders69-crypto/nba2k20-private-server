@@ -12,11 +12,11 @@ content according to a selected format:
 
 | Selector | Wrapper | Decoder target | Observed behavior |
 | --- | --- | --- | --- |
-| 0xb6c95773 | 0x1cebb10 | 0x1d86840 | Called with mode 3; passes buffer to generic parser |
+| 0xb6c95773 | 0x1cebb10 | 0x1d86840 | Called with mode 3; attempts compression decoding before binary records |
 | 0x5d92c8f1 | 0x1cebb40 | 0x1d87e50 | Skips leading material, requires opening byte 0x7b (`{`), then loops over entries |
 
-The second behavior corroborates its JSON role. The first wrapper leads through
-RVA 0x1d4d0f0 to 0x1d4cd50 and a generic input parser at 0x1d4c6a0. Its complete
+The second behavior corroborates its JSON role. The first wrapper attempts compression decoding through
+RVA 0x1d4d0f0 to 0x1d4cd50 and a compression/input front end at 0x1d4c6a0, then invokes binary parser 0x1d86990. Its complete
 binary response grammar has not been recovered. The outbound restricted scalar
 fixture reader is not a complete response decoder.
 
@@ -72,3 +72,7 @@ Recover the binary input parser's framing/type mapping and inspect downstream
 service initialization. Then validate locally against code-derived fixtures and a
 correlated sample if available. No hosts, TLS settings, original files or saves
 need to change for this research. MyCAREER and MyPARK remain unavailable.
+
+
+Follow-up framing, gzip support and reviewed type markers are documented in
+response-framing.md. A bounded metadata-only inspector is tested with synthetic buffers.

@@ -1,6 +1,6 @@
 # NBA 2K20 Private Server Research
 
-Research project to investigate whether a locally hosted backend can restore private MyCAREER and MyPARK functionality. This is an initial research scaffold; no working server or verified protocol is included yet.
+Research project to investigate whether a locally hosted backend can restore private MyCAREER and MyPARK functionality. The repository contains research tools and code-derived protocol notes; no working game server or end-to-end verified login is included yet.
 
 ## Project hub
 
@@ -9,11 +9,11 @@ Research project to investigate whether a locally hosted backend can restore pri
 - [Roadmap and completion gates](docs/roadmap.md)
 - [Setup and capture procedure](docs/setup.md)
 - [Confirmed progress and limitations](docs/progress.md)
+- [Login builder](docs/login-builder.md), [response checks](docs/login-response.md), and [partial response framing](docs/response-framing.md)
 - [How to contribute](CONTRIBUTING.md)
 
 Current phase: **verify the protocol**. The attempted TCP destination is process-correlated,
-and a matching HTTPS `/Session` URL was found in the executable. Request/response behavior
-remains unknown; neither MyCAREER nor MyPARK is restored. Start with a ready issue;
+and a matching HTTPS `/Session` URL was found in the executable. Login construction, response checks, and partial binary framing are mapped from code; neither MyCAREER nor MyPARK is restored. Start with a ready issue;
 leave blocked implementation tasks until their evidence dependencies are satisfied.
 
 ## Project structure

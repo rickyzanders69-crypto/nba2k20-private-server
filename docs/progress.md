@@ -224,3 +224,12 @@ requires internal type 6 and a nonzero value; result and transport status are se
 checks. Additional structured response data is consumed. See login-response.md.
 No successful response was captured, no fabricated key was sent, and no game mode
 was unlocked. The game remained responding without a debugger attached.
+
+## Response framing checkpoint — October 5, 2026
+
+The input-front-end lead was identified as compression handling; the actual binary
+parser is RVA 0x1d86990. It uses a 16-byte record table, zero-ID terminator and payload
+references relative to the area after the table. Eight marker behaviors are documented.
+Added a bounded raw/gzip metadata inspector with synthetic malformed/reference/gzip
+checks. All 13 tests passed. See response-framing.md for unsupported types and stricter
+tool policies. No successful game response or gameplay restoration is claimed.
