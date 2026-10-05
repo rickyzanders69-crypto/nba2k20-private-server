@@ -79,3 +79,7 @@ response-framing.md. A bounded metadata-only inspector is tested with synthetic 
 
 Nested payload consumers, cache effects and remaining completion gates are mapped in
 [nested-login-data.md](nested-login-data.md).
+
+The direct nested response-to-service-manager path is mapped in
+[login-service-consumer.md](login-service-consumer.md). This branch is service
+configuration, not an established profile/career payload.

@@ -297,3 +297,11 @@ literal, so it is not promoted as a valid JSON fixture. Completed the conversion
 routine's cached-node and sequential parsing paths through three sources; merge
 precedence and source population remain unresolved. Updated registration notes.
 This does not provide a player/career response schema. No values were published.
+
+## Direct login service consumer checkpoint — October 5, 2026
+
+Traced blob field 0xb5017d25 through binary decoding into service configuration
+installation. An exact AddServiceConfiguration diagnostic identifies the receiver
+role. Documented nonzero service identifiers and reviewed configuration processing;
+field names and complete nested framing remain unresolved. No profile load was
+established in this branch. See login-service-consumer.md for provenance and next gate.
