@@ -251,3 +251,11 @@ The reviewed login path writes SUCCESS without inspecting that setup call's resu
 login status alone therefore cannot validate initialization. Updated
 nested-login-data.md with exact RVAs, unresolved schema/routing, and next targets.
 Read-only inspection left the game responsive; no payload was sent or files changed.
+
+## Configuration lookup checkpoint — October 5, 2026
+
+Followed the parser wrapper and three buffer accessors into identifier-based node
+lookups, then mapped the consumer's hash comparisons and conditional cache
+invalidation/dispatch. Required property names and registered services remain unknown.
+Updated nested-login-data.md with provenance and the next registration-table gate.
+This was read-only code inspection with no game requests or callback execution.

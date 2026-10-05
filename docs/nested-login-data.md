@@ -102,3 +102,48 @@ The next concrete inspection targets are 0x1cf56c0, 0x1cf1860 and the file-servi
 routing for selector 0xc453733f. A local experiment must check downstream consumers
 and cache outcomes as well as login status. No guessed response is ready for a
 live game test yet.
+
+## Follow-up: configuration lookup and invalidation
+
+The wrapper 0x1cf56c0 initializes parser state, allocates a temporary 32-byte node,
+calls 0x1cf5840 at 0x1cf57e6, and only transfers the parsed node into its destination
+via 0x1cf4bf0 when the parser result is SUCCESS. It then clears/frees the temporary
+node. This links the final cache setup to the reviewed text parser; it does not
+recover a valid configuration schema.
+
+Three closely matching accessor routines consume separate buffers:
+
+| Accessor RVA | Buffer member | Lookup evidence |
+| --- | --- | --- |
+| 0x1cf27b0 | object+0x38 | Calls text parser wrapper, iterates 32-byte child nodes, compares node+0x10 with supplied nonzero identifier at 0x1cf2847 |
+| 0x1cf2550 | object+0x40 | Same pattern, comparison at 0x1cf25e7 |
+| 0x1cf26c0 | object+0x48 | Same pattern, comparison at 0x1cf2757 |
+
+On a match these routines copy the node to the caller's destination through
+0x1cf3620 and return the program literal SUCCESS. Exhausting the parsed children
+returns NOT_FOUND. A missing receiver, zero identifier or missing buffer returns
+zero. These return forms are distinct from the numeric SUCCESS result used by
+other routines. The semantic labels of the three buffers remain unknown.
+
+The consumer 0x1cf1860 checks receiver+8 and then iterates pointers from receiver+0x30
+using count receiver+0x50. For each nonzero entry it computes hash values via
+0x1d375f0 for the entry name and values obtained through all three accessors:
+
+| Hash comparison RVA | Stored entry member | Input |
+| --- | --- | --- |
+| 0x1cf1922 | entry+0x1c | entry name |
+| 0x1cf19fb | entry+0x20 | formatted value from accessor 0x1cf27b0 |
+| 0x1cf1ad8 | entry+0x24 | formatted value from accessor 0x1cf2550 |
+| 0x1cf1bc7 | entry+0x28 | formatted value from accessor 0x1cf26c0 |
+
+The accessors receive the identifier stored in entry+0x18. A changed comparison
+causes cleanup of entry+8 and, when a dispatch object exists, the call at
+0x1cf1c2a to 0x1d4b7f0 with event identifier 0xe0287d34 and that entry identifier.
+An unchanged entry takes the branch at 0x1cf1bd8 and avoids this cleanup/dispatch.
+This supports a configuration invalidation interpretation, but it does not establish
+which services register these entries, what each value means, or whether an entry
+is required for MyCAREER. No callback was invoked during inspection.
+
+Next evidence gate: locate the registration/population sites for the entry table
+and the consumers of event 0xe0287d34. Those sites can supply concrete property
+identifiers and downstream behavior; guessing names from the cache filenames cannot.
