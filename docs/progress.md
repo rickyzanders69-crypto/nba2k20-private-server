@@ -118,3 +118,11 @@ strings and certificate-store imports provide research clues. Captured SYN TTL w
 128. See static-analysis.md for explicit limits. No installation modifications,
 certificate changes, redirection, or replacement server were made. Request construction
 and TLS expectations are the next evidence gate.
+
+## Ghidra setup checkpoint — October 5, 2026
+
+Ghidra 12.1.4 was downloaded from the official release and its published SHA-256
+verified before extraction. Eclipse Temurin Java 21 was installed and version output
+verified. Ghidra launched successfully; the Java process has the window title
+"Ghidra: NO ACTIVE PROJECT". No game binary has been imported or analyzed in Ghidra
+yet. Tools remain ignored under captures/; setup is documented in ghidra-setup.md.
