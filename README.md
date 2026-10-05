@@ -30,6 +30,10 @@ The `research/network-capture` branch is intended for the first network observat
 
 ## Start here
 
+For two-person development, read [the contributor guide](CONTRIBUTING.md) and
+pick an item from [the shared backlog](docs/backlog.md). GitHub issue and pull request
+templates and a Windows test workflow are included for when this repo is hosted there.
+
 Read [the inventory and progress](docs/progress.md), then follow [the capture procedure](docs/setup.md).
 Python 3.10+ runs the offline evidence analyzer without extra Python packages. TShark is
 needed only to export saved packet captures; it is not required for tests or CSV analysis.
