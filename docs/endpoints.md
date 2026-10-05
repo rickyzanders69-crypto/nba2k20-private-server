@@ -12,3 +12,16 @@ whose primary server was ns.take2games.com. This indicates no AAAA answer in the
 responses, not an NXDOMAIN response or proof the service is unreachable over IPv4.
 No A lookup or TLS server name for this hostname was observed in this capture.
 Do not use the DNS resolver's address/port as the application's service endpoint.
+
+## Process-correlated connection — connect-002
+
+| Destination | Port | Transport | Evidence | Result |
+| --- | --- | --- | --- | --- |
+| 104.255.107.132 | 20217 | TCP | NBA2K20.exe process snapshots show SynSent; capture frames 824, 881, 923, 1097, 1345 | SYN attempts only; no completed handshake observed |
+
+Read-only DNS cache inspection after this capture mapped nba2k20-ws.2ksports.com to
+104.255.107.132. This is local cache evidence, not a newly captured A response.
+ICMP type 11/code 0 messages in frames 828, 883, 927, 1106, and 1348 quote these
+attempts. Their nested TCP headers must not be counted as server application replies.
+Process attribution confirms the attempted destination; the application protocol and
+server response format remain unknown. Address mappings can change over time.

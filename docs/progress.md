@@ -100,3 +100,12 @@ twice, with no AAAA answers in the corresponding responses. See research-notes.m
 endpoints.md for frame references and limitations. Application endpoints and protocol
 remain unverified; no replacement server is implemented. The next gate is a timed
 CONNECT-only repeat with baseline comparison and process correlation.
+
+## Process-correlated destination checkpoint — October 5, 2026
+
+connect-002 corroborates NBA2K20.exe attempting TCP 104.255.107.132:20217. Local DNS
+cache associates this address with nba2k20-ws.2ksports.com. SYN retries received ICMP
+TTL-exceeded messages; no completed handshake or application exchange was observed.
+This narrows the observed failure to an unestablished connection on this run. Protocol
+framing, authentication, profile responses, and MyCAREER compatibility remain unknown.
+Frame references and interpretation limits are recorded in research-notes.md.

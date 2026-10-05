@@ -67,3 +67,36 @@ Record a short menu baseline and a separate CONNECT-only attempt with precise cl
 timing and live process connection snapshots. Inspect existing DNS cache entries for
 the candidate hostname without clearing the system cache. Determine whether IPv4
 connections occur and corroborate ownership before implementing any responses.
+
+## October 5, 2026 — connect-002
+
+Recording was started while the game remained open, and the user was told when to
+select CONNECT. The user then requested recording stop. No screenshot or explicit
+error report accompanied that stop request; the exact click/error times remain unknown.
+
+The saved capture is readable: 2,355 packets over 69.943 seconds. Live TCP snapshots
+contain 62 rows, with Bound and SynSent states. NBA2K20.exe's process ID was used to
+filter snapshots. SynSent rows identify remote 104.255.107.132:20217.
+
+An AAAA lookup for nba2k20-ws.2ksports.com appears at frame 822, about 27.906 seconds;
+response 823 has RCODE 0 and zero answers. Read-only local DNS cache inspection
+subsequently found an A mapping to 104.255.107.132, supporting the association.
+
+The capture contains five outbound TCP SYN packets for that destination in stream 38:
+frames 824, 881, 923, 1097, and 1345. They have zero TCP payload. Five ICMP type 11,
+code 0 (TTL exceeded in transit) replies quote these attempts. No SYN-ACK, completed
+TCP handshake, or application response was observed for this flow. ICMP quotations
+contain nested TCP fields; a simple tcp.port display filter therefore matches them too.
+
+### Interpretation and next gate
+
+The game is attempting an IPv4 TCP connection despite the empty AAAA response, so
+the previous AAAA observation alone does not explain the failure. The ICMP messages
+indicate expiration in transit and are consistent with a routing problem, but this
+capture does not prove a routing loop or identify why the path expires. It also cannot
+establish the behavior a replacement server should provide.
+
+The process-correlated destination is now established for this run. Next, corroborate
+the route/TTL observation and obtain lawful protocol evidence for the service on port
+20217 before designing any response. A server that merely accepts TCP connections
+would not establish authentication or MyCAREER compatibility. Raw files remain ignored.
