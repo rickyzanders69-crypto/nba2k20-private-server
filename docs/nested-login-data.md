@@ -147,3 +147,7 @@ is required for MyCAREER. No callback was invoked during inspection.
 Next evidence gate: locate the registration/population sites for the entry table
 and the consumers of event 0xe0287d34. Those sites can supply concrete property
 identifiers and downstream behavior; guessing names from the cache filenames cannot.
+
+Registration creation and selected exact names are now mapped in
+[configuration-registrations.md](configuration-registrations.md). The session input
+collection remains distinct from configuration until its source is traced.

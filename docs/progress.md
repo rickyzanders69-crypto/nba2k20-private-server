@@ -259,3 +259,12 @@ lookups, then mapped the consumer's hash comparisons and conditional cache
 invalidation/dispatch. Required property names and registered services remain unknown.
 Updated nested-login-data.md with provenance and the next registration-table gate.
 This was read-only code inspection with no game requests or callback execution.
+
+## Configuration registration checkpoint — October 5, 2026
+
+Located entry creation/name hashing and reviewed registration arguments for online
+session, Neighborhood, MyCOURT, gym and related configurations. The session name's
+CRC-32 matches its subsequent lookup identifier. A separate caller-provided collection
+has an explicit missing-entry error path; it is not yet mapped to a response schema.
+See configuration-registrations.md for exact sites, provenance and next gates.
+No configuration contents or credentials were extracted; no response was sent.
