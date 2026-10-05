@@ -76,3 +76,6 @@ need to change for this research. MyCAREER and MyPARK remain unavailable.
 
 Follow-up framing, gzip support and reviewed type markers are documented in
 response-framing.md. A bounded metadata-only inspector is tested with synthetic buffers.
+
+Nested payload consumers, cache effects and remaining completion gates are mapped in
+[nested-login-data.md](nested-login-data.md).

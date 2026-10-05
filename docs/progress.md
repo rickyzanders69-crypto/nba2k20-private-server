@@ -233,3 +233,12 @@ references relative to the area after the table. Eight marker behaviors are docu
 Added a bounded raw/gzip metadata inspector with synthetic malformed/reference/gzip
 checks. All 13 tests passed. See response-framing.md for unsupported types and stricter
 tool policies. No successful game response or gameplay restoration is claimed.
+
+## Nested login dependency checkpoint — October 5, 2026
+
+Read-only code inspection followed the nested collection into serialization and
+file-service save/delete paths using the program literal PLS:fc.bin. A separate
+payload loader recognizes several text/compression signatures; its schema remains
+unresolved. Mapped the final request cleanup and SUCCESS write without claiming
+career-service readiness. See nested-login-data.md for addresses and limits.
+No game function was invoked and no cache, save or original installation was changed.
