@@ -26,4 +26,19 @@ Research project to investigate whether a locally hosted backend can restore pri
 
 Do not add game executables, libraries, assets, account credentials, session tokens, private keys, or raw packet captures to commits. Review staged changes before committing. Keep sensitive data in ignored local files and use sanitized examples in documentation.
 
-The `research/network-capture` branch is intended for the first network observations. Begin with `docs/research-notes.md` and `docs/endpoints.md`.
+The `research/network-capture` branch is intended for the first network observations.
+
+## Start here
+
+Read [the inventory and progress](docs/progress.md), then follow [the capture procedure](docs/setup.md).
+Python 3.10+ runs the offline evidence analyzer without extra Python packages. TShark is
+needed only to export saved packet captures; it is not required for tests or CSV analysis.
+
+```powershell
+python -m unittest discover -s tests -v
+python tools/scripts/evidence.py --help
+```
+
+Generated reports remain in ignored `captures/`. They contain network addresses and
+hostnames and require review before sharing. The analyzer never connects to endpoints,
+modifies the game, or claims that captured traffic belongs to NBA 2K20.
