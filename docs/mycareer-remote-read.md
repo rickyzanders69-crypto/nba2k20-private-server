@@ -88,3 +88,39 @@ installation path. A save-list fixture alone cannot test this prerequisite chain
 request creation can fail before any server exchange. Next work must resolve the
 matching service entries and request construction's endpoint/method mapping, then
 verify login acceptance and service state in an isolated experiment.
+
+## Endpoint and format construction follow-up
+
+The request constructor 0x1ef5f40 copies the selected service entry into the request's
+field collection via 0x1cebab0 at 0x1ef60b0. It does not contain a literal MyCAREER
+endpoint. The reviewed setup path 0x1f06ca0 consumes that configuration:
+
+| Identifier | Call RVA | Check/role |
+| --- | --- | --- |
+| 0xc493acfe | 0x1f06d2a | Nonzero identifier triggers service-manager preparation through 0x1ef8590 |
+| 0xa78a16c7 | 0x1f06d79 | String-returning getter; null causes error 0xfb6a64ab |
+| 0x12bbf3ab | 0x1f06da9 | String-returning getter; null causes error 0xa04a27e1 |
+| 0x8bbc3f05 | 0x1f06f47 | Format selector later passed to encoder dispatch at 0x1f07005 |
+
+CRC-32 of URI matches 0x12bbf3ab. No exact standalone URI name was found in the
+selected image scan, so the name is a candidate; the string consumption is confirmed.
+The other required string's original name is unresolved. A selected transformation
+path references `{0}?x={1}`; the actual transformed contents were not read.
+
+At 0x1f07827 the setup invokes transport routine 0x1d76bc0. The string from
+0xa78a16c7 is passed as its sixth argument (0x1f077fc/0x1f07818).
+The formatted string is passed as the fifth argument at 0x1f0781d. The transport
+passes the sixth argument into request constructor 0x1d7d320's r9 at 0x1d76c26,
+which stores it at request+0xa8 (0x1d7d3a6). The precise HTTP-method use requires
+following that member to the WinHTTP call; it is not yet verified for MyCAREER.
+
+The encoder selector maps to reviewed binary/JSON branches, but the selected value
+for MyCAREER enumerate/download has not been observed. Do not assume these operations
+use the same format as /Session/login. Headers include Content-Type, Vc-Request-Id,
+Content-Length and optional Range paths in the shared setup code; not every header
+path is established as active for either career operation.
+
+The concrete endpoint is therefore configuration-derived. Next gate: recover the
+matching enumerate/download service entry's static/default source or a correlated
+service configuration response; complete the request+0xa8 transport trace. No endpoint
+URL, HTTP method or live-compatible MyCAREER response is established by these notes.

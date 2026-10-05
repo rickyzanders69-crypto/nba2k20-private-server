@@ -321,3 +321,11 @@ It checks session-related state and looks up a configured service before creatin
 the request. Missing state/service have distinct errors. Mapped field insertions
 without reading credential values. Alternate manager selection and endpoint mapping
 remain unresolved; no live career request ran. See mycareer-remote-read.md.
+
+## Career endpoint construction checkpoint — October 5, 2026
+
+The selected service entry is copied into the request fields. Setup requires two
+strings and reads a format selector; mapped their transport argument flow and
+explicit missing-string errors. URI is a hash-name candidate, not an exact literal
+match. Concrete career endpoint/method/format values remain unknown because they
+come from service configuration. No live request or fabricated response was sent.
