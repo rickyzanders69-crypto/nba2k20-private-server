@@ -305,3 +305,11 @@ installation. An exact AddServiceConfiguration diagnostic identifies the receive
 role. Documented nonzero service identifiers and reviewed configuration processing;
 field names and complete nested framing remain unresolved. No profile load was
 established in this branch. See login-service-consumer.md for provenance and next gate.
+
+## MyCAREER read-path validation checkpoint — October 5, 2026
+
+All 15 offline toolkit tests passed. Read-only inspection identified distinct remote
+enumerate/download request IDs, SUCCESS checks, a capped count, and three indexed
+fields copied into 24-byte enumeration slots. No live request was invoked; endpoint
+dispatch and numeric-array framing remain unresolved. See mycareer-remote-read.md.
+No upload/delete operation, save access, or game modification occurred.
