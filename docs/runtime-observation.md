@@ -57,3 +57,34 @@ no CDB process remained. Installation files and certificate settings were unchan
 
 Next: trace the recorded caller locations and where the body is constructed before
 the failed network send. Do not substitute invented JSON or assume success responses.
+
+## Body-stream trace — runtime-003/004
+
+Read-only live disassembly of the recorded caller established the sequence around
+WinHttpSendRequest. Before sending, the request wrapper calls the body object's vtable
+slot 0x80 to obtain length, then calls WinHttpSendRequest with no inline body. The
+success branch allocates a buffer, reads chunks through vtable slot 0x68, and calls
+WinHttpWriteData. The failed-send branch does not pass through that chunk-writing loop.
+This is code-flow interpretation, not proof that any body chunk was transferred.
+
+After the user reported another CONNECT attempt, a hardware breakpoint recorded the
+same 592-byte declared length and these stream method locations (relative to the game
+module in this build):
+
+| Vtable slot | Function RVA | Observed code behavior |
+| --- | --- | --- |
+| 0x80 | 0x1ef7550 | Returns sum of object qwords at offsets 0x18 and 0x20 |
+| 0x88 | 0x1f2810 | Returns object qword at offset 0x28 |
+| 0x90 | 0x1ef8280 | Stores the supplied value at offset 0x28 and returns 1 |
+
+The vtable RVA was 0x2b99d28. Slot 0x68 is the next reader target; its implementation
+was not inspected. Early script labels "state_method" and "next_method" were working
+labels, not established semantics: getter/setter behavior above is more precise.
+The slot-0x88 value appears position-like from its use but requires corroboration.
+The two lengths' individual values and meanings were not recorded. These findings
+do not identify JSON, binary framing, compression, encryption, or login fields.
+
+Breakpoint clearing and qd were issued after the observation. A later follow-up could
+not attach because NBA2K20.exe was no longer running; the logs do not establish the
+exit cause. No subsequent runtime inspection occurred. No payload or credential dump
+was captured, and raw code/log output remains ignored locally.

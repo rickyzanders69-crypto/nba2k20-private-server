@@ -146,3 +146,13 @@ The second sequence appeared after the user reported selecting CONNECT. No body
 contents or server responses were recovered. The debugger was detached, breakpoints
 cleared, and the game verified as responding. See runtime-observation.md for limits.
 Next gate: establish body construction and response parsing from actual caller evidence.
+
+## Body-stream checkpoint — October 5, 2026
+
+Runtime observation identified the request body stream's length and position getter/
+setter methods. Live caller disassembly places chunk reading/writing after successful
+WinHttpSendRequest. Body contents and serialization remain unknown. See the runtime
+notes for addresses and limits. The game process exited before a further reader
+inspection; the cause is unverified, and no follow-up debugger attached. No original
+files were modified. Next work targets the stream reader and construction references,
+with a fresh, bounded game session if runtime evidence is needed.
