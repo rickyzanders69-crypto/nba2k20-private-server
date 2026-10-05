@@ -348,3 +348,12 @@ activation remain unknown. This corrects the earlier vague nested-item descripti
 no compatible service response or real endpoint has been recovered. Read-only code
 inspection left the game responding; no game files or saves changed. See
 login-service-consumer.md for RVAs and explicit limitations.
+
+## Local service loader activation and mount checkpoint — October 5, 2026
+
+Mapped the loader's call inside login service installation and confirmed local
+records override matching server IDs or add missing IDs. Bounded runtime provider
+metadata resolves DEBUG -> TMP, backed by TMP.BIN under Steam's local user-data
+folder. The physical file exists (2 GiB); its service-config entry contents and
+existence remain unverified. No container extraction or modification occurred.
+See local-service-routing.md for routing evidence and a bounded index-lookup plan.

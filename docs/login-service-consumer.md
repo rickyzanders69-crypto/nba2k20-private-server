@@ -112,3 +112,7 @@ have not been verified. This is code evidence for a local loader, not evidence
 that placing a JSON file beside the executable enables an override. No such file
 was created and no loader was invoked. Next: trace virtual-file resolution and
 the loader's caller handling before attempting any project-only configuration test.
+
+Activation and physical backing are now traced in [local-service-routing.md](local-service-routing.md).
+The DEBUG alias targets TMP, whose backing is the user's Steam-local TMP.BIN
+container. Presence of vcservicelist.json inside it remains unverified.
