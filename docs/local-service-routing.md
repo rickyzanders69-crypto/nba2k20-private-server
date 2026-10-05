@@ -72,3 +72,42 @@ bounded, read-only existence lookup for `vcservicelist.json`. Any later parser
 experiment should use a project-owned copy or synthetic fixture, with no changes
 to the original Steam user-data container. A live test also needs a verified
 login service-response path; this local source does not supply authentication.
+
+## Runtime index existence check
+
+A read-only follow-up traced metadata lookup 0x1fde060. It splits the requested
+path into parent directory and basename, resolves the parent with 0x1fddb90,
+then searches the basename through 0x1fdda30. Root-directory selection is explicit
+in 0x1fdd970 (root pointer at index+0x10). The basename search obtains its count
+from directory+0x130 shifted right eight bits and compares names from the pointer
+array at directory+0x30 using 0x1ce60c0, bounded to 0xe8 bytes. The comparator is
+byte-exact and stops at NUL; it does not ignore case.
+
+Two bounded runtime snapshots of the current TMP provider found:
+
+| Observation | Result |
+| --- | --- |
+| Expected TMP provider vtable | 0x2ba0668 |
+| Provider member+0x2a0 | Nonzero |
+| Read-state member+0x2d0 | 1 |
+| Active root directory | Present |
+| Root file count | 1 |
+| Exact root filename vcservicelist.json | Absent |
+
+The probe followed the already verified provider list, used the embedded index
+at provider+0x3a0, and examined only file-name comparison bytes. It never printed
+other filenames or read file payloads. Bounds were 64 providers, 4,096 root
+entries, and the target filename plus its terminating NUL per comparison.
+The root pointer, count, and array pointer were checked again after traversal;
+the two snapshots agreed. These checks detect some changes, not all concurrency.
+
+Conclusion: the requested service file is absent from the active runtime root
+index at the observed time. This is not an exhaustive disk-container audit and
+cannot establish absence from deleted, unindexed, or stale disk records. No
+container parser was run against the 2 GiB original. The game remained responsive.
+
+The local-loader route therefore has no observed service configuration to reuse.
+The next independent path is to recover the required service-array wire framing
+from the login decoder and build an offline synthetic validation fixture. That
+can advance schema coverage without changing the user's save container or
+pretending a local file can replace the missing successful login exchange.

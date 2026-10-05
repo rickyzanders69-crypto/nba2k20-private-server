@@ -357,3 +357,12 @@ metadata resolves DEBUG -> TMP, backed by TMP.BIN under Steam's local user-data
 folder. The physical file exists (2 GiB); its service-config entry contents and
 existence remain unverified. No container extraction or modification occurred.
 See local-service-routing.md for routing evidence and a bounded index-lookup plan.
+
+## Active service-config index checkpoint — October 5, 2026
+
+Traced directory and basename lookup, including exact comparison semantics.
+Two bounded read-only snapshots found one active TMP root entry and no exact
+vcservicelist.json match. This establishes current runtime-index absence only;
+no exhaustive disk scan or payload extraction occurred. The game stayed responsive
+and all original files remained untouched. See local-service-routing.md. Next
+independent schema work is offline service-array framing, not a live override.
