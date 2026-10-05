@@ -35,6 +35,30 @@ class ResponseFixtureTests(unittest.TestCase):
         result = inspect_response_fixture(inline() * 2 + bytes(16))
         self.assertEqual(len(result["records"]), 2)
 
+    def test_all_reviewed_inline_types_exclude_values(self):
+        markers = [0x3D9E5089, 0x39132C3B, 0x1423ADD2,
+                   0x6314DB26, 0xB7EA1CD0]
+        bodies = [b"SECRET!!", bytes(8), bytes([255]) * 8]
+        reports = []
+        for body in bodies:
+            data = b"".join(struct.pack(">II", index + 1, marker) + body
+                            for index, marker in enumerate(markers)) + bytes(16)
+            reports.append(inspect_response_fixture(data))
+        self.assertEqual(reports[0], reports[1])
+        self.assertEqual(reports[1], reports[2])
+        self.assertNotIn("SECRET", str(reports[0]))
+        self.assertEqual(len(reports[0]["records"]), 5)
+
+    def test_input_and_reference_size_boundaries(self):
+        data = reference(0x36182E83, 0, MAX_BYTES - 32)
+        data += bytes(16) + bytes(MAX_BYTES - 32)
+        self.assertEqual(inspect_response_fixture(data)["decoded_bytes"], MAX_BYTES)
+        with self.assertRaises(ValueError):
+            inspect_response_fixture(data + b"x")
+        for marker in (0x36182E83, 0x7A4D534C):
+            with self.subTest(marker=marker), self.assertRaises(ValueError):
+                inspect_response_fixture(reference(marker, 0, 0x7FFFFFFF) + bytes(16))
+
     def test_invalid_table_and_references(self):
         cases = [b"", inline(), inline() + bytes(15),
                  inline(0), inline() + bytes(16) + b"extra",

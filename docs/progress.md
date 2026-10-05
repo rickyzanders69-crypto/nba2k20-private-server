@@ -276,3 +276,15 @@ Reviewed callers build that input locally; Park/MyLEAGUE diagnostics corroborate
 two roles. Confirmed type-6/count-based qword access and a later empty-target error.
 Corrected the lead: these identifiers are not established login response fields.
 See configuration-registrations.md. No payload values were read or response sent.
+
+## Toolkit validation checkpoint — October 5, 2026
+
+All 15 synthetic tests passed, including new exact one-MiB input boundary checks,
+large byte/wide-string reference rejection, and value-independent metadata reports
+for all five supported inline scalar markers. Existing checks cover gzip integrity,
+truncation, expansion limits, duplicate fields, and malformed payload references.
+The installed executable SHA-256 still matches the recorded research build:
+cdd757a2f3f123864539750c0dd194c76901eb997e66bc6cd5ec09d69a59c73a.
+Game PID 64732 was responding. These checks validate tooling and build provenance,
+not server compatibility, save integrity, or working MyCAREER/MyPARK.
+No network response was sent and no original game file was modified.
