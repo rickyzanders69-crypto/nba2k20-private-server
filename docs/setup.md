@@ -51,6 +51,23 @@ for additional active addresses. Use different output filenames on subsequent ru
 existing files are never overwritten. Run the same commands on the baseline capture.
 Both commands restrict outputs to this project's `captures/` folder.
 
+### Windows capture prerequisites
+
+Wireshark/TShark and Npcap are separate prerequisites for this live capture workflow.
+On this PC, TShark 4.6.8 is installed at `C:\Program Files\Wireshark\tshark.exe`.
+Npcap installation is pending. Download Npcap only from [its official site](https://npcap.com/).
+Do not add installers to Git. Complete its installer and any Windows prompts yourself.
+
+After installation, verify local adapters are available:
+
+```powershell
+& 'C:\Program Files\Wireshark\tshark.exe' -D
+```
+
+An Npcap missing-library warning or a list containing only remote/external capture
+helpers means local recording is not ready. Select the active Ethernet or Wi-Fi adapter
+for the experiment; the loopback adapter alone will not show ordinary Internet traffic.
+
 The JSON report groups outbound packets by destination IP, port, and transport, with
 frame references, observed DNS query names and TLS server names. Its SHA-256 identifies
 the input metadata CSV, not the original packet capture. DNS queries belong to resolver

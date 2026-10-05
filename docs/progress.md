@@ -64,3 +64,16 @@ User-supplied screenshots establish the MyCAREER online-required dialog and a su
 online-services error code `4b538e50`. Reviewed observations and remaining uncertainty
 are recorded in research-notes.md. No network capture accompanied the screenshots;
 game build and exact reproduction steps are still needed. Milestone 1 remains open.
+
+## Capture tool setup — October 5, 2026
+
+Wireshark/TShark 4.6.8 was installed using the official vendor package through winget.
+TShark version output was verified. Interface enumeration reported that Npcap was
+missing and showed only external capture helpers, so local live capture is not ready.
+Npcap 1.89 was downloaded from the official site into ignored captures/ and its Windows
+signature verified as valid, signed by Nmap Software LLC. Automatic approval review
+blocked the combined download/launch action; download and verification completed
+separately. The installer has not been launched by the agent. User installation is pending.
+
+After Npcap installation, enumerate interfaces again and verify a short local capture
+before recording CONNECT. No game files or saves were changed and no capture was started.
