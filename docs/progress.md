@@ -206,3 +206,12 @@ alternate encoder, including byte-swapped field IDs/values, two type markers, an
 zero terminator. Added a partial metadata-only fixture reader with synthetic tests;
 it rejects unsupported records. See scalar-layout.md. Login encoding and field schema
 remain unconfirmed. This is analysis tooling, not a working MyCAREER server.
+
+## Security-session builder checkpoint — October 5, 2026
+
+Read-only code inspection located StartRequest's /login versus /update branch,
+POST method, alternate encoder selector, and field insertion sites. Three identifier
+names match CRC-32 hashes of program strings (USERID, USERNAME, VERSION); other names
+remain candidates or unknown. See login-builder.md for provenance and limits.
+This strengthens the static login/binary connection but is not end-to-end runtime
+verification. No payload values were read. The game remained responding.

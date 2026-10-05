@@ -103,3 +103,7 @@ and a more reliable debugger lifecycle for another live experiment.
 Further alternate-encoder inspection recovered a restricted scalar record layout.
 See scalar-layout.md for instruction evidence and the synthetic fixture reader.
 The alternate encoding remains uncorrelated with the login request.
+
+Following security-session references now connects /login construction to the
+alternate selector and identifier-based field insertions. See login-builder.md.
+This is static code evidence; runtime-011 events remain uncorrelated.
