@@ -11,13 +11,15 @@ Research project to investigate whether a locally hosted backend can restore pri
 - [Confirmed progress and limitations](docs/progress.md)
 - [How to contribute](CONTRIBUTING.md)
 
-Current phase: **capture and reproduce**. No game endpoint or protocol has been
-verified, and neither MyCAREER nor MyPARK is restored. Start with a ready issue;
+Current phase: **verify the protocol**. The attempted TCP destination is process-correlated,
+and a matching HTTPS `/Session` URL was found in the executable. Request/response behavior
+remains unknown; neither MyCAREER nor MyPARK is restored. Start with a ready issue;
 leave blocked implementation tasks until their evidence dependencies are satisfied.
 
 ## Project structure
 
 - `docs/`: research notes, endpoint inventory, packet notes, and architecture.
+- `docs/static-analysis.md`: reviewed read-only executable findings.
 - `captures/`: local packet captures (ignored by Git).
 - `server/auth/`: authentication and session experiments.
 - `server/mycareer/`: career persistence experiments.

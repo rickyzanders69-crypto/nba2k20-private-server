@@ -25,3 +25,9 @@ ICMP type 11/code 0 messages in frames 828, 883, 927, 1106, and 1348 quote these
 attempts. Their nested TCP headers must not be counted as server application replies.
 Process attribution confirms the attempted destination; the application protocol and
 server response format remain unknown. Address mappings can change over time.
+
+## Static URL evidence
+
+The executable contains `https://nba2k20-ws.2ksports.com:20217/Session` at file offset
+0x2978870. See static-analysis.md for provenance. This corroborates the hostname/port
+and gives a candidate HTTPS path; no HTTP method, TLS behavior, or payload is verified.

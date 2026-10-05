@@ -109,3 +109,12 @@ TTL-exceeded messages; no completed handshake or application exchange was observ
 This narrows the observed failure to an unestablished connection on this run. Protocol
 framing, authentication, profile responses, and MyCAREER compatibility remain unknown.
 Frame references and interpretation limits are recorded in research-notes.md.
+
+## Static endpoint checkpoint — October 5, 2026
+
+Read-only executable inspection found an HTTPS `/Session` URL on the captured host
+and port 20217. WinHTTP imports were verified from the PE import table; WebSocket
+strings and certificate-store imports provide research clues. Captured SYN TTL was
+128. See static-analysis.md for explicit limits. No installation modifications,
+certificate changes, redirection, or replacement server were made. Request construction
+and TLS expectations are the next evidence gate.
