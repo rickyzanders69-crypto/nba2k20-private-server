@@ -182,3 +182,12 @@ observations; parent vtable RVA 0x2b99f30 is a new builder-reference lead. No pa
 contents or server response were captured. A debugger conditional syntax error briefly
 paused the game; metadata was recovered, breakpoints cleared, and debugger detached.
 The subsequent process check found no running game process; exit cause is unknown. See body-stream.md for attribution limits.
+
+## Non-pausing builder-path checkpoint — October 5, 2026
+
+After the user reported a crash, NBA2K20 was relaunched through Steam and verified
+responding. ReadProcessMemory code inspection, without debugger attachment, traced
+parent vtable slot 0x68 through a setup path that assigns the first stream buffer and
+length. A format dispatch references JSON and binary MIME literals; the login's
+selected format and fields remain unverified. See request-builder.md for addresses,
+provenance, and limits. No game files, saves, network settings or process memory changed.

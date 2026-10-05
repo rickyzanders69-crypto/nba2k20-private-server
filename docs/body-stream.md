@@ -109,3 +109,7 @@ qd detached. The subsequent process check found no running NBA2K20 process; the 
 an instrumentation error; it provides no evidence about a game/server failure.
 Future breakpoint commands must use nested conditions or an explicitly selected
 expression evaluator, with syntax checked before describing them as automatic.
+
+A subsequent non-pausing code inspection followed the runtime-010 parent vtable and
+located buffer/length assignment and a format dispatch. See request-builder.md.
+JSON support in that path does not establish the login's format or schema.
