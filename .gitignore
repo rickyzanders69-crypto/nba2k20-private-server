@@ -1,0 +1,56 @@
+# Game binaries, archives, and assets
+*.exe
+*.dll
+*.pak
+*.bin
+*.iff
+*.dat
+*.zip
+*.7z
+*.rar
+game-files/
+
+# Raw packet captures (all sizes)
+*.pcap
+*.pcapng
+*.cap
+captures/*
+!captures/README.md
+
+# Logs
+*.log
+logs/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.crt
+secrets/
+credentials*
+*.local.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+.npm/
+
+# Generated output
+build/
+dist/
+coverage/
+
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
