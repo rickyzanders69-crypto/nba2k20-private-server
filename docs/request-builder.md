@@ -99,3 +99,7 @@ repeat disappearance after debugger detachment is a stability concern, not proof
 of anti-debugging behavior. The game was relaunched without attaching a debugger.
 Further analysis should use non-pausing code reads until there is a specific reason
 and a more reliable debugger lifecycle for another live experiment.
+
+Further alternate-encoder inspection recovered a restricted scalar record layout.
+See scalar-layout.md for instruction evidence and the synthetic fixture reader.
+The alternate encoding remains uncorrelated with the login request.

@@ -198,3 +198,11 @@ A bounded debugger check recorded selector 0xb6c95773 and a 592-byte send on dif
 threads. Their association remains unverified; do not label login binary from this.
 The game was absent after automatic debugger detachment, repeating the runtime-010
 stability concern. It was relaunched without a debugger. See request-builder.md.
+
+## Alternate scalar layout checkpoint — October 5, 2026
+
+Non-pausing inspection recovered a restricted 16-byte scalar record layout in the
+alternate encoder, including byte-swapped field IDs/values, two type markers, and a
+zero terminator. Added a partial metadata-only fixture reader with synthetic tests;
+it rejects unsupported records. See scalar-layout.md. Login encoding and field schema
+remain unconfirmed. This is analysis tooling, not a working MyCAREER server.
