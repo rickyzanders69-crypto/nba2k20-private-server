@@ -329,3 +329,11 @@ strings and reads a format selector; mapped their transport argument flow and
 explicit missing-string errors. URI is a hash-name candidate, not an exact literal
 match. Concrete career endpoint/method/format values remain unknown because they
 come from service configuration. No live request or fabricated response was sent.
+
+## Runtime career service-entry checkpoint — October 5, 2026
+
+A bounded read-only metadata snapshot confirmed the normal service manager vtable
+and an empty service list. Career enumerate/download entries were absent. No session
+keys, endpoint strings, profiles or saves were read. Plain-file inventory did not
+locate a service config; packed sources remain unexamined. No actual entry recovered.
+See mycareer-remote-read.md. The game remained responding and unmodified.

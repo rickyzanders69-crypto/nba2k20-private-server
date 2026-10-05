@@ -124,3 +124,30 @@ The concrete endpoint is therefore configuration-derived. Next gate: recover the
 matching enumerate/download service entry's static/default source or a correlated
 service configuration response; complete the request+0xa8 transport trace. No endpoint
 URL, HTTP method or live-compatible MyCAREER response is established by these notes.
+
+## Runtime service-entry presence — October 5, 2026
+
+A bounded, read-only metadata check of the running game (PID 64732) followed the
+manager-global pointer at image RVA 0x680c2a0, its selection flag and the selected
+object's service-list links. It did not read session-key values, endpoint contents,
+account/profile data, or saves. No methods were invoked or process memory written.
+
+The selected manager was the normal +0x20 object, and its vtable RVA was 0x2b99c38,
+matching the constructor-based dispatch trace. Its list head at manager+0x58 existed,
+but the next link returned immediately to the head: zero service entries. Thus
+identifiers 0xba5ebe12 (enumerate) and 0x9516d8ab (download) were absent in this
+snapshot. This is current-state evidence, not proof that every failed login or
+installation always has an empty list. It supplies no missing endpoint values.
+
+A filename inventory of the installation found no plain files matching *servic*,
+*.json, *.cfg or *.ini. Packed assets were not exhaustively searched or unpacked;
+absence of a plain file is not proof that no built-in configuration exists.
+A raw immediate search in the running code found the career request IDs at their
+reviewed callers; it did not establish an embedded endpoint table. Dynamic hashes,
+packed data and other sections remain possible sources.
+
+Result: no actual career service entry was recovered. The current manager cannot
+supply its endpoint because the list is empty. Next work must recover/reconstruct
+the login-provided service table's schema and independently validate routing values,
+or locate a supported static source. Invented URLs or guessed service records must
+not be presented as recovered entries or working compatibility.
