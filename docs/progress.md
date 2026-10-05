@@ -215,3 +215,12 @@ names match CRC-32 hashes of program strings (USERID, USERNAME, VERSION); other 
 remain candidates or unknown. See login-builder.md for provenance and limits.
 This strengthens the static login/binary connection but is not end-to-end runtime
 verification. No payload values were read. The game remained responding.
+
+## Login-response checkpoint — October 5, 2026
+
+Read-only inspection mapped response format dispatch and security-session result/key
+checks. SUCCESS and SESSION_KEY match program literals by CRC-32. The key getter
+requires internal type 6 and a nonzero value; result and transport status are separate
+checks. Additional structured response data is consumed. See login-response.md.
+No successful response was captured, no fabricated key was sent, and no game mode
+was unlocked. The game remained responding without a debugger attached.

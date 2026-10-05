@@ -72,3 +72,6 @@ Validate the request-creation virtual target and format propagation; map remaini
 identifier names and exact types; obtain a correlated authorized local sample if
 needed. Server responses and authentication validation remain unknown. MyCAREER
 and MyPARK are not restored by these findings.
+
+Response completion and security-session acceptance checks are now mapped in
+login-response.md. These are code-derived checks, not a complete server contract.
