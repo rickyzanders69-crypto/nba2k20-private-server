@@ -90,3 +90,13 @@ remain under ignored captures/; addresses and hostnames are not published.
 
 Live capture and the real-file export/report path are now verified. A timed NBA 2K20
 CONNECT attempt is still pending. No game process was found during the readiness check.
+
+## First game capture checkpoint — October 5, 2026
+
+Steam launched NBA 2K20; installed manifest build ID 5023733 was recorded. The first
+launch/CONNECT-context capture and metadata analysis completed, and the user again
+reported error 4b538e50. Candidate DNS hostname nba2k20-ws.2ksports.com was observed
+twice, with no AAAA answers in the corresponding responses. See research-notes.md and
+endpoints.md for frame references and limitations. Application endpoints and protocol
+remain unverified; no replacement server is implemented. The next gate is a timed
+CONNECT-only repeat with baseline comparison and process correlation.
