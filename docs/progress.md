@@ -57,3 +57,10 @@ and tasks with evidence gates and dependencies. Ownership remains unassigned for
 two collaborators to choose. At useful milestones, affected files will be updated in
 place and reviewed changes committed and pushed, following the user's instruction.
 This checkpoint changes project organization, not game compatibility.
+
+## UI evidence checkpoint — October 5, 2026
+
+User-supplied screenshots establish the MyCAREER online-required dialog and a subsequent
+online-services error code `4b538e50`. Reviewed observations and remaining uncertainty
+are recorded in research-notes.md. No network capture accompanied the screenshots;
+game build and exact reproduction steps are still needed. Milestone 1 remains open.
