@@ -79,3 +79,10 @@ our limited inspector, not a login handshake or game compatibility.
 Next: inspect unsupported nested record types and how decoded configuration becomes
 service initialization. Authentication and downstream gameplay data remain unknown;
 a guessed SUCCESS/key response is not a working MyCAREER implementation.
+
+## Synthetic service arrays
+
+The service-array validator builds on this inspector's supported repeated records.
+See [service-array-fixtures.md](service-array-fixtures.md) for its restricted shape,
+code evidence, and limits. The expanded suite has 19 passing tests; no game
+interoperability is established.

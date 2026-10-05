@@ -366,3 +366,12 @@ vcservicelist.json match. This establishes current runtime-index absence only;
 no exhaustive disk scan or payload extraction occurred. The game stayed responsive
 and all original files remained untouched. See local-service-routing.md. Next
 independent schema work is offline service-array framing, not a live override.
+
+## Offline service-array validator checkpoint — October 5, 2026
+
+Confirmed the decoder appends repeated field records at the existing element
+count; no new array marker was needed for the reviewed identifier/string types.
+Added service_fixture.py with metadata-only shape checks for five-field synthetic
+arrays. Four tests cover ordering, value exclusion, gzip, malformed shapes, size
+bounds, and invalid references; all 19 tests pass. No live response was sent and
+no original game/container/save changed. See service-array-fixtures.md.
