@@ -191,3 +191,10 @@ parent vtable slot 0x68 through a setup path that assigns the first stream buffe
 length. A format dispatch references JSON and binary MIME literals; the login's
 selected format and fields remain unverified. See request-builder.md for addresses,
 provenance, and limits. No game files, saves, network settings or process memory changed.
+
+## Runtime-011 stability checkpoint
+
+A bounded debugger check recorded selector 0xb6c95773 and a 592-byte send on different
+threads. Their association remains unverified; do not label login binary from this.
+The game was absent after automatic debugger detachment, repeating the runtime-010
+stability concern. It was relaunched without a debugger. See request-builder.md.

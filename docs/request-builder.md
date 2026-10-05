@@ -79,3 +79,23 @@ The next bounded runtime check will log only the selector passed into RVA 0x1ceb
 and the previously observed send caller's total length, with thread IDs for correlation.
 A selector event alone may belong to another request. No payload dumps or field values
 are necessary to establish whether the login uses the JSON or alternate branch.
+
+## Runtime-011 selector check
+
+Two hardware breakpoints logged a format dispatch and a send caller, then cleared
+breakpoints and detached automatically. Recorded events:
+
+- Encoder selector 0xb6c95773, thread 0xe348.
+- Observed send caller declared length 592, thread 0xc314.
+
+The different thread IDs prevent direct same-thread correlation. This supports
+execution of the alternate encoder somewhere in the running session, not a confirmed
+login encoding. This check was triggered before a new explicit Connect instruction;
+no exact user-click attribution is available. No request body or credentials were read.
+
+The command syntax executed without the previous conditional error. However, the
+subsequent process check again found no running game. Exit cause remains unknown;
+repeat disappearance after debugger detachment is a stability concern, not proof
+of anti-debugging behavior. The game was relaunched without attaching a debugger.
+Further analysis should use non-pausing code reads until there is a specific reason
+and a more reliable debugger lifecycle for another live experiment.
