@@ -156,3 +156,11 @@ notes for addresses and limits. The game process exited before a further reader
 inspection; the cause is unverified, and no follow-up debugger attached. No original
 files were modified. Next work targets the stream reader and construction references,
 with a fresh, bounded game session if runtime evidence is needed.
+
+## Reader layout checkpoint — October 5, 2026
+
+Runtime-006 identified the body-stream reader at RVA 0x1f06920. Its code reads an
+initial in-memory region followed by a nested stream, using the two stored lengths
+and a position cursor. A nearby setup routine gives targeted construction leads.
+Reviewed layout and limits are in body-stream.md. No payload or credential dump was
+captured; login field schema and responses remain unknown. No game files were changed.

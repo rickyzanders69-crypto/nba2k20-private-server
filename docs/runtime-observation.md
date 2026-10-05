@@ -88,3 +88,7 @@ Breakpoint clearing and qd were issued after the observation. A later follow-up 
 not attach because NBA2K20.exe was no longer running; the logs do not establish the
 exit cause. No subsequent runtime inspection occurred. No payload or credential dump
 was captured, and raw code/log output remains ignored locally.
+
+Runtime-006 subsequently inspected slot 0x68 in a fresh game session. See body-stream.md
+for the two-part reader layout and construction leads. This adds code evidence, not
+body contents or a verified login schema.
