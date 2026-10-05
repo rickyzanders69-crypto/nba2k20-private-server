@@ -120,3 +120,56 @@ Next targets: complete 0x1cf1f50's configuration conversion and inspect the
 registration's built-in VCONLINE_SESSION text structure. In parallel research,
 trace the original sources of the locally inserted session qwords. No live payload
 values were read, callbacks executed or game files changed in this follow-up.
+
+## Built-in text and conversion order
+
+The name argument for VCONLINE_SESSION at 0x1f0aed6 is paired with a text argument
+loaded at 0x1f0aecc from image RVA 0x2b9dbd0. A bounded read of that image literal
+found 1,040 characters. Strict Python JSON parsing rejected it. A property-name
+scan found the following quoted names followed by colons; this is lexical evidence,
+not a validated schema or assertion that all names are required:
+
+- CONNECT_TIMEOUT
+- MATCH_CONNECT_RETRY_SECONDS
+- MATCH_MAX_CONNECT_RETRIES
+- MATCH_MAX_RETRIES
+- MATCH_RETRY_SECONDS
+- MAX_MISSING_HEARTBEAT_SECONDS
+- MAX_TEST_FOR_ECHO_RETRIES
+- NUMBER_OF_TEST_FOR_ECHO_PACKETS_BEFORE_WE_REMOVE_LEADER
+- PROAM_GAMEDAY_TOURNAMENT_PARTICIPANT
+- RELAY_NUMBER_OF_RETRIES
+- RELAY_POLL_TIMEOUT
+- RESET_MACHINE_LIST_ON_ALL_NEW_MATCH_STATE
+- SECONDS_BETWEEN_HEARTBEATS
+- TEST_FOR_ECHO_RETRY_SECONDS
+- THREAD_SLEEP_SECONDS
+
+Only names were retained in shared notes. No values from the literal are reproduced
+or supplied as server responses. These names point to connection/retry/heartbeat
+configuration; they do not supply player profiles, career progression or save data.
+Failure of strict JSON parsing must not be confused with failure of the game's
+JSON-like parser, whose complete grammar has not been recovered.
+
+The full reviewed conversion routine 0x1cf1f50 returns entry+8 immediately when a
+cached node exists. Otherwise it allocates the node and calls the text parser
+0x1cf5840 on the registered entry text at 0x1cf2075. It then accesses the three
+configuration buffers in this order:
+
+| Stage | Accessor call | Follow-up parser call | Stored source hash |
+| --- | --- | --- | --- |
+| Buffer +0x38 | 0x1cf2137 to 0x1cf27b0 | 0x1cf21ae | entry+0x20 |
+| Buffer +0x40 | 0x1cf2269 to 0x1cf2550 | 0x1cf22e0 | entry+0x24 |
+| Buffer +0x48 | 0x1cf23b3 to 0x1cf26c0 | 0x1cf242c | entry+0x28 |
+
+Each follow-up uses the same destination node at entry+8, with hash/nonempty
+conditions and error recording around the parser call. The routine finally returns
+that node at 0x1cf246a. This confirms sequential parsing of multiple sources, but
+is not proof of overwrite/merge precedence for duplicate properties. It does not
+establish where all three source buffers are populated or how they map to server,
+local or cached configuration. Those remain separate evidence gates.
+
+This investigation narrows the built-in session settings to connection management.
+The next server-schema work should return to the nested login consumers and trace
+source-buffer population and actual profile/career requests. A timing configuration
+alone cannot justify a successful-login or MyCAREER fixture.

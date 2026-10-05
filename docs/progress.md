@@ -288,3 +288,12 @@ cdd757a2f3f123864539750c0dd194c76901eb997e66bc6cd5ec09d69a59c73a.
 Game PID 64732 was responding. These checks validate tooling and build provenance,
 not server compatibility, save integrity, or working MyCAREER/MyPARK.
 No network response was sent and no original game file was modified.
+
+## Built-in session configuration checkpoint — October 5, 2026
+
+Inspected only the structure of the built-in session text and retained 15 property
+names, primarily retry/timeout/heartbeat settings. Strict JSON parsing rejected the
+literal, so it is not promoted as a valid JSON fixture. Completed the conversion
+routine's cached-node and sequential parsing paths through three sources; merge
+precedence and source population remain unresolved. Updated registration notes.
+This does not provide a player/career response schema. No values were published.
