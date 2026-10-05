@@ -107,12 +107,11 @@ selected image scan, so the name is a candidate; the string consumption is confi
 The other required string's original name is unresolved. A selected transformation
 path references `{0}?x={1}`; the actual transformed contents were not read.
 
-At 0x1f07827 the setup invokes transport routine 0x1d76bc0. The string from
-0xa78a16c7 is passed as its sixth argument (0x1f077fc/0x1f07818).
-The formatted string is passed as the fifth argument at 0x1f0781d. The transport
-passes the sixth argument into request constructor 0x1d7d320's r9 at 0x1d76c26,
-which stores it at request+0xa8 (0x1d7d3a6). The precise HTTP-method use requires
-following that member to the WinHTTP call; it is not yet verified for MyCAREER.
+At 0x1f07827 setup invokes transport routine 0x1d76bc0. The formatted URL
+is its sixth argument and reaches request+0xa8. The string from 0xa78a16c7
+is its seventh argument and reaches request+0xb0, then WinHttpOpenRequest's
+HTTP-method argument. The complete trace below corrects the earlier argument
+numbering and establishes these roles without recovering career-specific values.
 
 The encoder selector maps to reviewed binary/JSON branches, but the selected value
 for MyCAREER enumerate/download has not been observed. Do not assume these operations
@@ -123,7 +122,7 @@ path is established as active for either career operation.
 The concrete endpoint is therefore configuration-derived. Next gate: recover the
 matching enumerate/download service entry's static/default source or a correlated
 service configuration response; complete the request+0xa8 transport trace. No endpoint
-URL, HTTP method or live-compatible MyCAREER response is established by these notes.
+URL or selected HTTP method value, or live-compatible MyCAREER response, is established by these notes.
 
 ## Runtime service-entry presence — October 5, 2026
 
@@ -151,3 +150,33 @@ supply its endpoint because the list is empty. Next work must recover/reconstruc
 the login-provided service table's schema and independently validate routing values,
 or locate a supported static source. Invented URLs or guessed service records must
 not be presented as recovered entries or working compatibility.
+
+## Completed transport argument trace and correction
+
+The earlier transport paragraph misnumbered stack arguments and left the method
+role unresolved. The complete trace establishes these roles:
+
+- The 0x12bbf3ab string (stored at rbp+0x30 at 0x1f06dae) enters the formatted
+  URL path. The formatted string is the sixth argument at caller rsp+0x28
+  (0x1f0781d), not the fifth argument. Transport 0x1d76bc0 reads it at its
+  adjusted rsp+0x88 (0x1d76c26), passes it to constructor 0x1d7d320, and stores
+  it at request+0xa8. HTTP setup 0x1d970f7..7142 converts that URL to wide
+  characters; 0x1d971ff calls the URL-cracking import. The URL suffix becomes
+  WinHttpOpenRequest's object-name argument.
+- The 0xa78a16c7 string is stored at rbp+0x98 at 0x1f06d7e, then supplied as
+  the seventh argument at caller rsp+0x30 (0x1f07818). Transport forwards it
+  at 0x1d76ca5..cad into request setup 0x1d7e590. That routine copies it into
+  request+0xb0 at 0x1d7e61d..642. HTTP setup loads that member at 0x1d97241,
+  converts it through 0x1ce3a90, and passes it as the second argument to
+  WinHttpOpenRequest at 0x1d9727e (IAT RVA 0x2054870). Its HTTP-method role
+  is therefore confirmed by call flow, independently of its original name.
+- The fifth transport argument at caller rsp+0x20 is a dword flag, not a string.
+
+This resolves field roles; it does not recover any actual career URL/method value.
+The existing URI hash-name candidate is consistent with the URL role, but a hash
+match alone still is not an exact standalone name match.
+
+Encoder dispatch 0x1cebbd0 compares 0x5d92c8f1 for its text/JSON path and
+0xb6c95773 for its binary path. The latter calls 0x1d87100 at 0x1cebc28;
+other selectors take error 0x67c6e0fb. The selected career service value remains
+unobserved. Synthetic demo values must not be reported as recovered configuration.

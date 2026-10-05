@@ -375,3 +375,15 @@ Added service_fixture.py with metadata-only shape checks for five-field syntheti
 arrays. Four tests cover ordering, value exclusion, gzip, malformed shapes, size
 bounds, and invalid references; all 19 tests pass. No live response was sent and
 no original game/container/save changed. See service-array-fixtures.md.
+
+## Runnable loopback fixture transport checkpoint — October 5, 2026
+
+Added a deterministic invented two-service fixture and a runnable loopback HTTP
+server. Integration tests transfer raw/gzip-compatible binary records over actual
+HTTP and confirm that game login routes return 501 without reading/echoing bodies.
+All 22 tests pass. A separate hidden server process started on 127.0.0.1:20218;
+its health endpoint reports game_compatible=false. No game traffic redirected.
+Completed the Windows HTTP call trace: 12bbf3ab supplies the formatted URL;
+a78a16c7 supplies the HTTP method. Corrected earlier stack-argument numbering.
+See research-server.md and mycareer-remote-read.md. Actual service values, accepted
+login, profile/career persistence and MyPARK gameplay remain missing.

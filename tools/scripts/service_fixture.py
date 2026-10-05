@@ -1,5 +1,7 @@
 """Offline shape checks for synthetic service arrays; no game compatibility claim."""
 
+import struct
+
 from tools.scripts.response_fixture import inspect_response_fixture
 
 # The five fields required by LoadLocalServiceConfigurations, identified by code.
@@ -12,6 +14,30 @@ SERVICE_FIELDS = {
     "8bbc3f05": "identifier-dword",
 }
 MAX_SERVICES = 256
+
+
+def build_demo_fixture() -> bytes:
+    """Build two invented local-only entries, never a production service table.
+
+    This fixture contains no credentials and does not implement game endpoints.
+    Numeric values and strings are synthetic even where marker framing is traced.
+    """
+    records = []
+    payload = bytearray()
+    for service_id, uri in ((1, b"/research/demo/one"),
+                            (2, b"/research/demo/two")):
+        values = (service_id, uri, 0, b"POST", 0xB6C95773)
+        for (field_id, kind), value in zip(SERVICE_FIELDS.items(), values):
+            identifier = int(field_id, 16)
+            if kind == "identifier-dword":
+                records.append(struct.pack(">IIII", identifier, 0x1423ADD2,
+                                           value, 0))
+            else:
+                text = value + b"\0"
+                records.append(struct.pack(">IIii", identifier, 0x6E46752F,
+                                           len(payload), len(text)))
+                payload.extend(text)
+    return b"".join(records) + bytes(16) + payload
 
 
 def inspect_service_fixture(data: bytes) -> dict:
