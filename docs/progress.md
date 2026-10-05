@@ -181,4 +181,4 @@ caller after the user's Connect report. The reader and stream vtable matched ear
 observations; parent vtable RVA 0x2b99f30 is a new builder-reference lead. No payload
 contents or server response were captured. A debugger conditional syntax error briefly
 paused the game; metadata was recovered, breakpoints cleared, and debugger detached.
-The game was verified responding afterward. See body-stream.md for attribution limits.
+The subsequent process check found no running game process; exit cause is unknown. See body-stream.md for attribution limits.

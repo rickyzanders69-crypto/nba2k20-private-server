@@ -105,7 +105,7 @@ the debugger, and no stream method was invoked.
 The breakpoint command's conditional expression used unsupported MASM `&&` syntax,
 so execution paused at the caller rather than automatically logging and detaching.
 The selected readings were recovered interactively, all breakpoints cleared, and
-qd detached. The game was subsequently verified running and responding. This was
+qd detached. The subsequent process check found no running NBA2K20 process; the exit cause is unverified. This was
 an instrumentation error; it provides no evidence about a game/server failure.
 Future breakpoint commands must use nested conditions or an explicitly selected
 expression evaluator, with syntax checked before describing them as automatic.
