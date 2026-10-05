@@ -337,3 +337,14 @@ and an empty service list. Career enumerate/download entries were absent. No ses
 keys, endpoint strings, profiles or saves were read. Plain-file inventory did not
 locate a service config; packed sources remain unexamined. No actual entry recovered.
 See mycareer-remote-read.md. The game remained responding and unmodified.
+
+## Service array and local-loader checkpoint — October 5, 2026
+
+Resolved the indexed copy routine: one service record is assembled by selecting
+one index from each source field and writing destination index zero. Confirmed
+LoadLocalServiceConfigurations by its exact diagnostic and mapped its five required
+fields, text-parser call, and array-building setters. DEBUG mount location and live
+activation remain unknown. This corrects the earlier vague nested-item description;
+no compatible service response or real endpoint has been recovered. Read-only code
+inspection left the game responding; no game files or saves changed. See
+login-service-consumer.md for RVAs and explicit limitations.

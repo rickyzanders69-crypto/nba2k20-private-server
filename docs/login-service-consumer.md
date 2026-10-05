@@ -67,3 +67,48 @@ service manager's lookup/request dispatch from profile/career callers, together
 with complete nested service record framing. That should identify the concrete
 follow-up endpoint and response consumer. Until then, neither a profile schema nor
 a live-compatible login response is established. No game file, cache or save changed.
+
+## Indexed field arrays — confirmed copy behavior
+
+Reviewed the full 0x1cee550 copy routine through its return at 0x1cee9d8.
+It loops over source fields, dispatches on the low five type bits of field+4,
+and reads the supplied service index (r12d) from each field. Destination setters
+receive index zero. Thus AddServiceConfiguration builds a single service record
+from parallel indexed fields, rather than requiring a recursively nested object
+for every service. Qword copy uses 0x1cea9c0 -> 0x1cf1140 at 0x1cee6f0/70a;
+identifier copy uses 0x1cea9f0 -> 0x1ceed90 at 0x1cee821/83b; string branches
+use 0x1d7a310 -> 0x1cefa70 or 0x1cefc10. Blob copy separately obtains the
+selected item's length and pointer before calling 0x1cf0400.
+
+This is an internal representation finding. The supported scalar fixture encoder
+and partial response inspector do not yet implement all these array wire markers.
+Missing-index behavior, required equal lengths, and malformed-array acceptance
+have not been established.
+
+## Built-in local configuration loader
+
+The complete 0x1ef7750 routine contains the exact diagnostic name
+`VCONLINE_SERVICE_MANAGER::LoadLocalServiceConfigurations` at RVA 0x2b9a2a0.
+It checks manager prerequisites, calls 0x1cde490 with `DEBUG:vcservicelist.json`
+at 0x1ef77ed, requires SUCCESS, then passes the returned buffer to the previously
+reviewed text parser 0x1cf56c0 at 0x1ef785d. It iterates 32-byte parsed nodes and
+requires these five field identifiers through 0x1cf4580:
+
+| Field identifier | Lookup RVA | Destination handling |
+| --- | --- | --- |
+| 0xc493acfe | 0x1ef790c | Identifier setter 0x1ceed90 at 0x1ef79b0 |
+| 0x12bbf3ab | 0x1ef7929 | String setter 0x1cefa70 at 0x1ef7a2e |
+| 0x0ef32000 | 0x1ef7945 | Identifier setter 0x1ceed90 at 0x1ef79d6 |
+| 0xa78a16c7 | 0x1ef7961 | String setter 0x1cefa70 at 0x1ef79ef |
+| 0x8bbc3f05 | 0x1ef797d | Identifier setter 0x1ceed90 at 0x1ef7a15 |
+
+Each setter uses the parsed node index. Missing required nodes take diagnostic
+cleanup paths; successful conversion returns the collection at 0x1ef7c14.
+The string and format identifiers match request setup in mycareer-remote-read.md.
+Original field names and numeric conversion semantics remain unresolved.
+
+The DEBUG virtual mount's physical location and activation during this runtime
+have not been verified. This is code evidence for a local loader, not evidence
+that placing a JSON file beside the executable enables an override. No such file
+was created and no loader was invoked. Next: trace virtual-file resolution and
+the loader's caller handling before attempting any project-only configuration test.
