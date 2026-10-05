@@ -74,3 +74,49 @@ separate configuration lookup from service/session input. Inspect the built-in
 configuration's structure without treating defaults as a captured server response.
 A loopback test remains pending a supported response schema and isolated cache/profile
 handling. No game file, cache or save was modified and no fabricated response sent.
+
+## Session input provenance follow-up
+
+The prologue of 0x1f0ae60 saves three registers and sets rbp relative to rsp.
+Its read from rbp+0x14c0 at 0x1f0aef9 resolves to the incoming fifth argument
+(stack argument at entry rsp+0x28). It is distinct from the configuration object
+returned by 0x1cf2490, which is saved at rsp+0x60.
+
+Four decoded direct callers were found at 0xb0254e, 0xf75e57, 0x13be994 and
+0x164245d. This is not a complete inventory of indirect callers. At 0xf75e57
+and 0x13be994 the fifth argument is a stack-built field collection. Surrounding
+code inserts fields into that collection before the session call. For example,
+the 0xf75e57 caller inserts field 0xe301c3ff through the byte-data setter
+0x1cf0400 at 0xf75e0e and field 0x7e496427 through identifier setter 0x1ceed90
+at 0xf75e30. Its diagnostics identify `TK_WORLD::SERVER::Connect`.
+The analogous caller's diagnostics identify `MYLEAGUE_ONLINE_WORLD::SERVER::Connect`.
+These are code-derived caller roles, not proof of a live Park connection.
+
+The larger caller with `VCSPORTS_ONLINE_SESSION::Create` diagnostics builds field
+0x3a60fe52 through qword setter 0x1cf1140 at 0xb01a6d and another branch at
+0xb01e40, then supplies its collection as the fifth argument at 0xb0254e.
+This establishes local construction in those branches; it does not establish
+where the supplied qword value originally came from or its semantic name.
+
+Getter 0x1ced530 accepts only entries whose header low five bits equal 6
+(0x1ced573..0x1ced57c). The session entry lookup of 0x3a60fe52 therefore fails
+for a missing entry or a different internal type. Its count is extracted from
+header bits 5..30. Accessor 0x1cea9c0 checks the index against that count and
+reads an aligned qword slot. A count of zero bypasses initial iteration, but later
+code checks the populated target object and can take error 0x65c6458a at
+0x1f0b187. An empty numeric array is not established as sufficient initialization.
+
+The configuration lookup 0x1cf2490 searches registered entries by entry+0x18 and
+calls 0x1cf1f50 on a match. The latter returns a cached parsed node if present,
+otherwise allocates and begins constructing it from entry text and buffer-derived
+values. Its merge/conversion details remain incomplete.
+
+Correction to the earlier lead: 0x3a60fe52 and 0x2e6bc5cc must not be listed as
+required login response fields. They are session-start input identifiers in a
+caller-supplied collection. A response schema requires tracing actual response
+consumers, separately from locally built connection/session inputs.
+
+Next targets: complete 0x1cf1f50's configuration conversion and inspect the
+registration's built-in VCONLINE_SESSION text structure. In parallel research,
+trace the original sources of the locally inserted session qwords. No live payload
+values were read, callbacks executed or game files changed in this follow-up.

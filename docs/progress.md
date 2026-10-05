@@ -268,3 +268,11 @@ CRC-32 matches its subsequent lookup identifier. A separate caller-provided coll
 has an explicit missing-entry error path; it is not yet mapped to a response schema.
 See configuration-registrations.md for exact sites, provenance and next gates.
 No configuration contents or credentials were extracted; no response was sent.
+
+## Session input provenance checkpoint — October 5, 2026
+
+Resolved the session routine's separate collection to its fifth caller argument.
+Reviewed callers build that input locally; Park/MyLEAGUE diagnostics corroborate
+two roles. Confirmed type-6/count-based qword access and a later empty-target error.
+Corrected the lead: these identifiers are not established login response fields.
+See configuration-registrations.md. No payload values were read or response sent.
