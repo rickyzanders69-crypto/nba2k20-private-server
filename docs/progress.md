@@ -44,3 +44,16 @@ All five synthetic regression tests passed using the bundled Python runtime.
 TShark was not found on PATH; no real capture export was run. The exporter failure
 and file-preservation behavior was tested with a simulated missing executable.
 No game launch, network capture, live endpoint request, or game-folder change was made.
+
+## Collaboration checkpoint — October 5, 2026
+
+The project is hosted in a private GitHub repository with `main` as its default branch.
+The initial research branch and full commit history were uploaded. Contributor guidance,
+issue and pull request templates, and a Windows test workflow are included. PurplePean
+was invited; the last verified access state was a pending invitation.
+
+Repository organization adds a project hub, milestone roadmap, area/type/status labels,
+and tasks with evidence gates and dependencies. Ownership remains unassigned for the
+two collaborators to choose. At useful milestones, affected files will be updated in
+place and reviewed changes committed and pushed, following the user's instruction.
+This checkpoint changes project organization, not game compatibility.

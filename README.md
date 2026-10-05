@@ -2,13 +2,18 @@
 
 Research project to investigate whether a locally hosted backend can restore private MyCAREER and MyPARK functionality. This is an initial research scaffold; no working server or verified protocol is included yet.
 
-## First milestone
+## Project hub
 
-1. Record the game version and reproduce the failed MyCAREER connection.
-2. Identify DNS queries and outbound endpoints during that attempt.
-3. Document the observed authentication, session, and profile flow.
-4. Build minimal local responses based on evidence.
-5. Test whether MyCAREER passes the initial server check.
+- [Tracked tasks](https://github.com/rickyzanders69-crypto/nba2k20-private-server/issues)
+- [Milestones](https://github.com/rickyzanders69-crypto/nba2k20-private-server/milestones)
+- [Roadmap and completion gates](docs/roadmap.md)
+- [Setup and capture procedure](docs/setup.md)
+- [Confirmed progress and limitations](docs/progress.md)
+- [How to contribute](CONTRIBUTING.md)
+
+Current phase: **capture and reproduce**. No game endpoint or protocol has been
+verified, and neither MyCAREER nor MyPARK is restored. Start with a ready issue;
+leave blocked implementation tasks until their evidence dependencies are satisfied.
 
 ## Project structure
 
@@ -26,13 +31,15 @@ Research project to investigate whether a locally hosted backend can restore pri
 
 Do not add game executables, libraries, assets, account credentials, session tokens, private keys, or raw packet captures to commits. Review staged changes before committing. Keep sensitive data in ignored local files and use sanitized examples in documentation.
 
-The `research/network-capture` branch is intended for the first network observations.
+`main` is the shared default branch. Create a task branch from the latest `main` and
+use a pull request for review. The existing `research/network-capture` branch preserves
+the initial toolkit checkpoint.
 
 ## Start here
 
 For two-person development, read [the contributor guide](CONTRIBUTING.md) and
 pick an item from [the shared backlog](docs/backlog.md). GitHub issue and pull request
-templates and a Windows test workflow are included for when this repo is hosted there.
+templates and a Windows test workflow are included in this private GitHub repository.
 
 Read [the inventory and progress](docs/progress.md), then follow [the capture procedure](docs/setup.md).
 Python 3.10+ runs the offline evidence analyzer without extra Python packages. TShark is

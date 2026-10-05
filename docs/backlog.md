@@ -1,5 +1,9 @@
 # First shared tasks
 
+The active task list lives in [GitHub issues](https://github.com/rickyzanders69-crypto/nba2k20-private-server/issues).
+Use issues for assignments, dependencies, and status. This table is a starting reference;
+see [the roadmap](roadmap.md) for milestone gates.
+
 Choose owners together; no tasks are assigned yet.
 
 | Task | Done when | Dependency |

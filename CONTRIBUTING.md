@@ -3,6 +3,9 @@
 Start with README.md, docs/progress.md, and docs/setup.md. This is a research project;
 game compatibility is not established yet.
 
+The shared default branch is `main`. GitHub issues track owners and dependencies;
+docs/roadmap.md defines the milestones and update policy.
+
 ## Shared workflow
 
 1. Pick an item from docs/backlog.md and open an issue describing the expected result.
@@ -14,6 +17,10 @@ game compatibility is not established yet.
    credentials, game files, and saves out of Git.
 7. Push the branch and open a pull request. The other person reviews the evidence,
    tests, and limitations before merging.
+
+At each useful milestone, update the affected files in place, record the result in
+docs/progress.md, and push the reviewed changes. Link the commit or pull request from
+the issue and close it only when its completion criteria are met.
 
 Do not work simultaneously in a single shared folder. Share reviewed findings and
 synthetic fixtures through Git; keep original evidence locally. If private evidence
