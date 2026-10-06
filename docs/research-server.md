@@ -18,6 +18,7 @@ in ignored captures/research-server.local.pid. This process ends at system resta
 | --- | --- |
 | GET /health | JSON reports synthetic-research mode and game_compatible=false |
 | GET /research/service-fixture | A gzip-wrapped binary collection of two invented service entries |
+| GET /research/login-subset-fixture | A compressed three-field invented subset with nested service records |
 | POST, including /Session/login | HTTP 501: game protocol not implemented; body is not read or echoed |
 | Other GET paths | HTTP 404 |
 
@@ -34,7 +35,7 @@ future evidence-backed fixtures.
 
 ## Verified in this work session
 
-The full suite has 22 passing tests. Three integration tests open actual loopback
+The full suite has 27 passing tests. Four integration tests open actual loopback
 HTTP connections, verify health, binary/gzip transfer and byte count, check the
 first identifier record against independent bytes, and require login refusal
 without reflecting a supplied private marker. The server was separately launched
@@ -48,6 +49,8 @@ not that the game accepts the response.
 2. Real enumerate/download service URLs and selected format values are missing.
 3. Career/profile schemas and create/load/progression behavior remain incomplete.
 4. MyPARK lobby, peer/game synchronization and persistence have not been implemented.
+
+The nested fixture and its limits are documented in [login-subset-fixtures.md](login-subset-fixtures.md).
 
 Existing code has now confirmed the URL/method argument roles; see
 mycareer-remote-read.md. Further game-side experiments must address these missing

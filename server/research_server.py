@@ -6,6 +6,7 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from tools.scripts.service_fixture import build_demo_fixture, inspect_service_fixture
+from tools.scripts.login_fixture import build_demo_login_fixture
 
 
 class ResearchServer(ThreadingHTTPServer):
@@ -47,6 +48,9 @@ class ResearchHandler(BaseHTTPRequestHandler):
             self.respond(200, body, "application/json")
         elif self.path == "/research/service-fixture":
             body = gzip.compress(build_demo_fixture(), mtime=0)
+            self.respond(200, body, "application/octet-stream", "gzip")
+        elif self.path == "/research/login-subset-fixture":
+            body = gzip.compress(build_demo_login_fixture(), mtime=0)
             self.respond(200, body, "application/octet-stream", "gzip")
         else:
             self.respond(404, b'{"error":"unknown research route"}', "application/json")

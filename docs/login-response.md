@@ -83,3 +83,7 @@ Nested payload consumers, cache effects and remaining completion gates are mappe
 The direct nested response-to-service-manager path is mapped in
 [login-service-consumer.md](login-service-consumer.md). This branch is service
 configuration, not an established profile/career payload.
+
+The traced result/session/service subset is now covered by a restricted synthetic
+nested inspector. See [login-subset-fixtures.md](login-subset-fixtures.md). It is
+not a complete required-field schema and has not been accepted by the game.

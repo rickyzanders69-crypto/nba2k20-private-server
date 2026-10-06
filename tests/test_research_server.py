@@ -5,6 +5,7 @@ import unittest
 
 from server.research_server import ResearchServer
 from tools.scripts.service_fixture import build_demo_fixture, inspect_service_fixture
+from tools.scripts.login_fixture import inspect_login_subset_fixture
 
 
 class ResearchServerTests(unittest.TestCase):
@@ -55,6 +56,14 @@ class ResearchServerTests(unittest.TestCase):
         self.assertEqual(status, 501)
         self.assertNotIn(b"PRIVATE-TOKEN", body)
         self.assertEqual(self.request("GET", "/missing")[0], 404)
+
+    def test_nested_login_subset_crosses_http_without_claiming_game_acceptance(self):
+        status, headers, body = self.request("GET", "/research/login-subset-fixture")
+        self.assertEqual(status, 200)
+        self.assertEqual(int(headers["Content-Length"]), len(body))
+        report = inspect_login_subset_fixture(body)
+        self.assertFalse(report["game_compatible"])
+        self.assertEqual(report["services"]["service_count"], 2)
 
 
 if __name__ == "__main__":

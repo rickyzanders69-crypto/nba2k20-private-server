@@ -387,3 +387,13 @@ Completed the Windows HTTP call trace: 12bbf3ab supplies the formatted URL;
 a78a16c7 supplies the HTTP method. Corrected earlier stack-argument numbering.
 See research-server.md and mycareer-remote-read.md. Actual service values, accepted
 login, profile/career persistence and MyPARK gameplay remain missing.
+
+## Nested synthetic login subset checkpoint — October 5, 2026
+
+Added a three-field invented login subset with nested service fixtures and a
+metadata-only inspector. Confirmed unsigned-qword setter constructs internal type
+six, matching the session getter. Five new tests cover compressed nesting, scalar
+checks, malformed data, value exclusion and HTTP transfer; all 27 tests pass.
+Restarted only the project research server, then verified the new route over
+loopback. Game login remains refused by that server; no game response delivered,
+credential read, save changed or original container modified. See login-subset-fixtures.md.
