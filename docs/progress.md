@@ -547,3 +547,11 @@ mistake; that failed attempt is recorded separately in account-bootstrap.md.
 
 This is account bootstrap progress, not verified playable MyCAREER. Next check
 is entering MyCAREER and identifying any further service/data requirements.
+
+## MyCAREER UI follow-up — October 23, 2026
+
+User confirmed a profile synchronization failure followed by the MyCAREER online
+requirement. Account state remains 2 and sampled controller conditions pass; the
+reviewed helper does not explain the actual UI rejection. Further tracing of
+profile sync and the UI call path is required. No playable MyCAREER is claimed.
+

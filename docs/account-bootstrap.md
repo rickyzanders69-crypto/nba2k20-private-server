@@ -180,3 +180,22 @@ passes at the next UI action, that a career can be created or loaded, or that
 MyPARK works. Next: try MyCAREER once and record the screen and any next service
 requirement. The executable remains unmodified; PLS routing is partial isolation
 and does not protect already-open handles or other file providers.
+
+## MyCAREER UI remains blocked after account success — October 23, 2026
+
+User screenshots confirm Connect presented terms, followed by "Unable to
+synchronize your user profile information." After dismissing that message,
+MyCAREER displayed "You must be online to enter MyCAREER."
+
+Read-only checks in the same running process after those screens still show
+account state 2, controller state 3/status 0, library CONNECTED (5E75065A), and
+platform-user state 1. Mode selector at 65922CC is 0, which takes the reviewed
+1649D60 helper's default branch. These sampled conditions would satisfy that
+helper. Therefore it is insufficient to identify the actual MyCAREER UI gate:
+another check, call path or timing condition remains untraced. Account success
+must not be described as proof that MyCAREER's complete online check passes.
+
+Next investigation is the profile synchronization failure and the actual UI
+rejection call path. Do not assume that returning generic SUCCESS for unrelated
+services will provide a usable profile. No additional runtime writes were made
+for these checks, and the screenshots do not establish the failing service ID.
