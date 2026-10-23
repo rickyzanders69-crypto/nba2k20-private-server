@@ -466,3 +466,9 @@ complete successful login was sent. Identified PLS: as selector C453733F, tying
 the reviewed cache paths to host Steam local data. The user authorized a separate
 VM clone for subsequent isolation; see isolated-login-test.md for prerequisites
 and limits. A complete session and playable MyCAREER remain unverified.
+
+Created the authorized independent Windows VM clone in ignored project storage,
+verified both shared folders are read-only and exclude host Steam userdata, and
+took a powered-off baseline snapshot. The source VM remains powered off and its
+reviewed display settings are unchanged. The clone has not been booted; graphics,
+Guest Additions, Steam entitlement and game launch are still unverified.

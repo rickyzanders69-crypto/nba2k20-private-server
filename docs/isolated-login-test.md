@@ -54,3 +54,22 @@ compatibility is unverified. The cloned disk and available project-drive space
 must be checked before copying a large game installation. Do not call the lab
 ready merely because the VM clone exists. No successful session is authorized
 against the host's original save/cache paths as part of this test plan.
+
+## Clone preparation completed
+
+Created and registered `NBA2K20 Research Lab` as a full independent clone under
+captures/test-lab/. VBoxManage verified its disk parent was `base` and its UUID
+was distinct from the source. Took the powered-off snapshot `Before login
+experiments`. Source VM remained powered off with its original 128 MiB VRAM and
+3D disabled. The lab alone uses 256 MiB VRAM and 3D enabled; this is configuration,
+not a successful graphics/game test.
+
+Detached the source installer ISO from the clone. Configured exactly two read-only
+machine shares: NBA2K20Files (original game directory, excluding Steam userdata)
+and ResearchFiles (a staged project server/tools copy). VirtualBox reports both
+as readonly. Clipboard, file clipboard transfers and drag-and-drop are disabled.
+Guest Additions must be present for the shares/graphics to work; this is unverified.
+The approximately 105 GB game exceeds the remaining project-drive capacity, so
+no second complete game copy was attempted. Read-only shared-file execution and
+Steam entitlement inside the guest remain untested. The clone has not been booted.
+Do not send a complete success response until guest-local persistence is verified.
