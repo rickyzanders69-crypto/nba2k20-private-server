@@ -224,3 +224,18 @@ available throughout the UI test. Do not infer playable MyCAREER or complete
 sync from accepted download, staging consumption, or the consent screen. A
 closed-game before/after save audit is still needed; original save bytes must
 not be described as unchanged without it.
+
+
+## Extended listener UI test — still blocked
+
+The host test was repeated with the same corrected profile response and a
+600-second listener window. Staging again transitioned absent/present/absent.
+The user supplied a MyCAREER online-required screenshot during this test.
+An immediate independent socket check confirmed 127.0.0.1:20218 was still
+LISTENING, owned by the test process. The library remained CONNECTED, account
+state 2 and platform state 1. No new local request appeared on MyCAREER selection
+in the observed log. Thus the previous short listener window is not sufficient
+to explain the remaining menu rejection. The precise frontend gate remains
+unidentified; do not report a successful MyCAREER entry or fix by prolonging the
+listener alone. The harness still has a finite cleanup window, not a permanent
+backend deployment.

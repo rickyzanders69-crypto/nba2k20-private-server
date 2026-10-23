@@ -717,3 +717,9 @@ VM installation saved/stopped. Fresh 15-file backup verified. Unguarded profile
 download reached staging and consumption; optional news screen appeared, but
 MyCAREER still says online required. Connected low-level/account state persists.
 Bounded listener completed and routing restored. Exact frontend gate unresolved.
+
+
+October 23: MyCAREER online-required screen reproduced during extended listener
+test; independently confirmed listener still running on localhost:20218. Profile
+staging consumed and low-level/account connected states remain. Listener lifetime
+alone does not explain rejection. Exact frontend gate is the next investigation.
