@@ -86,3 +86,12 @@ client decoded SUCCESS and then returned 6513AD58 at the required-key check.
 This flag is mutually exclusive with --negative-login. It is a failure probe,
 not a complete success response. See isolated-login-test.md before preparing any
 fixture that would pass the key check and reach cache-writing branches.
+
+## Account-data failure endpoint
+
+`python -m server.research_server --negative-account-data` answers POST
+/research/account-data (with or without a query string) with the same bounded
+binary failure envelope. The live game accepted the separately supplied service
+catalog entry and reached this local path. This server mode does not install the
+catalog, redirect the client, complete login, or return successful account data.
+Other POST routes remain refused. See account-bootstrap.md for the live evidence.

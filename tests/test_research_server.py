@@ -118,6 +118,33 @@ class ResearchServerTests(unittest.TestCase):
                 server.shutdown()
                 thread.join(timeout=5)
 
+    def test_account_failure_probe_handles_query_without_reflecting_values(self):
+        with ResearchServer(0, negative_account_data=True) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                for route, status in (("/research/account-data", 200),
+                                      ("/research/account-data?x=PRIVATE-TOKEN", 200),
+                                      ("/research/account-data/other", 501),
+                                      ("/Session/login", 501)):
+                    connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+                    try:
+                        connection.request("POST", route, b"PRIVATE-TOKEN")
+                        response = connection.getresponse()
+                        body = response.read()
+                        self.assertEqual(response.status, status)
+                        self.assertNotIn(b"PRIVATE-TOKEN", body)
+                        if status == 200:
+                            self.assertEqual(int(response.getheader("VCFIELDLIST_SIZE")), len(body))
+                            self.assertIsNone(response.getheader("Content-Encoding"))
+                            self.assertEqual(gzip.decompress(body), bytes.fromhex(
+                                "e39206951423add20badc0de00000000") + bytes(16))
+                    finally:
+                        connection.close()
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -507,3 +507,17 @@ all 30 tests pass. The session's separate sync-manifest callback also has two
 omitted fields; their role in connection readiness remains uncertain. The new
 catalog has not yet been installed or requested by the game. A fresh-game local
 failure probe is prepared, awaiting normal game exit. See account-bootstrap.md.
+
+## Account service installation and local request — October 23, 2026
+
+The fresh-game session accepted a 163-byte gzip login response containing the
+one-entry account catalog. Bounded runtime inspection confirms service 010A933A
+is installed, and a POST reached its invented loopback account-data URI. Added
+query-insensitive path classification without reading/logging query values, after
+the exact-path listener missed an incoming POST. The listener sent a deliberate
+failure envelope; account state remains 0 and decoded account-result sampling
+is inconclusive. Both temporary runtime pointers were restored and verified.
+
+Added the opt-in --negative-account-data endpoint with integration tests; all 31
+tests pass. This is the first verified downstream service request, not connected
+MyCAREER or a valid account response. See account-bootstrap.md for limits.

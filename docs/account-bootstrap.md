@@ -72,3 +72,38 @@ missing fields skip its manifest-update branch. Referenced names include
 SYNCSERVICE, MANIFEST::MANIFEST and manifest_{0:x16}.bin. The earlier two-field
 login omitted them. This is a separate potential prerequisite; its necessity for
 online status and its payload grammar remain unverified.
+
+## Live installation and request confirmed
+
+A fresh-game login response nested the one-entry account service collection in
+field B5017D25. The gzip response was 163 bytes and supplied matching
+Content-Length/VCFIELDLIST_SIZE headers. The session error became zero and the
+fixed synthetic session value was installed. Runtime catalog inspection then
+confirmed service_count=1 and account_entry_present=true for 010A933A. The
+career enumerate/download entries remain absent. Temporary URL and PLS-root
+pointers were restored and verified after the exchange.
+
+The first observation window ended before an account request. A later loopback
+listener recorded a POST that did not match the exact path. The reviewed client
+URI formatter can append a query string; the next listener matched the path
+before '?' without printing or interpreting query values. It then recorded
+account_route=true for a POST and sent HTTP 200 with the deliberate negative
+binary RESULT 0BADC0DE. This confirms game-side catalog installation and request
+routing to the invented local URI, not a valid account response.
+
+The account state remained 0. A separate sampler looking for the account decoded
+RESULT did not yet yield a result; its embedded-collection offset is unverified.
+Do not equate sending the negative fixture with observing its decoded client code.
+Retry metadata showed counts 8 then 9, with delays 80 then 90 seconds. This is a
+snapshot consistent with the reviewed backoff code, not a general timing promise.
+The library state matched CRC32(CONNECTED)=5E75065A. Inspection confirms that this
+value allows the reviewed updater branch; the account state is a distinct gate.
+
+Added `--negative-account-data` to the tracked research server for this path,
+including optional query strings. It drains bounded bodies without logging them,
+returns the deliberate negative binary envelope, and refuses unrelated POST paths.
+The flag is mutually exclusive with the other failure probes. All 31 tests pass,
+including exact failure bytes, length header, query matching and nonreflection.
+No complete account response, MyPLAYER load, or playable MyCAREER is verified.
+Next: validate the account response's identity field and its other consumed fields
+before attempting the account-state transition to 2.

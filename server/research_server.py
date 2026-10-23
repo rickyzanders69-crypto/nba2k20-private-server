@@ -13,12 +13,14 @@ from tools.scripts.login_fixture import build_demo_login_fixture
 class ResearchServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, port=20218, *, negative_login=False, missing_session_key=False):
+    def __init__(self, port=20218, *, negative_login=False, missing_session_key=False,
+                 negative_account_data=False):
         # Binding is deliberately fixed; there is no option to expose it remotely.
-        if negative_login and missing_session_key:
+        if sum((negative_login, missing_session_key, negative_account_data)) > 1:
             raise ValueError("choose only one login failure probe")
         self.negative_login = negative_login
         self.missing_session_key = missing_session_key
+        self.negative_account_data = negative_account_data
         super().__init__(("127.0.0.1", port), ResearchHandler)
 
 
@@ -63,7 +65,12 @@ class ResearchHandler(BaseHTTPRequestHandler):
             self.respond(404, b'{"error":"unknown research route"}', "application/json")
 
     def do_POST(self):
-        if (self.server.negative_login or self.server.missing_session_key) and self.path == "/Session/login":
+        # The game can append a query string to the configured service URI.
+        # Classify only the known path; never log query values.
+        account = (self.server.negative_account_data
+                   and self.path.partition("?")[0] == "/research/account-data")
+        if account or ((self.server.negative_login or self.server.missing_session_key)
+                       and self.path == "/Session/login"):
             # Bound and discard the body; never interpret or retain credentials.
             lengths = self.headers.get_all("Content-Length", [])
             if self.headers.get("Transfer-Encoding") is not None or len(lengths) != 1:
@@ -85,7 +92,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
                 remaining -= consumed
             # The second probe passes RESULT but intentionally omits SESSION_KEY.
             # It reaches the observed missing-key failure, not session completion.
-            result = 0x504521A8 if self.server.missing_session_key else 0x0BADC0DE
+            result = 0x504521A8 if self.server.missing_session_key and not account else 0x0BADC0DE
             raw = struct.pack(">IIII", 0xE3920695, 0x1423ADD2, result, 0) + bytes(16)
             body = gzip.compress(raw, mtime=0)
             # Gzip is the binary protocol envelope, not HTTP Content-Encoding.
@@ -103,11 +110,14 @@ def main():
                         help="Return a deliberate binary login failure for local research")
     probes.add_argument("--missing-session-key", action="store_true",
                         help="Pass RESULT but deliberately fail the session-key check")
+    probes.add_argument("--negative-account-data", action="store_true",
+                        help="Return a deliberate failure for the local account-data route")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
     with ResearchServer(args.port, negative_login=args.negative_login,
-                        missing_session_key=args.missing_session_key) as server:
+                        missing_session_key=args.missing_session_key,
+                        negative_account_data=args.negative_account_data) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:
