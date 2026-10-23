@@ -728,3 +728,14 @@ alone does not explain rejection. Exact frontend gate is the next investigation.
 October 23: observed 11516A0 rejection branch during reported MyCAREER attempt;
 no hit captured, clean debugger detach/register restoration. Adjacent game-state
 checks remain unproven leads. MyCAREER gate still unresolved; no state forcing.
+
+
+October 23: enclosing sync-return debugger test inconclusive after game exit.
+No-debug repeat remained responsive and reproduced state 0->1 with consumed
+staging. Native full-sync return and MyCAREER gate remain unresolved. No new
+response aliases or forced online flags introduced.
+
+
+Closed-game host audit: 12/15 baseline files match; remotecache.vdf, TMP.BIN and
+UserData changed, none missing. Recovery baseline retained. No-debug harness
+routing restored and game closed normally. MyCAREER remains blocked.

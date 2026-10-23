@@ -258,3 +258,38 @@ it could have succeeded or the menu could use another predicate. Do not treat
 this helper as the confirmed source of the dialog. No code bytes or online-state
 flags were patched. The extended listener from the earlier test had ended by
 follow-up; no Connect attempt was requested for this predicate-only observation.
+
+
+## Post-profile sync-return investigation
+
+A new build-specific hardware observer watched four return-path boundaries in
+25B1D0/25B400 to distinguish profile application from the enclosing sync result.
+The game exited after staging was consumed; no PROFILE_SYNC_ROUTINE_RETURN event
+was captured. The debugger reported register restoration and detach, but no
+causal crash record was obtained. Routing restoration could not be verified
+after process exit because the address space no longer existed. This run is
+inconclusive and must not be labeled sync success or a backend failure.
+
+A repeat using the same response without debugger attachment stayed responsive.
+Read-only samples showed frontend state at 2E097A0 transition 0 -> 1, staged data
+absent -> present -> absent, and last-result SUCCESS/detail 29F1736B. This state
+transition follows the already-traced download completion; it does not by itself
+establish the enclosing sync return or a satisfied MyCAREER gate. A provisional
+monitor label for field 2E097C4 was incorrect: that field's meaning is unresolved.
+The account-state comparison seen in 25B329 instead addresses 2E097C8. Do not
+interpret the C4 sample as an account failure.
+
+Static follow-up confirms the later 25B400 path may compare profile hashes and
+start an upload, with startup failure returning 31561019. No such return was
+observed in this run; do not infer that upload is the current blocker or advertise
+a success-only upload handler without tracing request framing/persistence.
+
+
+The no-debug test was stopped through its local stop marker; URL/PLS pointer
+restoration verified. The game then exited normally. A full hash comparison of
+the 15 baseline files found 12 matching, 3 changed and none missing. Changed:
+Steam remotecache.vdf, local/TMP.BIN and remote/UserData. The audit covers the
+sequence since the verified baseline, not attribution to an individual call.
+Original baseline backups remain available; no automatic rollback was performed.
+The native UserData change does not demonstrate a completed online connection
+or successful MyCAREER save/reload. Private audit hashes remain ignored.
