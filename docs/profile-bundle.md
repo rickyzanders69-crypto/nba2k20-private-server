@@ -107,3 +107,32 @@ bit-shift byte and bit-width byte after checking their handler/offset against
 the saved map. No destination profile memory or saved values were read. Zero
 width is not interpreted as a zero-bit field; the handler determines its default.
 No game response or save was generated from these primitives.
+
+## Section preflight and checksums
+
+F28260 calls F3DF60 before F28300, so the outer signature/bounds checks alone
+are insufficient. The preflight searches section signatures 4C444E42 (BNDL),
+matches configured section IDs, and validates payload checksums before unpacking.
+The inspector now rejects missing BNDL signatures in declared section records.
+
+At F3E114 the primary checksum covers descriptor+3C plus relative offset +1C,
+for length +20, then appends the 22-byte static suffix at 275C498. The complemented
+result is compared with descriptor+24. Optional nonempty spans use offset/length
++0C/+10 with checksum +18 and +28/+2C with checksum +30. Handler 1D36D70 uses
+initial state FFFFFFFF, reflected byte-table updates and a final complement at
+the caller. A read-only comparison of all 256 entries at 2AC5240 matches the
+IEEE CRC-32 table generated using polynomial EDB88320. Thus incremental standard
+CRC-32 over payload followed by the fixed suffix matches this reviewed path.
+This is error detection, not proof of profile authenticity or semantic validity.
+
+`inspect_profile_bundle(..., verify_checksums=True)` checks the three reviewed
+span classes, returning only presence/success metadata. Defaults still provide
+partial structure inspection. Bounds checks apply before every checksum read.
+Tests cover corrupted primary and auxiliary checksums, invalid section signatures
+and auxiliary overruns; all 43 repository tests pass. These use synthetic bytes,
+not game saves, and do not establish game acceptance of a generated bundle.
+
+The inspected unpack branch also creates a bit stream whose order comes from a
+queried stream-interface flag. This does not yet establish the active userdata
+mode. Full type dispatch, stream selection, transforms and section semantics
+remain unresolved; no success profile response was sent in this pass.

@@ -620,3 +620,12 @@ checks; all 40 tests pass. Enriched 237 static descriptors with raw type/shift/
 width metadata. Active profile bit order, full type dispatch and transforms
 remain unresolved. This is not a complete profile encoder or game-ready response.
 
+
+## Bundle preflight checksum validation — October 23, 2026
+
+Traced F3DF60 preflight before unpacking, confirmed BNDL section signatures and
+three checksum spans. Verified the full CRC table against IEEE CRC-32 using
+read-only code metadata. Added opt-in checksum verification, signature checks
+and corruption/bounds tests; all 43 tests pass. No game saves read or changed.
+Profile semantics and a game-accepted success response remain unresolved.
+

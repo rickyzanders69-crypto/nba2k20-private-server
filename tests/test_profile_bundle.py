@@ -1,5 +1,6 @@
 import struct
 import unittest
+import binascii
 
 from tools.scripts.profile_bundle import inspect_profile_bundle
 
@@ -9,13 +10,46 @@ def sample():
     data[:4] = b'BNH"'
     struct.pack_into("<I", data, 4, 76)
     struct.pack_into("<H", data, 20, 1)
+    data[24:28] = b"BNDL"
     struct.pack_into("<I", data, 32, 0x01B49992)
     struct.pack_into("<II", data, 24 + 28, 0, 8)
     data[84:] = b"PRIVATE!"
+    struct.pack_into("<I", data, 60,
+                     binascii.crc32(b"PRIVATE!$!/UiZ133tHax0r@SRSLY!"))
     return data
 
 
 class ProfileBundleTests(unittest.TestCase):
+    def test_checksum_and_corruption(self):
+        data = sample()
+        report = inspect_profile_bundle(bytes(data), verify_checksums=True)
+        self.assertEqual(report["sections"][0]["checksums"], {"primary": True})
+        data[-1] ^= 1
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            inspect_profile_bundle(bytes(data), verify_checksums=True)
+
+    def test_section_signature_and_auxiliary_span_bounds(self):
+        data = sample()
+        data[24] ^= 1
+        with self.assertRaisesRegex(ValueError, "section signature"):
+            inspect_profile_bundle(bytes(data))
+        data = sample()
+        struct.pack_into("<II", data, 24 + 0x0C, 9999, 1)
+        with self.assertRaisesRegex(ValueError, "checksum span"):
+            inspect_profile_bundle(bytes(data), verify_checksums=True)
+
+    def test_nonempty_auxiliary_checksums_are_required(self):
+        data = sample()
+        for span, crc in ((0x0C, 0x18), (0x28, 0x30)):
+            struct.pack_into("<II", data, 24 + span, 0, 3)
+            struct.pack_into("<I", data, 24 + crc,
+                             binascii.crc32(b"PRI$!/UiZ133tHax0r@SRSLY!"))
+        report = inspect_profile_bundle(bytes(data), verify_checksums=True)
+        self.assertEqual(len(report["sections"][0]["checksums"]), 3)
+        data[24 + 0x30] ^= 1
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            inspect_profile_bundle(bytes(data), verify_checksums=True)
+
     def test_reports_offsets_without_exposing_payload(self):
         report = inspect_profile_bundle(bytes(sample()))
         self.assertEqual(report["section_count"], 1)
