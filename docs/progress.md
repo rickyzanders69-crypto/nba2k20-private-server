@@ -397,3 +397,36 @@ checks, malformed data, value exclusion and HTTP transfer; all 27 tests pass.
 Restarted only the project research server, then verified the new route over
 loopback. Game login remains refused by that server; no game response delivered,
 credential read, save changed or original container modified. See login-subset-fixtures.md.
+
+## Live loopback login checkpoint — October 23, 2026
+
+Confirmed repeated POST requests to `/Session/login` reached a project-only
+listener on `127.0.0.1:20218`. Routing used a temporary process-memory pointer
+swap of the initially empty URL override (feature ID `BFAC7149`); each completed
+probe verified restoration of the original pointer. No original executable,
+save, certificate, DNS or firewall configuration was changed. The process-private
+URL allocation is retained until process exit to avoid dangling in-flight reads.
+This remains an ignored, build-specific experiment, not a supported setup tool.
+
+The listener sent deliberately unsuccessful binary fixtures, both raw (32 bytes)
+and gzip (35 bytes), using HTTP 200. The raw fixture contains result `0BADC0DE`.
+The client wrapper's decoded result instead became `73AC8522` (CRC32 of
+`NOT_IMPLEMENTED`). Thus request arrival and server writes are confirmed; client
+acceptance or parsing of our fixture is not. No successful login, MyCAREER entry,
+profile persistence or MyPARK operation has been demonstrated.
+
+The latest bounded metadata sample found the corresponding request object via
+wrapper manager+8 and request ID+10, traversing manager+48's list using node+38
+and matching node+48. Its vtable RVA was `2B99F30`. One sample showed HTTP-status,
+result, latched-result and inbound-length fields all zero before the wrapper
+returned `NOT_IMPLEMENTED`. This transient sample does not establish the final
+HTTP status or the origin of that error. Earlier attempts incorrectly treated
+the wrapper's numeric request ID as a parent pointer; those observations did not
+provide parent metadata.
+
+Static follow-up: request vtable slot+68 targets `1F06C30`, which invokes
+`1F06CA0`; on failure it records result at +80/+84 and calls completion routine
+`1F078A0`. Next: trace the transport completion and first assignment of
+`73AC8522`, distinguishing transport/callback errors from fixture-decoder errors.
+Continue negative-response tests before any success path that might persist data.
+Raw request bodies, authentication values and game binaries remain excluded from Git.
