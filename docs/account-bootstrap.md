@@ -1,7 +1,8 @@
 # Account-data bootstrap gate — October 23, 2026
 
-Status: read-only code and bounded runtime metadata, plus an offline service
-fixture. No account-data exchange or connected MyCAREER session has been verified.
+Current status: the minimal account response was accepted (state 2), but MyCAREER
+still rejects entry after a profile-sync warning. Later dated sections supersede
+the historical prepared-test notes below. No playable MyCAREER is verified.
 RVAs apply only to the build recorded in static-analysis.md.
 
 ## Application connection checks
@@ -199,3 +200,34 @@ Next investigation is the profile synchronization failure and the actual UI
 rejection call path. Do not assume that returning generic SUCCESS for unrelated
 services will provide a usable profile. No additional runtime writes were made
 for these checks, and the screenshots do not establish the failing service ID.
+
+## User-data sync enumeration lead — October 23, 2026
+
+Read-only inspection identified USERDATASYNC_FRONTEND::SetLastSyncError at
+25AEB0, storing result/detail at frontend+2C/+30. The frontend instance at
+2E097A0 currently contains E16F9883 / 29F1736B. ENUMERATE_REQUEST::Function
+257210 sets E16F9883 at 2572DA when content-enumeration starter 1636A00 returns
+false. This matches a concrete failure path, but is not a synchronized call trace.
+
+1636A00 requests service 8C8B8BF4 through the manager virtual slot +68 at
+1636A4E and returns false if lookup does not yield SUCCESS. If lookup succeeds,
+it builds parameters and starts the request via 1F085B0; that step can also fail.
+A bounded runtime service-list check confirms 8C8B8BF4 is absent: the installed
+catalog still contains only account service 010A933A. Thus missing enumeration
+routing is confirmed; the precise historical failure branch remains inferred.
+
+The enumeration callback 257D40 reads qword field BCA73CB1 and rejects a zero
+value with D35EB7A9. It also reads qwords 38144069 and CAB9AB81 and copies them
+into its local result collection. Their complete semantics and the response
+schema remain unresolved. A result-only or empty-list SUCCESS is not supported
+by this evidence; do not invent profile data or overwrite local saves.
+
+Added build_account_sync_routing_fixture(): the account entry plus 8C8B8BF4 at
+invented loopback URI /research/userdata-enumerate. It changes no default server
+behavior and implements no successful sync response. Independent tests check the
+two numeric IDs and URI payload references; all 33 tests pass. A private bounded
+routing harness is prepared to return a deliberate failure for enumeration and
+verify dispatch after a fresh session. Its URL/cache restoration guards remain.
+It has not been run. Normal game exit is needed before installing the fresh test
+catalog. The earlier 1649D60 lead belongs to OnlineStatService; a direct MyCAREER
+UI rejection callsite remains unestablished.

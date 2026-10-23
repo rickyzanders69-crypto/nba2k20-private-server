@@ -555,3 +555,12 @@ requirement. Account state remains 2 and sampled controller conditions pass; the
 reviewed helper does not explain the actual UI rejection. Further tracing of
 profile sync and the UI call path is required. No playable MyCAREER is claimed.
 
+
+## Missing profile enumeration routing identified — October 23, 2026
+
+The sync frontend's stored E16F9883 matches its enumeration-start failure path.
+Starter 1636A00 requires service 8C8B8BF4, confirmed absent from the live catalog.
+Added an opt-in two-entry routing fixture and tests (33 pass). Response schema
+remains unresolved; the callback rejects a zero BCA73CB1 qword. A deliberate
+failure routing experiment is prepared but not run. See account-bootstrap.md.
+

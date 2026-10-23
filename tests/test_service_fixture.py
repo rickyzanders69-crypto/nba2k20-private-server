@@ -25,6 +25,24 @@ def fixture(rows=2, column_order=False, text=b"LOCAL-ONLY\0"):
 
 
 class ServiceFixtureTests(unittest.TestCase):
+    def test_account_sync_catalog_routes_only_the_two_traced_operations(self):
+        from tools.scripts.service_fixture import build_account_sync_routing_fixture
+        data = build_account_sync_routing_fixture()
+        report = inspect_service_fixture(data)
+        self.assertEqual(report["service_count"], 2)
+        offsets = report["fields"]["c493acfe"]["record_offsets"]
+        self.assertEqual([struct.unpack_from(">I", data, offset + 8)[0]
+                          for offset in offsets], [0x010A933A, 0x8C8B8BF4])
+        payload = 11 * 16  # Ten field records and one terminator.
+        routes = []
+        for offset in report["fields"]["12bbf3ab"]["record_offsets"]:
+            start, length = struct.unpack_from(">ii", data, offset + 8)
+            routes.append(data[payload + start:payload + start + length])
+        self.assertEqual(routes, [
+            b"http://127.0.0.1:20218/research/account-data\0",
+            b"http://127.0.0.1:20218/research/userdata-enumerate\0",
+        ])
+
     def test_interleaved_and_column_records_keep_per_field_order(self):
         row_report = inspect_service_fixture(fixture())
         column_report = inspect_service_fixture(fixture(column_order=True))

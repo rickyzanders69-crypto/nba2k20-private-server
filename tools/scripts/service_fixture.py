@@ -34,6 +34,18 @@ def build_account_service_fixture() -> bytes:
     return _build_entries(((0x010A933A, b"http://127.0.0.1:20218/research/account-data"),))
 
 
+def build_account_sync_routing_fixture() -> bytes:
+    """Research routing only: account plus code-derived user-data enumeration.
+
+    No profile response, upload, download or deletion operation is implemented.
+    The new URI is invented; its response schema needs independent validation.
+    """
+    return _build_entries((
+        (0x010A933A, b"http://127.0.0.1:20218/research/account-data"),
+        (0x8C8B8BF4, b"http://127.0.0.1:20218/research/userdata-enumerate"),
+    ))
+
+
 def _build_entries(entries) -> bytes:
     records = []
     payload = bytearray()
