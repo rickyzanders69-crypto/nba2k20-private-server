@@ -669,3 +669,7 @@ appeared. Account accepted; URL/PLS pointers restored. Real candidate not served
 See profile-write-path.md. A stage-only candidate decode test needs independent
 native-result observation; normal profile application remains deferred.
 
+
+October 23: guarded invalid-download observer validation completed. Polling the
+short-lived job missed the native unpack failure and is insufficient to prove
+profile acceptance. Real candidate remains unserved. See profile-write-path.md.

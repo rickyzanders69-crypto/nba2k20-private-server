@@ -61,3 +61,20 @@ native unpack result separately: cancellation intentionally prevents the normal
 frontend result from reporting it. Only a temporary-object decode test is within
 this protection boundary. Normal sync/application still requires separate save
 isolation and fresh backups before it is enabled.
+
+## Polling observer validation
+
+A second guarded invalid-payload run added a bounded, metadata-only poll of the
+live download job (+14 and +38), checking its vtable before and after each read.
+The poll observed +38 transition from zero to SUCCESS before object release,
+but did not capture the native unbundle failure previously established for this
+same invalid payload. These sampled values therefore cannot establish native
+parse success. Do not use a zero or SUCCESS job sample to authorize serving or
+applying a real candidate.
+
+The cancellation guard verified before response transmission. Login, account,
+enumeration and invalid download completed; account state was 2, security error
+zero, and URL/PLS pointer restoration verified. No real profile was sent. Next
+observation needs an exact execution boundary (for example a hardware debugger
+breakpoint after F28260 returns at 2570DC), validated against invalid data first.
+No such breakpoint has yet been installed or validated.
