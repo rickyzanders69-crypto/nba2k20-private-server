@@ -723,3 +723,8 @@ October 23: MyCAREER online-required screen reproduced during extended listener
 test; independently confirmed listener still running on localhost:20218. Profile
 staging consumed and low-level/account connected states remain. Listener lifetime
 alone does not explain rejection. Exact frontend gate is the next investigation.
+
+
+October 23: observed 11516A0 rejection branch during reported MyCAREER attempt;
+no hit captured, clean debugger detach/register restoration. Adjacent game-state
+checks remain unproven leads. MyCAREER gate still unresolved; no state forcing.

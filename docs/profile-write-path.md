@@ -239,3 +239,22 @@ to explain the remaining menu rejection. The precise frontend gate remains
 unidentified; do not report a successful MyCAREER entry or fix by prolonging the
 listener alone. The harness still has a finite cleanup window, not a permanent
 backend deployment.
+
+
+## Connection-helper rejection trace
+
+A read-only/static investigation reviewed 11516A0 (state+4=3 and status+24=0),
+its callers, and adjacent helper 11516C0. The latter requires DC37B0==1 plus
+object at global 59E8F88 member+7C nonzero. Live metadata for 59E8F60 showed
+member+4=0 and for 59E8F88 member+7C=0. Those are broader game-state checks;
+they are NOT established as the MyCAREER online gate and were not modified.
+
+A hardware execution observation watched only the rejecting branch at 11516B2.
+An initial short window expired. A second 120-second window included the user's
+report that MyCAREER still required online status; no rejection hit was captured.
+The game remained responsive. Saved debug registers were restored/read back and
+debugger detachment verified. This does not prove 11516A0 was called by the menu:
+it could have succeeded or the menu could use another predicate. Do not treat
+this helper as the confirmed source of the dialog. No code bytes or online-state
+flags were patched. The extended listener from the earlier test had ended by
+follow-up; no Connect attempt was requested for this predicate-only observation.
