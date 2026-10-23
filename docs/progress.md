@@ -573,3 +573,12 @@ the profile-sync warning reported by the user. Account remained state 2; final
 security-session error was 0. Temporary URL/cache routing was restored and
 verified. Response schema remains unresolved; no successful profile sync claimed.
 
+
+## Sync transfer dependencies traced — October 23, 2026
+
+Read-only review confirms BCA73CB1 is checked as a nonzero numeric qword.
+Mapped the later 31561019 result to upload-start failure paths; exact historical
+callsite remains unproven. Identified separate download CA7A1109 and upload
+8290B650 services, neither installed or exercised. No profile fields were
+invented, no transfers enabled, and no runtime writes made in this pass.
+

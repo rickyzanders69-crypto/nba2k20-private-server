@@ -255,3 +255,37 @@ Next: trace the enumeration completion and the meaning/requirements of BCA73CB1,
 1CED400 validates internal type 6 and calls 1CEA9C0; value-zero handling in the
 callback must be distinguished from missing-field/type errors. No further
 profile payload, save update or runtime write was attempted at this checkpoint.
+
+## Transfer dependencies and later error mapped — October 23, 2026
+
+Read-only inspection of the still-open process confirms account state 2. Getter
+1CED400 checks internal type 6 and calls indexed qword accessor 1CEA9C0. The
+accessor returns the numeric element, or zero for an invalid index. Therefore
+257D40's BCA73CB1 test is a nonzero numeric-value check, not just pointer presence.
+The field's semantic name remains unresolved; it must not be set to an invented
+identifier solely to advance the client.
+
+The later frontend result 31561019 is also emitted by upload-start paths:
+UPLOAD_REQUEST::PerformUpload 257A20 calls 1637580 at 257AF7; false produces
+31561019 at 257B4A/257B51. Blocking frontend upload code has another instance at
+25B6F7. SetLastSyncError is called with detail E7452199 from completion 25B030.
+This supports an upload-start failure lead; it does not prove the exact callsite
+that produced the historical snapshot, nor mean the enumeration failure reply
+was parsed successfully. The prior warning attribution remains a hypothesis.
+
+| Sync operation | Service ID | Lookup call | Evidence |
+| --- | --- | --- | --- |
+| Enumerate | 8C8B8BF4 | 1636A4E | Routed POST observed |
+| Download | CA7A1109 | 163673F | Code-derived; not installed or exercised |
+| Upload | 8290B650 | 163763C | Code-derived; not installed or exercised |
+
+1637580 checks a supplied data pointer, account state 2 and primary platform user
+before looking up upload service 8290B650. These prerequisites can also fail;
+missing routing is not the only possible explanation for a false return. Current
+two-entry catalog contains neither download nor upload. No upload/download route
+was added, no body inspected, and no process write performed during this pass.
+
+Next work: trace generic enumeration completion and distinguish its collection
+framing from the per-entry callback before choosing a response. Before enabling
+actual transfers, establish isolated destinations and preserve local save data;
+existing PLS pointer routing does not isolate already-open file handles.
