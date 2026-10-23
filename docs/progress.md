@@ -685,3 +685,9 @@ unpacker for the first time. Native return false, preflight detail 4. Clean
 debugger detach/routing restoration and no staged userdata confirmed. Candidate
 not accepted; MyCAREER remains unavailable. Exact preflight failure branch is
 next; code 4 alone does not identify it. See profile-write-path.md.
+
+
+October 23: exact candidate rejection localized to declared table length 99480
+versus native R8 input length zero at preflight (F3DFE6/F3DFE9 -> code 4). Signature
+and alignment passed. Wire sizes are nonzero; length propagation/mapping remains
+to investigate. Clean detach/routing restoration and no staged userdata confirmed.

@@ -140,3 +140,30 @@ remained responsive. URL and PLS routing restoration verified. Subsequent
 read-only audits found no staged userdata. No normal profile application was
 enabled. This still does not certify every ordinary startup filesystem write.
 Candidate bytes, private harnesses and raw local logs remain ignored by Git.
+
+
+## Exact failing preflight check — zero length argument
+
+Guarded execution-breakpoint observations at F3E07E confirmed 8-byte input
+alignment and the BNH signature. The follow-up captured R8=0 and RDX still equal
+to the input pointer. The header declares 99480 table bytes. In F3DF60, the
+F3DFE6 comparison/F3DFE9 branch rejects declared table bytes greater than R8,
+leading to code 4 before registration iteration and checksum/payload decoding.
+The decoder is therefore being given a zero length for this response. HTTP
+Content-Length was 101955 and enumeration advertised candidate length 101920;
+those wire sizes alone do not establish the length used by the native caller.
+
+The register snapshot also contained R15=1 and an unrelated RBX value. Those
+registers have not yet been initialized by F3DFEF..F3E020 on this early branch;
+they must NOT be interpreted as an actual registration iteration or descriptor
+position. The independently read bundle manager has one registration, section
+01B49992. No missing section conclusion follows from this run.
+
+Next trace the argument from job+1E0 through 256FB0/F28260 and the enumeration
+metadata-to-job construction path. Determine whether length is lost or the
+metadata mapping is wrong before changing the profile candidate. Native input
+contents beyond the bounded header were not exposed by this observer.
+
+The debugger detached with saved registers restored/read back, game remained
+responsive, routing pointers restored, and the subsequent audit found no staged
+userdata. Guard remained active; normal profile application was not enabled.
