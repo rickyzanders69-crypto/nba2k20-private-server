@@ -455,3 +455,14 @@ All 28 tests pass, including real HTTP checks of the negative result bytes,
 protocol header, body-size limit and rejected framing. Next is mapping the
 minimum successful session response and its persistence effects before trying
 success against the original installation. MyCAREER and MyPARK remain unavailable.
+
+## Session-key gate checkpoint — October 23, 2026
+
+The RESULT-only SUCCESS fixture was accepted by the response decoder, then the
+security session returned 6513AD58 (missing nonzero SESSION_KEY), matching the
+reviewed branch. Runtime routing was restored. Added the mutually exclusive
+--missing-session-key research-server mode; all 29 tests pass. No nonzero key or
+complete successful login was sent. Identified PLS: as selector C453733F, tying
+the reviewed cache paths to host Steam local data. The user authorized a separate
+VM clone for subsequent isolation; see isolated-login-test.md for prerequisites
+and limits. A complete session and playable MyCAREER remain unverified.

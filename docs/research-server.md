@@ -77,3 +77,12 @@ Negative mode requires exactly one decimal Content-Length of at most one MiB
 and rejects Transfer-Encoding; bodies are drained in bounded chunks and discarded.
 Other POST paths and default mode retain HTTP 501 behavior. No success response,
 account/session key, persistence or gameplay implementation is provided.
+
+## Session-key boundary probe
+
+`python -m server.research_server --missing-session-key` returns the same binary
+wire envelope with RESULT=SUCCESS and deliberately omits SESSION_KEY. The live
+client decoded SUCCESS and then returned 6513AD58 at the required-key check.
+This flag is mutually exclusive with --negative-login. It is a failure probe,
+not a complete success response. See isolated-login-test.md before preparing any
+fixture that would pass the key check and reach cache-writing branches.

@@ -97,6 +97,27 @@ class ResearchServerTests(unittest.TestCase):
                 server.shutdown()
                 thread.join(timeout=5)
 
+    def test_missing_key_probe_passes_result_but_cannot_supply_session_key(self):
+        with self.assertRaises(ValueError):
+            ResearchServer(0, negative_login=True, missing_session_key=True)
+        with ResearchServer(0, missing_session_key=True) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+            try:
+                connection.request("POST", "/Session/login", b"")
+                response = connection.getresponse()
+                body = response.read()
+                self.assertEqual(response.status, 200)
+                self.assertEqual(int(response.getheader("VCFIELDLIST_SIZE")), len(body))
+                # Exact table membership: RESULT only, followed by the terminator.
+                self.assertEqual(gzip.decompress(body), bytes.fromhex(
+                    "e39206951423add2504521a800000000") + bytes(16))
+            finally:
+                connection.close()
+                server.shutdown()
+                thread.join(timeout=5)
+
 
 if __name__ == "__main__":
     unittest.main()
