@@ -1,7 +1,8 @@
 # Profile download destination and commit path â€” October 23, 2026
 
-Status: code-derived flow plus a live cancellation test using invalid synthetic
-bytes. The real profile candidate has not been sent to the game.
+Status: guarded native tests now include both invalid synthetic bytes and the
+private backed-up profile candidate. The candidate failed native preflight; no
+normal profile staging/application was enabled. See the latest test below.
 
 ## Data flow
 
@@ -110,3 +111,32 @@ DEBUG remained rooted under the project; PLS was outside after restoration,
 consistent with the documented partial routing boundary. No real candidate was
 served. The next distinct step is guarded native decoding of the private candidate;
 normal profile application/persistence remains outside this test boundary.
+
+
+## Guarded backed-up candidate test — rejected at preflight
+
+The private 101920-byte candidate was revalidated offline (one online section
+01B49992, primary/auxiliary checksum checks passed). Enumeration advertised that
+length and synthetic content ID 1. The download served the established 35-byte
+gzip RESULT metadata prefix followed by the candidate, total Content-Length
+101955. The stale-generation guard was verified before sending the response,
+including a second check after debugger setup; existing staged data was refused.
+
+Two native observations returned EAX=0 at 2570DC. The second additionally read
+only the four-byte preflight output at caller RSP+6D0: detail 4. F28260 stores
+F3DF60's result there and returns false without calling F28300 when nonzero.
+Thus this candidate fails before payload decoding. This does not establish that
+the preserved local profile is corrupt or that its payload schema is incompatible.
+
+Code 4 is shared by multiple F3DF60 checks: input alignment, declared table size,
+and exhausting descriptor searches (including required section lookup). It is
+not a unique diagnosis. Checksums passing in the offline partial inspector do
+not cover the complete native preflight contract. Next investigate the exact
+failing branch and the bundle manager's required registrations; do not change
+payload bytes or enable normal sync based solely on code 4.
+
+Both runs detached successfully with debug-register restoration verified; game
+remained responsive. URL and PLS routing restoration verified. Subsequent
+read-only audits found no staged userdata. No normal profile application was
+enabled. This still does not certify every ordinary startup filesystem write.
+Candidate bytes, private harnesses and raw local logs remain ignored by Git.

@@ -678,3 +678,10 @@ October 23: exact native observer passed its repeat negative test: invalid paylo
 returned EAX=0, debug registers restored/read back, debugger detached, game stayed
 responsive, and no staged userdata was found. Temporary routing restored. Real
 candidate still unserved; MyCAREER not yet available.
+
+
+October 23: guarded backed-up profile candidate served to the native temporary
+unpacker for the first time. Native return false, preflight detail 4. Clean
+debugger detach/routing restoration and no staged userdata confirmed. Candidate
+not accepted; MyCAREER remains unavailable. Exact preflight failure branch is
+next; code 4 alone does not identify it. See profile-write-path.md.
