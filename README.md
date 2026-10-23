@@ -2,6 +2,11 @@
 
 Research project to investigate whether a locally hosted backend can restore private MyCAREER and MyPARK functionality. The repository contains research tools and code-derived protocol notes; a working loopback fixture server is included, but no game-compatible backend or end-to-end verified login exists yet.
 
+October 23 checkpoint: the client accepted a minimal local security session, with
+zero session error and our synthetic session value installed. MyCAREER still
+requires an online connection; the service catalog remains empty. See
+[the backed-up host test](docs/host-session-test.md) for evidence and limitations.
+
 ## Project hub
 
 - [Tracked tasks](https://github.com/rickyzanders69-crypto/nba2k20-private-server/issues)

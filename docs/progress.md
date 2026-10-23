@@ -472,3 +472,23 @@ verified both shared folders are read-only and exclude host Steam userdata, and
 took a powered-off baseline snapshot. The source VM remains powered off and its
 reviewed display settings are unchanged. The clone has not been booted; graphics,
 Guest Additions, Steam entitlement and game launch are still unverified.
+
+## Minimal local security session checkpoint — October 23, 2026
+
+At the user's request, made and SHA-256-verified a closed-game backup of all 15
+Steam/game-settings files (6,194,965,761 bytes), retained under ignored captures.
+Created a separately verified working copy. A bounded host experiment temporarily
+routed the login URL and the known PLS physical root to project-local destinations.
+The two-field SUCCESS/nonzero synthetic-session response was decoded; the session
+error became zero, pending request cleared, and the test value was installed at
+session+1B0. Both temporary pointers were restored and verified.
+
+MyCAREER still reports an online/connection requirement. The active service list
+is empty, including the known career enumerate/download entries. This is low-level
+session acceptance, not a complete authenticated application login or playable mode.
+
+Immediate pre/post original-file metadata did not change, but content comparison
+with the earlier backup found TMP.BIN and remotecache.vdf different; the other 13
+files match. Timing cannot separate startup writes from test writes. Provider-root
+redirection does not isolate already-open handles. The verified original backup
+remains intact. See host-session-test.md for exact evidence and next gate.
