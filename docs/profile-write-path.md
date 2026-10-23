@@ -1,0 +1,63 @@
+# Profile download destination and commit path — October 23, 2026
+
+Status: code-derived flow plus a live cancellation test using invalid synthetic
+bytes. The real profile candidate has not been sent to the game.
+
+## Data flow
+
+| Stage | Evidence | Destination |
+| --- | --- | --- |
+| Allocate callback/userdata | 25A950, allocation 461D8 at 25AA17 | Separate callback object; userdata at object+8 |
+| Configure download | 25AA96 -> backend slot 78 -> 256CF0 | Fifth argument is callback+8; stored at job+1C0 |
+| Register unpack target | 256E46, 256E81..256EC0 | That temporary userdata, not primary userdata |
+| Native unpack | 256FB0 -> F28260 | Temporary userdata through registered bundle manager |
+| Completion generation guard | 25A790, comparison 25A7A3 | Rejects stale callback generations before staging |
+| Copy to global staging | 25A813..25A93D | Allocates 461C8 bytes; copies via 2513C0 into pointer 2E09838 |
+| Apply to primary | Blocking sync at 25B55E..25B568 (also 25B203..25B20D) | Calls AC7950(primary userdata, staged userdata) |
+
+AC7950 copies part of the data and, conditionally, calls 2513C0 while preserving
+several primary-side fields. It therefore must not be treated as an isolated
+read-only parse. Primary getter ACA6C0 returns the inline application userdata
+at 4B79990 when the primary user is present. The later persistence path remains
+incompletely traced; an accepted profile can affect ordinary game saves.
+
+## Filesystem audit
+
+A bounded provider-path check in the running game found DEBUG rooted under the
+project and PLS rooted outside it after the previous probe restored its pointer.
+DataStore conversion code references DEBUG:/saves/, but that does not prove all
+save routes use DEBUG. Earlier provider routing does not cover existing open
+handles, the primary in-memory profile, or all platform persistence operations.
+There is no confirmed full project-only write isolation for normal profile use.
+
+## Temporary callback cancellation test
+
+The ignored staging-guard harness reused the invalid download framing probe.
+Before sending any body, it traversed the backend job list (global 43E0AE8,
+sentinel +200, next +70, bound 64). It required exactly one job with vtable
+20B7968, callback vtable 20B8790, job+1C0 equal to callback+8, and callback+461D0
+equal to current global generation at 2E097A8.
+
+It changed only that temporary callback's generation to a mismatching value,
+verified it, and verified the global generation remained unchanged. No instruction
+bytes or primary/staged userdata were modified by the guard. This deliberately
+cancels completion rather than claiming full sync. The callback token belongs to
+a transient game-owned object and is not restored to reactivate a completed job.
+
+Live test: automatic login, account, enumeration and download POSTs occurred;
+STAGING_GUARD verified the cancellation before invalid bytes were sent. Final
+account state was 2; security-session error 0; pending request absent; URL/PLS
+pointer restoration verified. Subsequent read-only inspection found no staged
+userdata and the frontend still held its prior SUCCESS/29F1736B state, unlike
+the unguarded invalid test's 8AF724B8/BE291E3C completion. This demonstrates the
+cancellation branch for this invalid test. It does not prove valid-profile
+parsing, nor absence of unrelated startup/autosave file writes.
+
+## Next test boundary
+
+A real-candidate test must keep this stale-generation guard active through the
+entire response and verify no global staging/application. It should observe the
+native unpack result separately: cancellation intentionally prevents the normal
+frontend result from reporting it. Only a temporary-object decode test is within
+this protection boundary. Normal sync/application still requires separate save
+isolation and fresh backups before it is enabled.

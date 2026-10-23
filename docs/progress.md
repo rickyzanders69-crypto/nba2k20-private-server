@@ -658,3 +658,14 @@ reviewed bundle-unpack failure path. Account remains accepted. URL/cache pointer
 were restored and verified. Real candidate was not served. Before a valid-profile
 test, trace the registration destination and profile commit/write path.
 
+
+## Profile staging and application boundary traced — October 23, 2026
+
+Traced download into separate callback-owned userdata, then global staging and
+AC7950 application to primary userdata. Normal sync is not project-only isolated.
+A bounded live invalid-data test changed only the temporary callback generation
+to cancel completion; global generation stayed unchanged and no staged userdata
+appeared. Account accepted; URL/PLS pointers restored. Real candidate not served.
+See profile-write-path.md. A stage-only candidate decode test needs independent
+native-result observation; normal profile application remains deferred.
+
