@@ -52,3 +52,32 @@ Trace the configured USERDATA bundle section handlers and the connection between
 enumeration metadata and download arguments. Do not invent a positive record
 count or manufacture a bundle merely to satisfy the outer signature. Preserve
 source backups and resolve file destinations before enabling transfers.
+
+## User-data section registration and schema map
+
+Download construction at 256E81..256EC0 registers section 01B49992 with bundle
+manager F07F60, destination extent 461C8, and static descriptor table 3308480.
+The supplied schema is a direct array, not a container whose +18 always points
+to children. An initial container interpretation found null and was rejected;
+walking the actual array resolves the layout. The array terminates after 237
+entries at stride 80. Stored offsets span 0 through 461C4 within the supplied
+461C8 extent. These are in-memory destination offsets, not file offsets or wire
+lengths. Bounded inspection read the static table only, not the destination.
+
+`userdata-schema-metadata.json` records top-level indices, handler RVAs and
+memory offsets. It contains no profile values, names, identity or save payload.
+The map is build-specific research metadata, not a complete encoder/decoder.
+
+F07F60 installs generic descriptor callbacks F12DA0, EA2400 and F13FA0. Nested
+handler F12DA0 follows the current field descriptor's child pointer at +18,
+walks child entries at stride 80 and calls their function with an adjusted data
+address. Top-level leaf thunk 302A90 goes through E50390 to F130F0; nested thunk
+302AC0 goes to F12DA0. Other handlers, including 3A60E0, still need review before
+wire widths or optional/repeated semantics can be assigned. These addresses are
+code-derived, not proof of successful serialization.
+
+The bundle reader compares descriptor+08 with the configured section ID at
+F28495..F284A4. The offline inspector now reports that ID as metadata, covered
+by the existing synthetic-bundle test. It still does not claim valid sections,
+checksums, transformations or game compatibility. All 36 tests pass. No network
+response, profile load, transfer or runtime write was made during this pass.

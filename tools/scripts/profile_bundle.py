@@ -31,6 +31,7 @@ def inspect_profile_bundle(data: bytes) -> dict:
         if start > len(data) or length > len(data) - start:
             raise ValueError("section payload outside bundle")
         sections.append({"descriptor_offset": offset,
+                         "section_id": f"{struct.unpack_from('<I', data, offset + 8)[0]:08x}",
                          "extension_bytes": extra,
                          "payload_offset": start, "payload_bytes": length,
                          "flag_38": data[offset + 0x38]})

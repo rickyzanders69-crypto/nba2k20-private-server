@@ -601,3 +601,13 @@ synthetic malformed-input and payload-suppression tests; all 36 tests pass.
 No real profile payload was inspected, sent or loaded. Full section semantics
 and a successful profile response remain unresolved.
 
+
+## Userdata section schema mapped — October 23, 2026
+
+Located registered section 01B49992, destination extent 461C8 and static schema
+3308480. Bounded read-only traversal found 237 top-level descriptors; saved only
+handler RVAs and memory offsets in userdata-schema-metadata.json. Traced nested
+serializer callbacks and added section ID reporting to the offline inspector.
+All 36 tests pass. Wire widths, transforms and usable profile content remain
+unresolved. No save values were read and no runtime writes were performed.
+
