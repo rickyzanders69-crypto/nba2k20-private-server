@@ -94,3 +94,19 @@ Those cleanup changes have syntax validation only and still require a new live
 negative test. Do not run a real-candidate test until clean detach is demonstrated.
 The process exit releases its temporary routing pointers; this run does not
 establish absence of ordinary startup writes to files.
+
+## Cleanup validation passed
+
+The repeat guarded invalid-payload run captured EAX=0 at 2570DC, restored the
+saved hardware debug registers with readback verification, and successfully
+called DebugActiveProcessStop. The game remained running and Responding=True.
+The observer now requests thread query access (0x5A total rights) to check exit
+status, removes exit-thread records, and verifies restored debug registers.
+This addresses the prior cleanup error; it does not validate real profile data.
+
+The harness completed with account state 2, security error zero, and URL/PLS
+pointer restoration verified. A separate read-only audit found no staged userdata.
+DEBUG remained rooted under the project; PLS was outside after restoration,
+consistent with the documented partial routing boundary. No real candidate was
+served. The next distinct step is guarded native decoding of the private candidate;
+normal profile application/persistence remains outside this test boundary.

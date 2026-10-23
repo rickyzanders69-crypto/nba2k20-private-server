@@ -673,3 +673,8 @@ native-result observation; normal profile application remains deferred.
 October 23: guarded invalid-download observer validation completed. Polling the
 short-lived job missed the native unpack failure and is insufficient to prove
 profile acceptance. Real candidate remains unserved. See profile-write-path.md.
+
+October 23: exact native observer passed its repeat negative test: invalid payload
+returned EAX=0, debug registers restored/read back, debugger detached, game stayed
+responsive, and no staged userdata was found. Temporary routing restored. Real
+candidate still unserved; MyCAREER not yet available.
