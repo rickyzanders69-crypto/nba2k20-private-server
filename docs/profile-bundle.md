@@ -136,3 +136,42 @@ The inspected unpack branch also creates a bit stream whose order comes from a
 queried stream-interface flag. This does not yet establish the active userdata
 mode. Full type dispatch, stream selection, transforms and section semantics
 remain unresolved; no success profile response was sent in this pass.
+
+## Preserved local UserData decoded and candidate prepared
+
+Read-only inspection of the preserved closed-game backup found no plain BNH
+signature in the three complete cache containers. Remote UserData, Settings and
+UserDataTattoos instead begin EBNH. No gzip/zlib stream was recognized within the
+first 4096 bytes of those three files; that bounded check alone says nothing
+about other compression formats.
+
+E50830 recognizes EBNH, skips its eight-byte wrapper, initializes its cipher
+using executable-local static material and decrypts complete eight-byte blocks
+through 1D84DC0. The reviewed block routine uses big-endian words and Blowfish
+rounds. A private offline implementation using the executable's static tables
+passed the standard zero-key/zero-block vector before inspecting the backups.
+No cipher material or profile bytes are included in repository outputs.
+
+The preserved local UserData decoded into a 101920-byte BNH bundle with one
+section 1FFD2365; all reviewed checksums passed. Settings and UserDataTattoos also
+decoded and passed, with different section IDs. These are local-format checks,
+not validation by the online sync consumer. Only counts/section IDs were emitted.
+
+Local registration 11702FA..1170314 uses section 1FFD2365, type CDBD175E,
+extent 461C8 and schema 3308480. Online registration 256E81..256EC0 uses section
+01B49992 with the same type, extent and schema. This supports a controlled
+relabeling experiment; it does not prove that all caller context, version checks
+or online semantics agree.
+
+Added prepare_userdata_candidate(decoded_local_bundle), which requires exactly
+one source userdata section and valid reviewed checksums, copies its bytes and
+changes only descriptor+08 to the online registration ID. Tests independently
+assert the exact changed bytes, input preservation, checksum validation and
+rejection of other sections/corruption. All 45 tests pass.
+
+A candidate derived from the preserved UserData was created only under ignored
+captures/profile-candidates/. Its checksums still pass and Git exclusion was
+verified. It was not uploaded, served, loaded or written to a save location.
+The source backup and original game installation were not modified. This is the
+first checksum-validated candidate based on existing local data; next is matching
+the download route's raw/binary framing and metadata before a live test.

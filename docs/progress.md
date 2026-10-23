@@ -629,3 +629,14 @@ read-only code metadata. Added opt-in checksum verification, signature checks
 and corruption/bounds tests; all 43 tests pass. No game saves read or changed.
 Profile semantics and a game-accepted success response remain unresolved.
 
+
+## Existing local profile candidate prepared privately — October 23, 2026
+
+Decoded preserved EBNH local saves offline using code-derived wrapper behavior
+and a known cipher-vector check. UserData passes bundle checksums. Confirmed
+local and online registrations share schema/type/extent, then prepared an ignored
+private candidate changing only the section ID. Added a guarded candidate helper
+and tests; all 45 tests pass. No profile bytes or cipher material published, no
+original files changed, and the game has not received this candidate. Download
+framing and metadata must be resolved before live testing.
+

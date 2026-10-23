@@ -10,6 +10,23 @@ MAX_BYTES = 16 * 1024 * 1024
 CHECKSUM_SUFFIX = b"$!/UiZ133tHax0r@SRSLY!"
 
 
+def prepare_userdata_candidate(decoded_local_bundle: bytes) -> bytes:
+    """Copy a validated local section under the online registration ID.
+
+    Both registrations use schema 3308480/extent 461C8 in the recorded build.
+    This is a research candidate, not proof of online semantic compatibility.
+    Input must already be decoded; no filesystem or game writes are performed.
+    """
+    report = inspect_profile_bundle(decoded_local_bundle, verify_checksums=True)
+    if report["section_count"] != 1 or report["sections"][0]["section_id"] != "1ffd2365":
+        raise ValueError("expected exactly one local userdata section")
+    candidate = bytearray(decoded_local_bundle)
+    struct.pack_into("<I", candidate,
+                     report["sections"][0]["descriptor_offset"] + 8, 0x01B49992)
+    inspect_profile_bundle(bytes(candidate), verify_checksums=True)
+    return bytes(candidate)
+
+
 def inspect_profile_bundle(data: bytes, *, verify_checksums=False) -> dict:
     if not 24 <= len(data) <= MAX_BYTES:
         raise ValueError("bundle size outside inspection bounds")

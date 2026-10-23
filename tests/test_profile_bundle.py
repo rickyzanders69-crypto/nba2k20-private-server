@@ -2,7 +2,7 @@ import struct
 import unittest
 import binascii
 
-from tools.scripts.profile_bundle import inspect_profile_bundle
+from tools.scripts.profile_bundle import inspect_profile_bundle, prepare_userdata_candidate
 
 
 def sample():
@@ -20,6 +20,27 @@ def sample():
 
 
 class ProfileBundleTests(unittest.TestCase):
+    def test_candidate_changes_only_registration_and_preserves_source(self):
+        source = sample()
+        struct.pack_into("<I", source, 32, 0x1FFD2365)
+        original = bytes(source)
+        candidate = prepare_userdata_candidate(original)
+        expected = bytearray(original)
+        struct.pack_into("<I", expected, 32, 0x01B49992)
+        self.assertEqual(candidate, bytes(expected))
+        self.assertEqual(bytes(source), original)
+        self.assertEqual(inspect_profile_bundle(candidate, verify_checksums=True)
+                         ["sections"][0]["section_id"], "01b49992")
+
+    def test_candidate_rejects_unknown_section_and_corruption(self):
+        with self.assertRaises(ValueError):
+            prepare_userdata_candidate(bytes(sample()))
+        data = sample()
+        struct.pack_into("<I", data, 32, 0x1FFD2365)
+        data[-1] ^= 1
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            prepare_userdata_candidate(bytes(data))
+
     def test_checksum_and_corruption(self):
         data = sample()
         report = inspect_profile_bundle(bytes(data), verify_checksums=True)
