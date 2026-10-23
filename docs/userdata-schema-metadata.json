@@ -9,1187 +9,1899 @@
     {
       "index": 0,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x0"
+      "memory_offset": "0x0",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 1,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x8"
+      "memory_offset": "0x8",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 2,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0xc"
+      "memory_offset": "0xc",
+      "descriptor_type_code": 22,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 3,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x110"
+      "memory_offset": "0x110",
+      "descriptor_type_code": 2,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 4,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x118"
+      "memory_offset": "0x118",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 5,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x18540"
+      "memory_offset": "0x18540",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 6,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x22618"
+      "memory_offset": "0x22618",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 7,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27be8"
+      "memory_offset": "0x27be8",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 8,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27bec"
+      "memory_offset": "0x27bec",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 9,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27bf0"
+      "memory_offset": "0x27bf0",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 10,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27bf4"
+      "memory_offset": "0x27bf4",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 11,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27bf8"
+      "memory_offset": "0x27bf8",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 12,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27bfc"
+      "memory_offset": "0x27bfc",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 13,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c00"
+      "memory_offset": "0x27c00",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 14,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c04"
+      "memory_offset": "0x27c04",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 15,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c08"
+      "memory_offset": "0x27c08",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 16,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c0c"
+      "memory_offset": "0x27c0c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 17,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c10"
+      "memory_offset": "0x27c10",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 18,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c14"
+      "memory_offset": "0x27c14",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 19,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c18"
+      "memory_offset": "0x27c18",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 20,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c1c"
+      "memory_offset": "0x27c1c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 21,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c20"
+      "memory_offset": "0x27c20",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 22,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c24"
+      "memory_offset": "0x27c24",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 23,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c28"
+      "memory_offset": "0x27c28",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 24,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c2c"
+      "memory_offset": "0x27c2c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 25,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c30"
+      "memory_offset": "0x27c30",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 26,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c34"
+      "memory_offset": "0x27c34",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 27,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c38"
+      "memory_offset": "0x27c38",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 28,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c3c"
+      "memory_offset": "0x27c3c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 29,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c40"
+      "memory_offset": "0x27c40",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 30,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c44"
+      "memory_offset": "0x27c44",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 31,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c48"
+      "memory_offset": "0x27c48",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 32,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c4c"
+      "memory_offset": "0x27c4c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 33,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c50"
+      "memory_offset": "0x27c50",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 34,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c54"
+      "memory_offset": "0x27c54",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 35,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c58"
+      "memory_offset": "0x27c58",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 36,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c5c"
+      "memory_offset": "0x27c5c",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 37,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c60"
+      "memory_offset": "0x27c60",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 2
     },
     {
       "index": 38,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c64"
+      "memory_offset": "0x27c64",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 39,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27c68"
+      "memory_offset": "0x27c68",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 40,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x27c6c"
+      "memory_offset": "0x27c6c",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 41,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x27c70"
+      "memory_offset": "0x27c70",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 42,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x27c74"
+      "memory_offset": "0x27c74",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 43,
       "handler_rva": "0x3a6de0",
-      "memory_offset": "0x27c78"
+      "memory_offset": "0x27c78",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 44,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27ca8"
+      "memory_offset": "0x27ca8",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 45,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27cac"
+      "memory_offset": "0x27cac",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 1
     },
     {
       "index": 46,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x27cb0"
+      "memory_offset": "0x27cb0",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 47,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x27d18"
+      "memory_offset": "0x27d18",
+      "descriptor_type_code": 1,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 48,
       "handler_rva": "0x3a6db0",
-      "memory_offset": "0x27d1c"
+      "memory_offset": "0x27d1c",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 49,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2851c"
+      "memory_offset": "0x2851c",
+      "descriptor_type_code": 1,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 50,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28520"
+      "memory_offset": "0x28520",
+      "descriptor_type_code": 1,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 51,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28524"
+      "memory_offset": "0x28524",
+      "descriptor_type_code": 1,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 52,
       "handler_rva": "0x2273d0",
-      "memory_offset": "0x28528"
+      "memory_offset": "0x28528",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 53,
       "handler_rva": "0x2273d0",
-      "memory_offset": "0x28530"
+      "memory_offset": "0x28530",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 54,
       "handler_rva": "0x2273d0",
-      "memory_offset": "0x28538"
+      "memory_offset": "0x28538",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 55,
       "handler_rva": "0x2273d0",
-      "memory_offset": "0x28540"
+      "memory_offset": "0x28540",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 56,
       "handler_rva": "0x2273d0",
-      "memory_offset": "0x28548"
+      "memory_offset": "0x28548",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 57,
       "handler_rva": "0x2273d0",
-      "memory_offset": "0x28550"
+      "memory_offset": "0x28550",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 58,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28558"
+      "memory_offset": "0x28558",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 59,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2855c"
+      "memory_offset": "0x2855c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 60,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28560"
+      "memory_offset": "0x28560",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 61,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x28564"
+      "memory_offset": "0x28564",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 62,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x28568"
+      "memory_offset": "0x28568",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 63,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28570"
+      "memory_offset": "0x28570",
+      "descriptor_type_code": 1,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 64,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28574"
+      "memory_offset": "0x28574",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 65,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28578"
+      "memory_offset": "0x28578",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 66,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2857c"
+      "memory_offset": "0x2857c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 67,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28580"
+      "memory_offset": "0x28580",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 68,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28584"
+      "memory_offset": "0x28584",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 69,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28588"
+      "memory_offset": "0x28588",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 70,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28590"
+      "memory_offset": "0x28590",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 71,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28598"
+      "memory_offset": "0x28598",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 72,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2859c"
+      "memory_offset": "0x2859c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 73,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x285a0"
+      "memory_offset": "0x285a0",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 74,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x285a8"
+      "memory_offset": "0x285a8",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 75,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x285b0"
+      "memory_offset": "0x285b0",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 76,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x28600"
+      "memory_offset": "0x28600",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 77,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x28604"
+      "memory_offset": "0x28604",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 78,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x288c0"
+      "memory_offset": "0x288c0",
+      "descriptor_type_code": 15,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 79,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x298c0"
+      "memory_offset": "0x298c0",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 80,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x298c4"
+      "memory_offset": "0x298c4",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 81,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x298c8"
+      "memory_offset": "0x298c8",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 82,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a520"
+      "memory_offset": "0x2a520",
+      "descriptor_type_code": 4,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 83,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a522"
+      "memory_offset": "0x2a522",
+      "descriptor_type_code": 4,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 84,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a524"
+      "memory_offset": "0x2a524",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 85,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a528"
+      "memory_offset": "0x2a528",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 86,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a52c"
+      "memory_offset": "0x2a52c",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 5
     },
     {
       "index": 87,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a530"
+      "memory_offset": "0x2a530",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 88,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a538"
+      "memory_offset": "0x2a538",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 89,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a540"
+      "memory_offset": "0x2a540",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 90,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a544"
+      "memory_offset": "0x2a544",
+      "descriptor_type_code": 1,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 91,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a548"
+      "memory_offset": "0x2a548",
+      "descriptor_type_code": 1,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 92,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2a54c"
+      "memory_offset": "0x2a54c",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 93,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a554"
+      "memory_offset": "0x2a554",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 94,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a558"
+      "memory_offset": "0x2a558",
+      "descriptor_type_code": 1,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 95,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a55c"
+      "memory_offset": "0x2a55c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 96,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a560"
+      "memory_offset": "0x2a560",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 1
     },
     {
       "index": 97,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a560"
+      "memory_offset": "0x2a560",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 1,
+      "bit_width_byte": 2
     },
     {
       "index": 98,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a560"
+      "memory_offset": "0x2a560",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 3,
+      "bit_width_byte": 1
     },
     {
       "index": 99,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a560"
+      "memory_offset": "0x2a560",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 4,
+      "bit_width_byte": 1
     },
     {
       "index": 100,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a560"
+      "memory_offset": "0x2a560",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 5,
+      "bit_width_byte": 1
     },
     {
       "index": 101,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a560"
+      "memory_offset": "0x2a560",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 6,
+      "bit_width_byte": 2
     },
     {
       "index": 102,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a560"
+      "memory_offset": "0x2a560",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 8,
+      "bit_width_byte": 1
     },
     {
       "index": 103,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a560"
+      "memory_offset": "0x2a560",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 9,
+      "bit_width_byte": 1
     },
     {
       "index": 104,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a560"
+      "memory_offset": "0x2a560",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 10,
+      "bit_width_byte": 1
     },
     {
       "index": 105,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a564"
+      "memory_offset": "0x2a564",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 106,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a568"
+      "memory_offset": "0x2a568",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 107,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a56c"
+      "memory_offset": "0x2a56c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 108,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a570"
+      "memory_offset": "0x2a570",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 109,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a574"
+      "memory_offset": "0x2a574",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 110,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2a578"
+      "memory_offset": "0x2a578",
+      "descriptor_type_code": 15,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 111,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a898"
+      "memory_offset": "0x2a898",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 112,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a89c"
+      "memory_offset": "0x2a89c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 113,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8a0"
+      "memory_offset": "0x2a8a0",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 114,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8a4"
+      "memory_offset": "0x2a8a4",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 115,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8a5"
+      "memory_offset": "0x2a8a5",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 116,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8a6"
+      "memory_offset": "0x2a8a6",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 117,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8a8"
+      "memory_offset": "0x2a8a8",
+      "descriptor_type_code": 15,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 118,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8ac"
+      "memory_offset": "0x2a8ac",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 2
     },
     {
       "index": 119,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8ac"
+      "memory_offset": "0x2a8ac",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 2,
+      "bit_width_byte": 5
     },
     {
       "index": 120,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8b0"
+      "memory_offset": "0x2a8b0",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 121,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8b8"
+      "memory_offset": "0x2a8b8",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 122,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8bc"
+      "memory_offset": "0x2a8bc",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 123,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8c0"
+      "memory_offset": "0x2a8c0",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 124,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2a8c8"
+      "memory_offset": "0x2a8c8",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 125,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2a8d0"
+      "memory_offset": "0x2a8d0",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 126,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x2a8f8"
+      "memory_offset": "0x2a8f8",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 127,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x2a910"
+      "memory_offset": "0x2a910",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 128,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x2b6a0"
+      "memory_offset": "0x2b6a0",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 129,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2c430"
+      "memory_offset": "0x2c430",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 130,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2c434"
+      "memory_offset": "0x2c434",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 131,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2c438"
+      "memory_offset": "0x2c438",
+      "descriptor_type_code": 1,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 132,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2c43c"
+      "memory_offset": "0x2c43c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 133,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2c440"
+      "memory_offset": "0x2c440",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 134,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2c620"
+      "memory_offset": "0x2c620",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 135,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2c800"
+      "memory_offset": "0x2c800",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 136,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2c9e0"
+      "memory_offset": "0x2c9e0",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 137,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2cbc0"
+      "memory_offset": "0x2cbc0",
+      "descriptor_type_code": 15,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 138,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2ccb0"
+      "memory_offset": "0x2ccb0",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 139,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2cda0"
+      "memory_offset": "0x2cda0",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 140,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2ce90"
+      "memory_offset": "0x2ce90",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 2
     },
     {
       "index": 141,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2ce94"
+      "memory_offset": "0x2ce94",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 142,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x2cee8"
+      "memory_offset": "0x2cee8",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 143,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf38"
+      "memory_offset": "0x2cf38",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 144,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf3c"
+      "memory_offset": "0x2cf3c",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 145,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf40"
+      "memory_offset": "0x2cf40",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 146,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf44"
+      "memory_offset": "0x2cf44",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 147,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf48"
+      "memory_offset": "0x2cf48",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 148,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf4c"
+      "memory_offset": "0x2cf4c",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 149,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf50"
+      "memory_offset": "0x2cf50",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 150,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf54"
+      "memory_offset": "0x2cf54",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 151,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf58"
+      "memory_offset": "0x2cf58",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 152,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf5c"
+      "memory_offset": "0x2cf5c",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 153,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf60"
+      "memory_offset": "0x2cf60",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 154,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf64"
+      "memory_offset": "0x2cf64",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 155,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x2cf68"
+      "memory_offset": "0x2cf68",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 156,
       "handler_rva": "0x3a60b0",
-      "memory_offset": "0x2cf6c"
+      "memory_offset": "0x2cf6c",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 157,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x2cf74"
+      "memory_offset": "0x2cf74",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 158,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x38f7c"
+      "memory_offset": "0x38f7c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 159,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x38f80"
+      "memory_offset": "0x38f80",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 160,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x38f84"
+      "memory_offset": "0x38f84",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 161,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x38f88"
+      "memory_offset": "0x38f88",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 162,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x38f8c"
+      "memory_offset": "0x38f8c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 163,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x38f90"
+      "memory_offset": "0x38f90",
+      "descriptor_type_code": 15,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 164,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x39120"
+      "memory_offset": "0x39120",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 165,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x39128"
+      "memory_offset": "0x39128",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 166,
       "handler_rva": "0x3a6db0",
-      "memory_offset": "0x39130"
+      "memory_offset": "0x39130",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 167,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x433f0"
+      "memory_offset": "0x433f0",
+      "descriptor_type_code": 15,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 168,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x433f4"
+      "memory_offset": "0x433f4",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 169,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x433f8"
+      "memory_offset": "0x433f8",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 170,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x433fc"
+      "memory_offset": "0x433fc",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 171,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x43400"
+      "memory_offset": "0x43400",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 172,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x43404"
+      "memory_offset": "0x43404",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 173,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x43408"
+      "memory_offset": "0x43408",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 174,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x4340c"
+      "memory_offset": "0x4340c",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 175,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x4340d"
+      "memory_offset": "0x4340d",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 176,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x4340e"
+      "memory_offset": "0x4340e",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 177,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x43410"
+      "memory_offset": "0x43410",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 4
     },
     {
       "index": 178,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x43410"
+      "memory_offset": "0x43410",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 16,
+      "bit_width_byte": 2
     },
     {
       "index": 179,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x43414"
+      "memory_offset": "0x43414",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 2
     },
     {
       "index": 180,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x43414"
+      "memory_offset": "0x43414",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 16,
+      "bit_width_byte": 2
     },
     {
       "index": 181,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x43418"
+      "memory_offset": "0x43418",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 182,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x4341c"
+      "memory_offset": "0x4341c",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 183,
       "handler_rva": "0x3a6db0",
-      "memory_offset": "0x43420"
+      "memory_offset": "0x43420",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 184,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x43c90"
+      "memory_offset": "0x43c90",
+      "descriptor_type_code": 1,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 185,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x43c98"
+      "memory_offset": "0x43c98",
+      "descriptor_type_code": 10,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 186,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x43ca0"
+      "memory_offset": "0x43ca0",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 187,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x445e0"
+      "memory_offset": "0x445e0",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 188,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x44b44"
+      "memory_offset": "0x44b44",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 189,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x44b48"
+      "memory_offset": "0x44b48",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 190,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x44b4c"
+      "memory_offset": "0x44b4c",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 191,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x44b50"
+      "memory_offset": "0x44b50",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 192,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x44c54"
+      "memory_offset": "0x44c54",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 193,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x44c58"
+      "memory_offset": "0x44c58",
+      "descriptor_type_code": 4,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 194,
       "handler_rva": "0x3a60e0",
-      "memory_offset": "0x44c68"
+      "memory_offset": "0x44c68",
+      "descriptor_type_code": 4,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 195,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x44c78"
+      "memory_offset": "0x44c78",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 196,
       "handler_rva": "0x3a60b0",
-      "memory_offset": "0x44c7c"
+      "memory_offset": "0x44c7c",
+      "descriptor_type_code": 4,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 197,
       "handler_rva": "0x3a60b0",
-      "memory_offset": "0x44c80"
+      "memory_offset": "0x44c80",
+      "descriptor_type_code": 3,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 198,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x44c84"
+      "memory_offset": "0x44c84",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 199,
       "handler_rva": "0x3a60b0",
-      "memory_offset": "0x44c88"
+      "memory_offset": "0x44c88",
+      "descriptor_type_code": 17,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 200,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x44cd0"
+      "memory_offset": "0x44cd0",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 201,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x44cd4"
+      "memory_offset": "0x44cd4",
+      "descriptor_type_code": 15,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 202,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x44cd8"
+      "memory_offset": "0x44cd8",
+      "descriptor_type_code": 6,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 203,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x44ce0"
+      "memory_offset": "0x44ce0",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 204,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x44ce4"
+      "memory_offset": "0x44ce4",
+      "descriptor_type_code": 5,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 205,
       "handler_rva": "0x3a60b0",
-      "memory_offset": "0x44ce8"
+      "memory_offset": "0x44ce8",
+      "descriptor_type_code": 10,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 206,
       "handler_rva": "0x302ac0",
-      "memory_offset": "0x44cf8"
+      "memory_offset": "0x44cf8",
+      "descriptor_type_code": 0,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 207,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46178"
+      "memory_offset": "0x46178",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 208,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x4617c"
+      "memory_offset": "0x4617c",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 1
     },
     {
       "index": 209,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x4617c"
+      "memory_offset": "0x4617c",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 8,
+      "bit_width_byte": 1
     },
     {
       "index": 210,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x4617c"
+      "memory_offset": "0x4617c",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 16,
+      "bit_width_byte": 2
     },
     {
       "index": 211,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x4617c"
+      "memory_offset": "0x4617c",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 24,
+      "bit_width_byte": 1
     },
     {
       "index": 212,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46180"
+      "memory_offset": "0x46180",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 2
     },
     {
       "index": 213,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46180"
+      "memory_offset": "0x46180",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 8,
+      "bit_width_byte": 1
     },
     {
       "index": 214,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46180"
+      "memory_offset": "0x46180",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 16,
+      "bit_width_byte": 1
     },
     {
       "index": 215,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46180"
+      "memory_offset": "0x46180",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 24,
+      "bit_width_byte": 1
     },
     {
       "index": 216,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46184"
+      "memory_offset": "0x46184",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 2
     },
     {
       "index": 217,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46184"
+      "memory_offset": "0x46184",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 8,
+      "bit_width_byte": 1
     },
     {
       "index": 218,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46184"
+      "memory_offset": "0x46184",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 16,
+      "bit_width_byte": 2
     },
     {
       "index": 219,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46184"
+      "memory_offset": "0x46184",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 24,
+      "bit_width_byte": 3
     },
     {
       "index": 220,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46188"
+      "memory_offset": "0x46188",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 1
     },
     {
       "index": 221,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46188"
+      "memory_offset": "0x46188",
+      "descriptor_type_code": 20,
+      "bit_shift_byte": 8,
+      "bit_width_byte": 1
     },
     {
       "index": 222,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x4618c"
+      "memory_offset": "0x4618c",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 223,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46190"
+      "memory_offset": "0x46190",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 224,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46194"
+      "memory_offset": "0x46194",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 225,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x46198"
+      "memory_offset": "0x46198",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 226,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x4619c"
+      "memory_offset": "0x4619c",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 227,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x461a0"
+      "memory_offset": "0x461a0",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 228,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x461a4"
+      "memory_offset": "0x461a4",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 229,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x461a8"
+      "memory_offset": "0x461a8",
+      "descriptor_type_code": 12,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 230,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x461ac"
+      "memory_offset": "0x461ac",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 231,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x461b0"
+      "memory_offset": "0x461b0",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 232,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x461b4"
+      "memory_offset": "0x461b4",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 233,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x461b8"
+      "memory_offset": "0x461b8",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 234,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x461bc"
+      "memory_offset": "0x461bc",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 235,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x461c0"
+      "memory_offset": "0x461c0",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     },
     {
       "index": 236,
       "handler_rva": "0x302a90",
-      "memory_offset": "0x461c4"
+      "memory_offset": "0x461c4",
+      "descriptor_type_code": 16,
+      "bit_shift_byte": 0,
+      "bit_width_byte": 0
     }
-  ]
+  ],
+  "type_note": "Raw descriptor metadata; type codes and active wire order not fully mapped"
 }

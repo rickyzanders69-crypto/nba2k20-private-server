@@ -81,3 +81,29 @@ F28495..F284A4. The offline inspector now reports that ID as metadata, covered
 by the existing synthetic-bundle test. It still does not claim valid sections,
 checksums, transformations or game compatibility. All 36 tests pass. No network
 response, profile load, transfer or runtime write was made during this pass.
+
+## Bit-packed leaf primitives
+
+Top-level scalar thunk 302A90 -> E50390 -> F130F0 dispatches on descriptor+34
+(type code). Reviewed branches read descriptor+78 for a source bit shift and
++79 for an explicit bit width; zero width selects a branch-specific default.
+Some branches sign-extend or mask values, while others split wide values.
+The full type dispatch and non-scalar handlers remain unresolved.
+
+F134DF invokes bit writer 1D52350. That writer branches on stream+49: nonzero
+appends fields most-significant-bit first, while zero emits the low bits first.
+Widths above 57 are split into two calls with order dependent on that setting.
+This confirms two modes, not which mode is active for this profile section.
+
+Added offline `profile_bits.pack_unsigned` and `unpack_unsigned`, requiring an
+explicit `bit_order="msb"` or `"lsb"`. These implement only bounded unsigned
+1..64-bit primitives. Fixed byte vectors check cross-byte packing, byte order,
+64-bit values and malformed inputs independently of round-trip equality. They
+do not encode a userdata section, choose a type, infer signed conversion or
+reproduce section transforms. All 40 repository tests pass.
+
+Enriched all 237 static schema metadata entries with raw descriptor type code,
+bit-shift byte and bit-width byte after checking their handler/offset against
+the saved map. No destination profile memory or saved values were read. Zero
+width is not interpreted as a zero-bit field; the handler determines its default.
+No game response or save was generated from these primitives.

@@ -611,3 +611,12 @@ serializer callbacks and added section ID reporting to the offline inspector.
 All 36 tests pass. Wire widths, transforms and usable profile content remain
 unresolved. No save values were read and no runtime writes were performed.
 
+
+## Unsigned bit primitives implemented offline — October 23, 2026
+
+Traced scalar dispatch and both modes of writer 1D52350. Added explicit-order
+unsigned bit packing/reading with independent fixed vectors and invalid-input
+checks; all 40 tests pass. Enriched 237 static descriptors with raw type/shift/
+width metadata. Active profile bit order, full type dispatch and transforms
+remain unresolved. This is not a complete profile encoder or game-ready response.
+
