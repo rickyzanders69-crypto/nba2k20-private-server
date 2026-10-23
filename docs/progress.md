@@ -492,3 +492,18 @@ with the earlier backup found TMP.BIN and remotecache.vdf different; the other 1
 files match. Timing cannot separate startup writes from test writes. Provider-root
 redirection does not isolate already-open handles. The verified original backup
 remains intact. See host-session-test.md for exact evidence and next gate.
+
+## Concrete account-data bootstrap lead — October 23, 2026
+
+Mapped a separate application check: its first controller currently passes, but
+its account-state getter returns 0 where the reviewed zero-argument branch
+requires 2. Traced the account updater to GetAccountData, service ID 010A933A,
+with a dedicated missing-service return before transport. Its response completion
+also compares field 01CAAEE8 to the current platform user before mapping SUCCESS
+to state 2. No account data or identity values were read or fabricated.
+
+Added a one-entry loopback service fixture and independent wire-value checks;
+all 30 tests pass. The session's separate sync-manifest callback also has two
+omitted fields; their role in connection readiness remains uncertain. The new
+catalog has not yet been installed or requested by the game. A fresh-game local
+failure probe is prepared, awaiting normal game exit. See account-bootstrap.md.

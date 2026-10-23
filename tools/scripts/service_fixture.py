@@ -22,10 +22,22 @@ def build_demo_fixture() -> bytes:
     This fixture contains no credentials and does not implement game endpoints.
     Numeric values and strings are synthetic even where marker framing is traced.
     """
+    return _build_entries(((1, b"/research/demo/one"),
+                           (2, b"/research/demo/two")))
+
+
+def build_account_service_fixture() -> bytes:
+    """Code-derived GetAccountData ID with a deliberately invented loopback route.
+
+    Provides routing only; does not define a successful account-data response.
+    """
+    return _build_entries(((0x010A933A, b"http://127.0.0.1:20218/research/account-data"),))
+
+
+def _build_entries(entries) -> bytes:
     records = []
     payload = bytearray()
-    for service_id, uri in ((1, b"/research/demo/one"),
-                            (2, b"/research/demo/two")):
+    for service_id, uri in entries:
         values = (service_id, uri, 0, b"POST", 0xB6C95773)
         for (field_id, kind), value in zip(SERVICE_FIELDS.items(), values):
             identifier = int(field_id, 16)
