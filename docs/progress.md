@@ -649,3 +649,12 @@ metadata-prefix/stream framing is tested offline but not yet game-verified.
 All 48 tests pass. The private real-profile candidate is not read or served by
 this test. Fresh game launch is required to install its routing catalog.
 
+
+## Download framing reached expected unpack failure — October 23, 2026
+
+Automatic listing/download POSTs consumed a proposed 35-byte metadata prefix
+plus 29 invalid bytes. Later frontend state is 8AF724B8/BE291E3C, matching the
+reviewed bundle-unpack failure path. Account remains accepted. URL/cache pointers
+were restored and verified. Real candidate was not served. Before a valid-profile
+test, trace the registration destination and profile commit/write path.
+

@@ -207,3 +207,32 @@ rejection, not successful sync. Whether the client selects download from this
 metadata, and whether the proposed prefix/stream split is correct, remain to be
 observed. A normal game exit is needed to install the new catalog. Real-profile
 consumption remains deferred until framing and write destinations are resolved.
+
+## Live synthetic download reached bundle rejection — October 23, 2026
+
+Fresh launch accepted the 225-byte gzip session/catalog reply and installed the
+account/enumerate/download routing set. It then automatically sent account,
+enumeration and download POSTs. Enumeration supplied count 1, content size 29
+and synthetic content ID 1. Two observed download responses each contained a
+35-byte gzip RESULT prefix plus 29 deliberately invalid bytes: Content-Length
+64, VCFIELDLIST_SIZE 35, no HTTP Content-Encoding. No real profile candidate was
+read or served by this harness.
+
+After completion, bounded read-only frontend inspection reports error 8AF724B8
+and detail BE291E3C. Reviewed UnpackDownloadedUserData code maps bundle reader
+failure to 8AF724B8 at 257171. Together with the automatic download POST and
+non-bundle payload, this supports the intended framing reaching the unpack
+failure path. It does not demonstrate checksum-validated profile acceptance,
+full sync completion or MyCAREER entry. The early DOWNLOAD_PHASE snapshot showed
+SUCCESS before the final consumer completed; use the later snapshot for outcome.
+
+Final account state remained 2, controller state 3/status 0, security-session
+error 0, pending request absent and synthetic session installed. Both temporary
+URL and PLS-root pointers were restored and verified. No install bytes, TLS,
+DNS or firewall settings were changed; partial PLS routing still does not
+isolate already-open save handles or other providers.
+
+Next: trace the download registration destination and application/commit path
+before serving the real candidate. A valid bundle can reach profile writes that
+the deliberately invalid bytes did not, so this test does not establish safe
+write isolation for that next step. No further user Connect attempt is needed.
