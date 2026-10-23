@@ -289,3 +289,31 @@ Next work: trace generic enumeration completion and distinguish its collection
 framing from the per-entry callback before choosing a response. Before enabling
 actual transfers, establish isolated destinations and preserve local save data;
 existing PLS pointer routing does not isolate already-open file handles.
+
+## Enumeration response count and completion handoff — October 23, 2026
+
+Additional read-only code resolves BCA73CB1 as a count used by enumeration
+consumers: 16362D0 retrieves it at 1636310, casts its low dword to a signed loop
+bound and loops over indexed fields (01CAAEE8, CAB9AB81, 5B1C9F30, D51DC516,
+38144069 and others). This is evidence of count semantics, rather than a profile
+identifier. The userdata-specific callback 257D40 requires the numeric count to
+be nonzero; its empty/missing count path returns D35EB7A9. Thus the proposed
+empty-list shortcut does not pass that specific reader. Other enumeration
+consumers can handle zero; do not generalize its rejection to every endpoint.
+
+The generic request Stop routine 1F078A0 prepares decoded RESULT and invokes its
+completion object's virtual +70 at 1F081A9 with the decoded collection as r9.
+Callback wrapper 1F084D0 checks its function pointer at +38, extracts RESULT via
+1CED060, and calls that function at 1F0852F with collection/result/context.
+1F085B0 installs the function/context at request+190/+198 and supplies the
+embedded wrapper at +158, aligning those offsets. The reviewed wrapper does not
+itself iterate an array or skip a callback for zero records. These code paths
+explain why HTTP success alone cannot demonstrate valid profile enumeration.
+
+For the userdata-specific callback, count > 0 proceeds to copy first qword
+38144069 into local field 6E51AFBB and first qword CAB9AB81 into B772F832, then
+stores the supplied RESULT. This does not validate an entire usable profile or
+establish the meaning of those two metadata values. No successful response was
+sent in this pass. A next implementation needs coherent metadata and transfer
+content, rather than only an invented positive count. Existing upload/download
+routes remain absent; the current live account state was not changed.

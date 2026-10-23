@@ -582,3 +582,12 @@ callsite remains unproven. Identified separate download CA7A1109 and upload
 8290B650 services, neither installed or exercised. No profile fields were
 invented, no transfers enabled, and no runtime writes made in this pass.
 
+
+## Empty profile-list shortcut ruled out — October 23, 2026
+
+Traced BCA73CB1 as an enumeration count and confirmed the userdata-specific reader
+rejects zero. Traced the generic response-to-callback handoff and metadata copies.
+An empty-list SUCCESS is therefore not the next useful unlock test. Coherent
+profile metadata/content remains required and unresolved. This pass was read-only;
+no server response, save operation or runtime state change was introduced.
+
