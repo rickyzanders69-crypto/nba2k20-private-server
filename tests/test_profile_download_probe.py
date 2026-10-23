@@ -17,7 +17,9 @@ class DownloadProbeTests(unittest.TestCase):
         self.assertEqual(int(headers["Content-Length"]), len(body))
         self.assertEqual(gzip.decompress(body[:boundary]),
                          struct.pack(">IIII", 0xE3920695, 0x1423ADD2,
-                                     0x504521A8, 0) + bytes(16))
+                                     0x504521A8, 0)
+                         + struct.pack(">IIQ", 0x53D25BE9, 0x3D9E5089,
+                                       len(INVALID_PROFILE)) + bytes(16))
         self.assertEqual(body[boundary:], INVALID_PROFILE)
         self.assertFalse(INVALID_PROFILE.startswith((b'BNH"', b"EBNH")))
         self.assertNotIn("Content-Encoding", headers)

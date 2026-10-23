@@ -691,3 +691,10 @@ October 23: exact candidate rejection localized to declared table length 99480
 versus native R8 input length zero at preflight (F3DFE6/F3DFE9 -> code 4). Signature
 and alignment passed. Wire sizes are nonzero; length propagation/mapping remains
 to investigate. Clean detach/routing restoration and no staged userdata confirmed.
+
+
+October 23 milestone: missing download metadata field 53D25BE9 found. Completion
+callback replaced job size with zero when omitted. Correct length enabled guarded
+native decode of the private candidate: EAX=1/preflight=0. No staging/application,
+clean debugger detach, restored routing and responsive game confirmed. Synthetic
+fixture updated; 48 tests pass. MyCAREER and normal sync/save remain unverified.

@@ -1,8 +1,9 @@
 # Profile download destination and commit path â€” October 23, 2026
 
 Status: guarded native tests now include both invalid synthetic bytes and the
-private backed-up profile candidate. The candidate failed native preflight; no
-normal profile staging/application was enabled. See the latest test below.
+private backed-up profile candidate. After correcting missing download-length
+metadata, native decoding succeeded with the staging guard active. No normal
+profile staging/application was enabled. See the latest test below.
 
 ## Data flow
 
@@ -167,3 +168,33 @@ contents beyond the bounded header were not exposed by this observer.
 The debugger detached with saved registers restored/read back, game remained
 responsive, routing pointers restored, and the subsequent audit found no staged
 userdata. Guard remained active; normal profile application was not enabled.
+
+
+## Missing download length corrected — guarded native decode passed
+
+Static trace found the download completion callback at 257D00. It reads qword
+field 53D25BE9 using 1CED400 and writes that value to job+1E0 at 257D27,
+overwriting the initial enumeration-derived size. Our earlier download metadata
+contained RESULT only, so this getter returned zero. This explains the observed
+zero input-length argument; it was a response metadata omission, not a proven
+profile-format failure. The textual name of field 53D25BE9 remains unresolved.
+
+The corrected private test supplied qword 53D25BE9=101920 alongside RESULT
+SUCCESS. The gzip metadata prefix measured 52 bytes and the response measured
+101972 bytes including the unchanged candidate. At 2570DC, the native return
+was EAX=1 and the preflight detail was 0. This confirms native unpack acceptance
+for this candidate in the temporary destination for this recorded build.
+
+The stale-generation guard was verified before transmission; debugger register
+restoration and detach succeeded. The game remained responsive, account state
+was 2, security error zero, URL/PLS pointers restored, and a separate read-only
+audit found no staged userdata. No normal application of the decoded profile
+was enabled. This is not completed sync, successful saving, playable MyCAREER,
+or MyPARK compatibility. The next boundary is isolated normal staging/application
+and persistence with fresh backups, rather than removal of the guard in the
+ordinary save environment.
+
+The tracked synthetic invalid-download probe now includes its correct length
+under the same field. It still accepts no real profile input and serves invalid
+bytes. Its framing assertion was updated; all 48 unit tests passed. Candidate
+bytes and the build-specific live harness remain private ignored artifacts.

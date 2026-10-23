@@ -19,7 +19,10 @@ def build_enumeration_probe() -> bytes:
 
 def build_download_probe() -> tuple[dict, bytes]:
     metadata = gzip.compress(struct.pack(">IIII", 0xE3920695, 0x1423ADD2,
-                                         0x504521A8, 0) + bytes(16), mtime=0)
+                                         0x504521A8, 0)
+                             + struct.pack(">IIQ", 0x53D25BE9, 0x3D9E5089,
+                                           len(INVALID_PROFILE))
+                             + bytes(16), mtime=0)
     body = metadata + INVALID_PROFILE
     return {"Content-Type": "application/octet-stream",
             "Content-Length": str(len(body)),
