@@ -536,3 +536,14 @@ exercise the new response. The client's persisted result maps to WinHTTP 12029;
 listener health and installed URI/method equality checks passed. Known cache
 routing was restored and verified. A continuous fresh-session retry is prepared,
 awaiting normal game exit. No account-state success or MyCAREER entry is claimed.
+
+## Minimal account response accepted by the game — October 23, 2026
+
+The live account POST received the tracked 35-byte gzip RESULT-only success.
+Read-only observation confirmed decoded RESULT=504521A8 and account state 0 -> 2,
+with final state 2. The temporary PLS root pointer was restored and verified.
+All 32 tests pass. The preceding combined harness had a query-path classifier
+mistake; that failed attempt is recorded separately in account-bootstrap.md.
+
+This is account bootstrap progress, not verified playable MyCAREER. Next check
+is entering MyCAREER and identifying any further service/data requirements.

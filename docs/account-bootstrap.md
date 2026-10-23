@@ -158,3 +158,25 @@ the login/catalog exchange and the subsequent account retry. It will send the
 same RESULT-only account success candidate and observe state independently. The
 user was asked to exit normally before this retry. Default server behavior still
 refuses login; full login routing remains an ignored build-specific experiment.
+
+## Live minimal account success — October 23, 2026
+
+A fresh combined session/catalog probe reached downstream POSTs, but its older
+exact-path classifier returned HTTP 501 for requests with appended query data.
+That observation does not test the account response. Both temporary URL and PLS
+root pointers were restored and verified. The ignored combined harness now
+classifies both session and account routes by the path before the query.
+
+A subsequent bounded listener using the tracked minimal-account-data mode
+received a real game account POST and returned the 35-byte gzip RESULT-only
+success envelope. The corrected observer recorded RESULT=504521A8 and account
+state changing from 0 to 2. Final account state was 2; the temporary PLS root
+pointer was restored and verified. No synthetic monitoring request was used to
+produce this result. All 32 repository tests pass.
+
+This confirms acceptance of the minimal reply and the account-state condition
+used by the reviewed MyCAREER gate. It does not establish that the complete gate
+passes at the next UI action, that a career can be created or loaded, or that
+MyPARK works. Next: try MyCAREER once and record the screen and any next service
+requirement. The executable remains unmodified; PLS routing is partial isolation
+and does not protect already-open handles or other file providers.
