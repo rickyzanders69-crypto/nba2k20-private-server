@@ -175,3 +175,35 @@ verified. It was not uploaded, served, loaded or written to a save location.
 The source backup and original game installation were not modified. This is the
 first checksum-validated candidate based on existing local data; next is matching
 the download route's raw/binary framing and metadata before a live test.
+
+## Prepared synthetic download framing test
+
+Code-derived content metadata is now better identified: internal 6E51AFBB
+matches CRC-32(CONTENT_SIZE) and B772F832 matches CRC-32(CONTENT_ID). The
+userdata enumeration callback copies wire 38144069/CAB9AB81 into those fields,
+respectively. This supports size/ID semantics; it does not identify their wire
+text names. The synthetic probe assigns its own record ID 1 and announces only
+the length of its deliberately invalid byte payload, never the private candidate.
+
+Download starter 16366F0 configures callbacks 1636E90 and 1636F80. The former
+copies raw bytes into a bounded destination (or a stream), reduces remaining
+capacity and returns E9E0D730 on truncation. The latter calls the consumer and
+can reject success when expected bytes were not supplied. Header callback
+1F067E0 reads VCFIELDLIST_SIZE into request+140 for binary format B6C95773.
+The exact receive split is still not demonstrated by a live download.
+
+Added profile_download_probe.py: a synthetic enumeration response and proposed
+gzip RESULT metadata prefix followed by invalid, non-bundle bytes. Content-Length
+covers both; VCFIELDLIST_SIZE covers only metadata. There is no HTTP
+Content-Encoding. No profile input is accepted. A three-entry routing fixture
+includes account, enumeration and download; upload/deletion are not advertised.
+Tests independently verify record IDs, size/ID values, prefix boundary, decoded
+RESULT and the invalid payload. All 48 repository tests pass.
+
+An ignored build-specific harness is prepared for a fresh-session routing test,
+with existing restoration guards. It does not read the private profile candidate.
+The expected useful result is downstream download dispatch and an invalid-bundle
+rejection, not successful sync. Whether the client selects download from this
+metadata, and whether the proposed prefix/stream split is correct, remain to be
+observed. A normal game exit is needed to install the new catalog. Real-profile
+consumption remains deferred until framing and write destinations are resolved.

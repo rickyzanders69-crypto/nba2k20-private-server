@@ -46,6 +46,15 @@ def build_account_sync_routing_fixture() -> bytes:
     ))
 
 
+def build_download_probe_routing_fixture() -> bytes:
+    """Three loopback routes for a deliberately invalid profile download probe."""
+    return _build_entries((
+        (0x010A933A, b"http://127.0.0.1:20218/research/account-data"),
+        (0x8C8B8BF4, b"http://127.0.0.1:20218/research/userdata-enumerate"),
+        (0xCA7A1109, b"http://127.0.0.1:20218/research/userdata-download"),
+    ))
+
+
 def _build_entries(entries) -> bytes:
     records = []
     payload = bytearray()

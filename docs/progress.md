@@ -640,3 +640,12 @@ and tests; all 45 tests pass. No profile bytes or cipher material published, no
 original files changed, and the game has not received this candidate. Download
 framing and metadata must be resolved before live testing.
 
+
+## Synthetic download framing probe prepared — October 23, 2026
+
+Resolved internal CONTENT_SIZE/CONTENT_ID mapping, traced download callbacks and
+prepared a three-route synthetic test with invalid profile bytes. Proposed
+metadata-prefix/stream framing is tested offline but not yet game-verified.
+All 48 tests pass. The private real-profile candidate is not read or served by
+this test. Fresh game launch is required to install its routing catalog.
+
