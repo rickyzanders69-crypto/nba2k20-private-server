@@ -698,3 +698,15 @@ callback replaced job size with zero when omitted. Correct length enabled guarde
 native decode of the private candidate: EAX=1/preflight=0. No staging/application,
 clean debugger detach, restored routing and responsive game confirmed. Synthetic
 fixture updated; 48 tests pass. MyCAREER and normal sync/save remain unverified.
+
+
+October 23: fresh closed-game backup verified (15 files, about 6.2 GB) after an
+initial stability failure. Added bounded save-lab staging helper; 11 remote and
+settings copies hash-verified (about 3.9 MB). Research clone snapshot taken and
+headless boot check started; Windows logo observed. Full save isolation/guest
+game compatibility remains unverified. See save-application-lab.md.
+
+
+Research clone follow-up: Windows setup error dialog confirmed, so guest game
+launch is blocked before NBA2K20 testing. Clone state saved; pre-test snapshot
+retained. Original VM untouched. Windows guest repair/replacement is next.
