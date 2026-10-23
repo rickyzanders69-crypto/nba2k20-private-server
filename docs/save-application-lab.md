@@ -1,5 +1,11 @@
 # Save application lab preparation
 
+Current user direction: use the PC with verified backups, not a VM. The VM plan
+below is historical preparation, not a requirement or pending approval. The clean
+VM installation was saved/stopped when the user changed this direction. Host
+application testing may modify native saves; backups provide recovery rather
+than write isolation. See the current host test results in profile-write-path.md.
+
 Status: native profile decoding passed under the staging guard. Full sync,
 profile application and persistence have not been tested in an isolated guest.
 Do not remove the guard from the normal host test as a substitute for isolation.
@@ -73,3 +79,26 @@ clone was saved in its current state rather than force powered off. The pre-test
 snapshot remains available. Guest Windows repair or a replacement isolated
 Windows installation is needed before normal sync/application testing there.
 No unattended registry repair or Windows reinstall was attempted.
+
+
+## Fresh guest installation started
+
+The existing installer at the owner's local Windows ISO path was mounted
+read-only for inspection. It contains sources/install.esd and boot.wim.
+VirtualBox identified Windows10_64 version 2004 and unattended support, though
+its detection command also returned E_NOTIMPL; successful installation must be
+observed rather than inferred from this detection.
+
+A new NBA2K20 Clean Lab VM was registered under ignored captures/test-lab. It has
+its own dynamically allocated 48 GiB disk, 6 GiB RAM, two CPUs, VBoxSVGA with 3D
+enabled, NAT with no configured inbound forwards, disabled clipboard/drag-drop,
+and read-only research/game shares. Existing VMs and their disks were retained.
+The owner-provided ISO was used for unattended installation with guest additions.
+The temporary guest password and generated unattended files remain ignored local
+artifacts and must not be printed or committed. The host ISO mount was removed
+after launch; VirtualBox retains its own read-only media attachment.
+
+The first setup display reached “Setup is starting.” Guest readiness, completed
+installation, guest additions, licensed Steam launch and game compatibility are
+not yet verified. No product key, Steam credentials or normal host saves were
+transferred into the guest by this preparation.

@@ -198,3 +198,29 @@ The tracked synthetic invalid-download probe now includes its correct length
 under the same field. It still accepts no real profile input and serves invalid
 bytes. Its framing assertion was updated; all 48 unit tests passed. Candidate
 bytes and the build-specific live harness remain private ignored artifacts.
+
+
+## Host application test under user-authorized backups
+
+The user explicitly chose PC tests with backups instead of VM isolation. The
+clean VM installation was saved/stopped. Fresh closed-game backup verified:
+15 files, 6194965940 bytes (private manifest under captures/backups).
+
+The corrected candidate response was then served without the stale-generation
+guard and without debugger attachment. The observer saw global staged userdata
+transition absent -> present -> absent, consistent with staging and consumption
+by the normal frontend path. This alone does not prove completed synchronization,
+successful persistence, or all application-side state updates.
+
+The game presented the optional NBA 2K NEWS consent screen. After dismissal,
+the user's screenshot still showed “You must be online to enter MyCAREER.”
+Read-only follow-up: account state 2, platform user state 1, library CONNECTED,
+controller state 3/status 0, secondary status 2, frontend result SUCCESS/detail
+29F1736B. The test listener ended after its bounded 90-second observation and
+URL/PLS pointers were restored; it was not a persistent backend.
+
+Next identify the exact MyCAREER online-gate condition and keep the local backend
+available throughout the UI test. Do not infer playable MyCAREER or complete
+sync from accepted download, staging consumption, or the consent screen. A
+closed-game before/after save audit is still needed; original save bytes must
+not be described as unchanged without it.

@@ -710,3 +710,10 @@ game compatibility remains unverified. See save-application-lab.md.
 Research clone follow-up: Windows setup error dialog confirmed, so guest game
 launch is blocked before NBA2K20 testing. Clone state saved; pre-test snapshot
 retained. Original VM untouched. Windows guest repair/replacement is next.
+
+
+October 23: switched to backed-up host tests at user's explicit direction;
+VM installation saved/stopped. Fresh 15-file backup verified. Unguarded profile
+download reached staging and consumption; optional news screen appeared, but
+MyCAREER still says online required. Connected low-level/account state persists.
+Bounded listener completed and routing restored. Exact frontend gate unresolved.
