@@ -591,3 +591,13 @@ An empty-list SUCCESS is therefore not the next useful unlock test. Coherent
 profile metadata/content remains required and unresolved. This pass was read-only;
 no server response, save operation or runtime state change was introduced.
 
+
+## Profile bundle format and offline inspector — October 23, 2026
+
+Traced userdata download through F28260/F28300 and upload through E7EB90.
+Recorded outer signature, table extent, section descriptor traversal and limits
+in profile-bundle.md. Added a read-only partial structure inspector with
+synthetic malformed-input and payload-suppression tests; all 36 tests pass.
+No real profile payload was inspected, sent or loaded. Full section semantics
+and a successful profile response remain unresolved.
+
