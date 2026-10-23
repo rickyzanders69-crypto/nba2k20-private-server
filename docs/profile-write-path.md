@@ -78,3 +78,19 @@ zero, and URL/PLS pointer restoration verified. No real profile was sent. Next
 observation needs an exact execution boundary (for example a hardware debugger
 breakpoint after F28260 returns at 2570DC), validated against invalid data first.
 No such breakpoint has yet been installed or validated.
+
+## Exact native return observation (cleanup failed)
+
+A hardware execution breakpoint at 2570DC captured EAX=0 immediately after
+F28260 returned for the guarded 29-byte invalid payload. This directly confirms
+native unpack rejection, unlike the earlier polling samples. No real candidate
+was sent and no instruction bytes were patched.
+
+The debugger cleanup then failed with GetThreadContext error 31 while traversing
+its thread records, and NBA2K20 exited. Successful register restoration/detachment
+was not established. The observer was revised to remove exit-thread records,
+exclude terminated threads, and attempt detach even when restoration raises.
+Those cleanup changes have syntax validation only and still require a new live
+negative test. Do not run a real-candidate test until clean detach is demonstrated.
+The process exit releases its temporary routing pointers; this run does not
+establish absence of ordinary startup writes to files.
