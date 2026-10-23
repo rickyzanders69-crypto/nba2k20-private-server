@@ -231,3 +231,27 @@ verify dispatch after a fresh session. Its URL/cache restoration guards remain.
 It has not been run. Normal game exit is needed before installing the fresh test
 catalog. The earlier 1649D60 lead belongs to OnlineStatService; a direct MyCAREER
 UI rejection callsite remains unestablished.
+
+## Enumeration routing exercised — October 23, 2026
+
+Fresh game accepted the 199-byte gzip session/catalog response. It then sent the
+account POST and two POSTs to /research/userdata-enumerate automatically during
+startup. Account received RESULT=SUCCESS; enumeration received deliberate
+0BADC0DE failure envelopes (35 gzip bytes each). A subsequent bounded catalog
+inspection confirms both services installed, count 2. Final account state was 2,
+security-session error 0, pending request absent, and synthetic session installed.
+Both temporary URL/cache root pointers were restored and verified before this
+checkpoint. This proves downstream enumeration dispatch, not profile sync success.
+
+The user reported the profile synchronization warning immediately at boot and
+provided its screenshot. A later read-only frontend snapshot reports result
+31561019/detail E7452199, replacing the earlier E16F9883/29F1736B. These later
+codes have not been mapped to a precise branch; no parser-acceptance claim is
+made merely from HTTP 200 or the displayed warning. No manual Connect is needed
+for this test; the previously sent prompt was superseded by automatic traffic.
+
+Next: trace the enumeration completion and the meaning/requirements of BCA73CB1,
+38144069 and CAB9AB81 before constructing a success candidate. Runtime getter
+1CED400 validates internal type 6 and calls 1CEA9C0; value-zero handling in the
+callback must be distinguished from missing-field/type errors. No further
+profile payload, save update or runtime write was attempted at this checkpoint.

@@ -564,3 +564,12 @@ Added an opt-in two-entry routing fixture and tests (33 pass). Response schema
 remains unresolved; the callback rejects a zero BCA73CB1 qword. A deliberate
 failure routing experiment is prepared but not run. See account-bootstrap.md.
 
+
+## Automatic profile enumeration reached local server — October 23, 2026
+
+Fresh startup installed the two-entry catalog and sent account plus user-data
+enumeration POSTs automatically. The deliberate enumeration failure produced
+the profile-sync warning reported by the user. Account remained state 2; final
+security-session error was 0. Temporary URL/cache routing was restored and
+verified. Response schema remains unresolved; no successful profile sync claimed.
+
