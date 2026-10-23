@@ -521,3 +521,18 @@ is inconclusive. Both temporary runtime pointers were restored and verified.
 Added the opt-in --negative-account-data endpoint with integration tests; all 31
 tests pass. This is the first verified downstream service request, not connected
 MyCAREER or a valid account response. See account-bootstrap.md for limits.
+
+## Minimal account response implemented — October 23, 2026
+
+Traced identity fallback to the pre-dispatch local platform-user copy and built
+an explicit --minimal-account-data server mode containing only RESULT=SUCCESS.
+No account identifier/name is read or returned by the server. All 32 tests pass,
+including exact response bytes, query handling and unrelated-login refusal.
+Corrected the account reply observation offset to wrapper+38, rather than the
+security-session subclass's +40.
+
+The first live observation did not receive an account POST and therefore did not
+exercise the new response. The client's persisted result maps to WinHTTP 12029;
+listener health and installed URI/method equality checks passed. Known cache
+routing was restored and verified. A continuous fresh-session retry is prepared,
+awaiting normal game exit. No account-state success or MyCAREER entry is claimed.

@@ -107,3 +107,54 @@ including exact failure bytes, length header, query matching and nonreflection.
 No complete account response, MyPLAYER load, or playable MyCAREER is verified.
 Next: validate the account response's identity field and its other consumed fields
 before attempting the account-state transition to 2.
+
+## Minimal account-success response (experimental)
+
+Follow-up code inspection resolves the identity fallback: E4B5DF first looks for
+01CAAEE8 in the reply at wrapper+38. If absent, E4B5FF switches to the existing
+account collection at owner+30. Before dispatch, DCCDE7 calls E13F80 on that
+collection. E13F80 copies the supplied collection, then writes the current
+platform user's qword into 01CAAEE8 and its local strings into 8CB84FE9 and
+B28711B9. It reads other optional input fields conditionally. Thus a RESULT-only
+SUCCESS reply is a minimal candidate that uses the client's existing identity;
+no account identifier or name needs to be read by our server.
+
+Added explicit --minimal-account-data mode to the loopback research server.
+Only the known account path receives a gzip RESULT=SUCCESS record plus terminator;
+no session key, identity, names, profile or career content is supplied. Login and
+other POST paths remain refused. All four probe modes are mutually exclusive.
+The default remains unchanged. Integration tests assert exact response membership,
+query handling, length headers, no credential reflection and login refusal.
+All 32 tests pass; the live account-state result is recorded separately below.
+
+The account request subclass stores its decoded reply at wrapper+38, confirmed
+by ResultCallback E1DA20 (copies at E1DA4A). The previous sampler assumed +40 by
+analogy with a different security-session request subclass; that offset was wrong.
+Its empty observation must not be used to infer parser failure. The corrected
+read-only sampler inspects only RESULT in the account reply at owner+B0 and can
+observe the persisted result without reading identity or other values.
+
+## First minimal-reply observation window
+
+A bounded listener with --minimal-account-data was run while temporarily routing
+only the known PLS physical root to the project working copy. It observed the
+account state at 0 and a persisted decoded RESULT of 95B37D16. During this
+300-second window no account POST reached the listener. A separate health GET
+returned 200; the observer correctly classified it as not an account request.
+The known cache-root pointer was restored and verified when the window ended.
+No live acceptance or rejection of the new response has been demonstrated yet.
+
+Read-only equality checks confirmed the installed service URI and POST method
+still match the intended synthetic values. The result mapper at 1D8FAF0, through
+its upper jump tables at 1D90164/1D900A8, maps Windows error 12029 to 95B37D16.
+Microsoft documents 12029 as ERROR_WINHTTP_CANNOT_CONNECT:
+https://learn.microsoft.com/en-us/windows/win32/winhttp/error-messages
+This identifies a connection failure, not an account-schema rejection. Its
+specific cause remains unresolved. Do not attribute it to a stale connection
+cache without evidence.
+
+A fresh-game experiment is prepared to keep one listener available through both
+the login/catalog exchange and the subsequent account retry. It will send the
+same RESULT-only account success candidate and observe state independently. The
+user was asked to exit normally before this retry. Default server behavior still
+refuses login; full login routing remains an ignored build-specific experiment.

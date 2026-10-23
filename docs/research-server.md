@@ -95,3 +95,13 @@ binary failure envelope. The live game accepted the separately supplied service
 catalog entry and reached this local path. This server mode does not install the
 catalog, redirect the client, complete login, or return successful account data.
 Other POST routes remain refused. See account-bootstrap.md for the live evidence.
+
+## Experimental minimal account reply
+
+`python -m server.research_server --minimal-account-data` returns RESULT=SUCCESS
+only for /research/account-data, with optional query strings. Client code falls
+back to its existing identity when the reply omits it; the server never reads or
+returns an account identifier. This is an opt-in protocol experiment, not a
+complete account/profile service or MyCAREER backend. It cannot log in the game
+by itself and continues refusing /Session/login. See account-bootstrap.md for
+code evidence and the separately recorded live results.
