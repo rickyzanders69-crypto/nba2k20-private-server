@@ -1,4 +1,5 @@
 import http.client
+import gzip
 import json
 import threading
 import unittest
@@ -64,6 +65,37 @@ class ResearchServerTests(unittest.TestCase):
         report = inspect_login_subset_fixture(body)
         self.assertFalse(report["game_compatible"])
         self.assertEqual(report["services"]["service_count"], 2)
+
+    def test_opt_in_negative_login_has_game_observed_envelope_and_bounds(self):
+        with ResearchServer(0, negative_login=True) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                cases = [({"Content-Length": "13"}, b"PRIVATE-TOKEN", 200),
+                         ({"Content-Length": "1048577"}, None, 413),
+                         ({"Content-Length": "-1"}, None, 400),
+                         ({"Transfer-Encoding": "chunked"}, None, 400)]
+                for headers, request_body, expected_status in cases:
+                    with self.subTest(headers=headers):
+                        connection = http.client.HTTPConnection("127.0.0.1", server.server_port,
+                                                               timeout=5)
+                        try:
+                            connection.request("POST", "/Session/login", request_body, headers)
+                            response = connection.getresponse()
+                            body = response.read()
+                            self.assertEqual(response.status, expected_status)
+                            self.assertNotIn(b"PRIVATE-TOKEN", body)
+                            if expected_status == 200:
+                                self.assertEqual(int(response.getheader("VCFIELDLIST_SIZE")), len(body))
+                                self.assertEqual(int(response.getheader("Content-Length")), len(body))
+                                self.assertIsNone(response.getheader("Content-Encoding"))
+                                self.assertEqual(gzip.decompress(body), bytes.fromhex(
+                                    "e39206951423add20badc0de00000000") + bytes(16))
+                        finally:
+                            connection.close()
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)
 
 
 if __name__ == "__main__":

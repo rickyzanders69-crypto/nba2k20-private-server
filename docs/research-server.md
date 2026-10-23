@@ -55,3 +55,25 @@ The nested fixture and its limits are documented in [login-subset-fixtures.md](l
 Existing code has now confirmed the URL/method argument roles; see
 mycareer-remote-read.md. Further game-side experiments must address these missing
 requirements individually and record observed behavior before claiming compatibility.
+
+## Opt-in negative login probe (October 23, 2026)
+
+```powershell
+python -m server.research_server --negative-login --port 20218
+```
+
+This mode answers only POST /Session/login with HTTP 200 carrying a gzip-wrapped
+binary RESULT of 0BADC0DE (deliberate failure). It supplies VCFIELDLIST_SIZE equal
+to the compressed body length and does not set HTTP Content-Encoding. A live
+build-specific routing experiment confirmed that the game decoded this result;
+it did not enter MyCAREER. The server does not redirect the game by itself.
+
+The binary header matters: code at RVA 1F067E0 reads VCFIELDLIST_SIZE to allocate
+the inbound buffer. Sending only Content-Length produced NOT_IMPLEMENTED in our
+previous experiments. The successful observed fixture had both lengths set to
+35. This observation does not establish header rules for every other format.
+
+Negative mode requires exactly one decimal Content-Length of at most one MiB
+and rejects Transfer-Encoding; bodies are drained in bounded chunks and discarded.
+Other POST paths and default mode retain HTTP 501 behavior. No success response,
+account/session key, persistence or gameplay implementation is provided.

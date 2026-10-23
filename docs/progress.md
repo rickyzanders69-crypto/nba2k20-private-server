@@ -430,3 +430,28 @@ Static follow-up: request vtable slot+68 targets `1F06C30`, which invokes
 `73AC8522`, distinguishing transport/callback errors from fixture-decoder errors.
 Continue negative-response tests before any success path that might persist data.
 Raw request bodies, authentication values and game binaries remain excluded from Git.
+
+## Confirmed negative login response — October 23, 2026
+
+A follow-up using the identical 35-byte gzip fixture plus the response header
+`VCFIELDLIST_SIZE: 35` changed the observed wrapper result from `73AC8522`
+(`NOT_IMPLEMENTED`) to the deliberately supplied `0BADC0DE`. The session error
+also became `0BADC0DE`; the request's inbound length was observed as 35.
+The original runtime URL pointer was restored and verified afterward.
+This demonstrates local response decoding for this negative fixture, not a
+successful login, authentication scheme, session lifecycle or playable mode.
+
+Code evidence: callback `1F067E0` selects `VCFIELDLIST_SIZE` for binary format
+`B6C95773` and `Content-Length` for JSON. It stores that length at request+140
+and allocates request+138 for nonzero lengths and HTTP 2xx. The missing header
+explains the absent buffer in the prior tests; the successful negative-code
+observation is the stronger evidence. The exact first unsupported callback in
+the no-header case has not been dynamically identified.
+
+Added an explicit `--negative-login` mode to the loopback research server with
+this failure envelope and header. It bounds and discards request bodies without
+logging or interpreting them. Default mode still refuses POST requests with 501.
+All 28 tests pass, including real HTTP checks of the negative result bytes,
+protocol header, body-size limit and rejected framing. Next is mapping the
+minimum successful session response and its persistence effects before trying
+success against the original installation. MyCAREER and MyPARK remain unavailable.
