@@ -798,3 +798,12 @@ Preserved pre-test minidump is timestamped 2026-10-24 09:50:15 UTC, exception
 defines as DXGI_ERROR_DEVICE_REMOVED. This is a graphics/device-loss lead, not
 proof that it caused every earlier exit or that session replies were involved.
 No driver or graphics settings were changed. Raw report/dump stays ignored.
+
+
+October 24 offline menu-resource checkpoint: located exact MyCAREER entry error
+in english.iff / TEXT.VCLOCALIZEDATA, UTF-16LE resource byte offset 6F77F0.
+Added bounded read-only locator; no asset bytes committed. Qualified the earlier
+career landing-action chain as unconfirmed/story-scene adjacent, not the exact
+main-menu gate. Localization lookup ID and selecting branch remain unresolved.
+Game remained closed; no installation/save writes or additional live retry.
+All 63 tests pass. See mycareer-menu-message.md for reproducible inspection.
