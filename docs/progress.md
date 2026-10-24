@@ -852,3 +852,12 @@ User reported no error, a MyCAREER cutscene, then MyPLAYER appearance setup.
 Confirmed blocker: typed first/last names do not remain after confirmation.
 Its cause is not established. Playable career and save/reload remain unverified.
 81 offline tests passed, including restart round trip and injected storage failures.
+
+
+October 24 name-validation milestone: added opt-in service 0635C793 with bounded
+local name syntax validation and per-name boolean responses. Two live responses
+completed, three session renewals retained zero security error, and the user's
+screenshot shows the completed PASS-FIRST WING build with Start MyCAREER. The
+name-entry blocker was passed in this test. Native saved-profile download also
+occurred after restart; staging remains present in sampled metadata, so do not
+claim completed career save/load. Gameplay is still pending. Names are not logged.

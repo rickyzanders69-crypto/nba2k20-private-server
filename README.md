@@ -5,8 +5,8 @@ owned PC copy. Full online connection and playable modes are not restored.
 
 October 24: validated native profile uploads now persist in a single-profile
 loopback store. The live test reached the MyCAREER cutscene and MyPLAYER setup.
-First/last names currently do not remain after text entry, blocking progression;
-the cause is still being investigated. Gameplay, career save/load and MyPARK
+The optional local name-validation service passed a live test: two responses
+completed and the player reached the completed build screen. Gameplay, career save/load and MyPARK
 remain unverified. See [the requirements matrix](docs/connection-requirements.md),
 [the profile probe setup](docs/profile-probe-server.md), and
 [the local profile store](docs/local-profile-store.md).

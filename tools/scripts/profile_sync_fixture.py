@@ -23,11 +23,16 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         if store is not None and (bundle is not None or upload_probe):
             raise ValueError("store cannot be combined with fixture/probe")
         self.store = store
+        if name_validation and store is None:
+            raise ValueError('name validation experiment requires profile storage')
+        self.name_validation = name_validation
+        if name_validation:
+            self.routes = self.routes | {'/research/name-validation'}
         self.upload_probe = upload_probe
         if upload_probe:
             self.routes = (self.routes - {'/research/userdata-download'}) | {'/research/userdata-upload'}
@@ -55,6 +60,8 @@ class ProfileSyncFixture:
                 entries = entries[:2] + ((0x8290B650, '/research/userdata-upload'),)
             elif self.store is not None:
                 entries += ((0x8290B650, '/research/userdata-upload'),)
+            if self.name_validation:
+                entries += ((0x0635C793, '/research/name-validation'),)
             catalog = _build_entries(tuple((key, f'http://127.0.0.1:{port}{uri}'.encode())
                                            for key, uri in entries))
             records += qword(0xDA780E45, 1)
