@@ -861,3 +861,11 @@ screenshot shows the completed PASS-FIRST WING build with Start MyCAREER. The
 name-entry blocker was passed in this test. Native saved-profile download also
 occurred after restart; staging remains present in sampled metadata, so do not
 claim completed career save/load. Gameplay is still pending. Names are not logged.
+
+
+October 24 intro-skip investigation: found native skip-to-NBA prompt 8ECBDE37
+and career-start selecting branch 47D41A. Static schema descriptor 20 confirms
+primary userdata +27C1C is CanSkipPreludeStory (D34358D1), currently nonzero in
+the user's profile. Existing skipped-prelude team picker and contract references
+are present. No profile values changed; native skip/team/season path not yet
+executed. See prelude-skip.md. Preserve current career for the next test.
