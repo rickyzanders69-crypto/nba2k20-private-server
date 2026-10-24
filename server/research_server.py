@@ -19,15 +19,20 @@ class ResearchServer(ThreadingHTTPServer):
 
     def __init__(self, port=20218, *, negative_login=False, missing_session_key=False,
                  negative_account_data=False, minimal_account_data=False, profile_bundle=None,
-                 session_update=False):
+                 session_update=False, upload_probe=False):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None)) > 1:
             raise ValueError("choose only one protocol probe")
-        if session_update and profile_bundle is None:
-            raise ValueError("session update requires a private profile bundle")
-        self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update)
+        if (session_update or upload_probe) and profile_bundle is None:
+            raise ValueError("session/update probes require a private profile bundle")
+        self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update, upload_probe=upload_probe)
                                 if profile_bundle is not None else None)
         self.profile_counts = {path: 0 for path in self.profile_fixture.routes} if self.profile_fixture else {}
+        self.upload_probe = upload_probe
+        self.upload_attempts = 0
+        self.upload_body_bytes = 0
+        self.upload_format_hint = None
+        self.upload_fieldlist_size = None
         self.profile_lock = threading.Lock()
         self.negative_login = negative_login
         self.missing_session_key = missing_session_key
@@ -64,8 +69,14 @@ class ResearchHandler(BaseHTTPRequestHandler):
         if self.path == "/health" and self.server.profile_fixture is not None:
             with self.server.profile_lock:
                 counts = dict(self.server.profile_counts)
+                upload_stats = ({"attempts": self.server.upload_attempts,
+                                 "discarded_body_bytes": self.server.upload_body_bytes,
+                                 "format_hint": self.server.upload_format_hint,
+                                 "fieldlist_size": self.server.upload_fieldlist_size}
+                                if self.server.upload_probe else None)
             body = json.dumps({"mode": "local-profile-probe", "game_compatible": False,
-                               "complete_online_support": False, "responses": counts}).encode()
+                               "complete_online_support": False, "responses": counts,
+                               **({"negative_upload_probe": upload_stats} if upload_stats is not None else {})}).encode()
             self.respond(200, body, "application/json")
         elif self.path == "/health":
             report = inspect_service_fixture(build_demo_fixture())
@@ -87,6 +98,10 @@ class ResearchHandler(BaseHTTPRequestHandler):
         # Classify only the known path; never log query values.
         profile_path = self.path.partition("?")[0]
         profile_route = self.server.profile_fixture is not None and profile_path in self.server.profile_fixture.routes
+        upload_route = profile_route and profile_path == "/research/userdata-upload"
+        if upload_route:
+            with self.server.profile_lock:
+                self.server.upload_attempts += 1
         account = ((self.server.negative_account_data or self.server.minimal_account_data)
                    and self.path.partition("?")[0] == "/research/account-data")
         if profile_route or account or ((self.server.negative_login or self.server.missing_session_key)
@@ -104,8 +119,13 @@ class ResearchHandler(BaseHTTPRequestHandler):
             if remaining > 1024 * 1024:
                 self.respond(413, b'{"error":"body too large"}', "application/json")
                 return
+            admitted_length = remaining
+            prefix = b""
             while remaining:
-                consumed = len(self.rfile.read(min(remaining, 8192)))
+                chunk = self.rfile.read(min(remaining, 8192))
+                if upload_route and len(prefix) < 4:
+                    prefix += chunk[:4-len(prefix)]
+                consumed = len(chunk)
                 if not consumed:
                     self.close_connection = True
                     return
@@ -113,6 +133,18 @@ class ResearchHandler(BaseHTTPRequestHandler):
             if profile_route:
                 with self.server.profile_lock:
                     self.server.profile_counts[profile_path] += 1
+                    if upload_route:
+                        self.server.upload_body_bytes += admitted_length
+                        # Retain only a format label, never payload bytes or header text.
+                        self.server.upload_format_hint = (
+                            "decoded-bundle" if prefix == b'BNH"' else
+                            "encrypted-bundle" if prefix == b'EBNH' else
+                            "gzip-prefix" if prefix[:2] == b'\x1f\x8b' else "unknown")
+                        boundaries = self.headers.get_all("VCFIELDLIST_SIZE", [])
+                        value = boundaries[0] if len(boundaries) == 1 else ""
+                        self.server.upload_fieldlist_size = (
+                            int(value) if value.isascii() and value.isdecimal()
+                            and len(value) <= 7 and int(value) <= admitted_length else None)
                 boundary, body = self.server.profile_fixture.response(profile_path, self.server.server_port)
                 self.respond(200, body, "application/octet-stream", fieldlist_size=boundary)
                 return
@@ -145,7 +177,11 @@ def main():
                         help="Opt-in local profile fixture from a private decoded bundle; not complete online support")
     parser.add_argument("--session-update", action="store_true",
                         help="Experimental minimal renewal response; requires --profile-bundle")
+    parser.add_argument("--upload-probe", action="store_true",
+                        help="Empty enumeration and deliberate upload failure; discards bodies, no storage")
     args = parser.parse_args()
+    if args.upload_probe and args.profile_bundle is None:
+        parser.error("--upload-probe requires --profile-bundle")
     if args.session_update and args.profile_bundle is None:
         parser.error("--session-update requires --profile-bundle")
     profile_bundle = None
@@ -162,7 +198,7 @@ def main():
                         missing_session_key=args.missing_session_key,
                         negative_account_data=args.negative_account_data,
                         minimal_account_data=args.minimal_account_data,
-                        profile_bundle=profile_bundle, session_update=args.session_update) as server:
+                        profile_bundle=profile_bundle, session_update=args.session_update, upload_probe=args.upload_probe) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

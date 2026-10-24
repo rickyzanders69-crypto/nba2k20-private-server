@@ -35,7 +35,10 @@ login/update completion handler requiring these fields and skipping catalog
 replacement when that field is absent. See session-update-contract.md. This is
 code-derived evidence, not a successful live renewal or a MyCAREER fix. The probe
 does not authenticate the caller, rotate keys or implement a real session store.
-Uploads remain 501. No upload persistence or deletion exists.
+Uploads remain 501 unless --upload-probe is explicitly added. That separate
+probe returns a deliberate binary failure after bounded body discard; it never
+claims to save a profile. See profile-upload-probe.md. No upload persistence or
+deletion exists.
 
 Running this server does not redirect the game by itself. The build-specific
 runtime routing experiments remain private and require verified backups. Serving

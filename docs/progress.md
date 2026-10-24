@@ -828,3 +828,17 @@ mycareer-menu-message.md for branch chain and explicit limitations.
 
 Closed-game hash audit: 13 baseline files matched, 2 changed, none missing.
 Private detailed audit retained under captures; verified backup unchanged.
+
+
+October 24 upload transport checkpoint: added --upload-probe, requiring explicit
+profile mode. Advertises confirmed upload service 8290B650 instead of download,
+returns deliberate empty enumeration, consumes bounded upload and returns binary
+0BADC0DE failure. No upload success, persistence or profile serving in this mode.
+Health retains counters/length/format hint/numeric boundary only. Default unchanged.
+All 72 offline tests cover framing, opt-in boundaries, failure semantics and privacy.
+
+No-debug live run reached two upload attempts, 84232 bytes each, reported
+VCFIELDLIST_SIZE 208. Deliberate failures produced 044B01E6/E7452199; entry field
+stayed zero and security session error zero. Both routing pointers restored,
+normal close succeeded. UserData changed: refreshed verified 15-file backup
+before the next private payload-only capture. No playable MyCAREER claimed.

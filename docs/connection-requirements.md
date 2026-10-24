@@ -14,15 +14,16 @@ fixture, function condition, or HTTP response is not proof of playable modes.
 | Profile staging/application | Staging and consumption observed; UserData changed | Enclosing sync outcome and save/reload verification |
 | Shared frontend predicate | Metadata conditions pass; exact dialog additionally checks profile +28558 and restrictions | Sample exact profile/config conditions; satisfy native lifecycle |
 | Session maintenance /Session/update | Minimal opt-in response survived three renewals in one no-debug run | Repeat across fresh sessions; lifetime, error and timing semantics |
-| Profile uploads | Operation ID code-derived; not served | Request metadata/body format, persistence, acknowledgement and reload |
+| Profile uploads | Confirmed service routed; two deliberate failure replies consumed; body 84232 bytes, reported metadata boundary 208 | Validate payload framing, persistence, true acknowledgement and reload |
 | Boot configuration/content dependencies | Incomplete inventory | Required manifest/config/CDN requests and accepted responses |
 | MyCAREER entry | Still displays online required | Menu accepts a stable complete connection |
 | Career create/load/play/save | Not verified | Career services, one playable session, save/reload without loss |
 | MyPARK | Not implemented | Session discovery, world/player state, synchronization and two-client test |
 | Stability | Some game exits occurred during both debug and no-debug tests | Reproducible crash evidence and stable repeated connection runs |
 
-Current priority: session maintenance response semantics and the exact MyCAREER
-rejection path, rather than more unchanged menu retries or forced online flags.
+Current priority: the native profile-upload lifecycle, now linked to an extra
+field required by the exact MyCAREER dialog path. Session renewal alone did not
+resolve it. Avoid unchanged menu retries or forced online flags.
 The opt-in server consolidates the accepted subset so future experiments can
 change one response at a time. /Session/update and upload successes must not be
 invented to hide missing behavior.

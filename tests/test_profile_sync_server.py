@@ -142,3 +142,91 @@ class SessionUpdateTests(unittest.TestCase):
         finally:
             connection.close()
             server.shutdown(); server.server_close(); thread.join(5)
+
+
+class NegativeUploadProbeTests(unittest.TestCase):
+    def test_empty_enumeration_and_confirmed_upload_catalog(self):
+        fixture = ProfileSyncFixture(synthetic_bundle(), upload_probe=True)
+        _, body = fixture.response('/research/userdata-enumerate', 20218)
+        self.assertEqual(gzip.decompress(body), struct.pack(
+            '>IIIIIIQ', 0xE3920695, 0x1423ADD2, 0x504521A8, 0,
+            0xBCA73CB1, 0x3D9E5089, 0) + bytes(16))
+        _, body = fixture.response('/Session/login', 20218)
+        raw = gzip.decompress(body)
+        self.assertIn(struct.pack('>I', 0x8290B650), raw)
+        self.assertIn(b'/research/userdata-upload', raw)
+        self.assertNotIn(b'/research/userdata-download', raw)
+        with self.assertRaises(ValueError): fixture.response('/research/userdata-download', 20218)
+
+    def test_probe_requires_explicit_profile_mode(self):
+        with self.assertRaises(ValueError): ResearchServer(0, upload_probe=True)
+        fixture = ProfileSyncFixture(synthetic_bundle())
+        with self.assertRaises(ValueError): fixture.response('/research/userdata-upload', 20218)
+
+    def test_upload_is_discarded_and_never_acknowledged_as_success(self):
+        server = ResearchServer(0, profile_bundle=synthetic_bundle(), upload_probe=True)
+        thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
+        connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
+        try:
+            secret = b'PRIVATE-UNSTORED-PROFILE'
+            connection.request('POST', '/research/userdata-upload?private=query', body=secret)
+            response = connection.getresponse(); body = response.read()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(int(response.getheader('VCFIELDLIST_SIZE')), len(body))
+            self.assertIsNone(response.getheader('Content-Encoding'))
+            self.assertEqual(struct.unpack_from('>I',gzip.decompress(body),8)[0], 0x0BADC0DE)
+            self.assertNotIn(secret, gzip.decompress(body))
+            self.assertEqual(server.upload_attempts,1)
+            self.assertEqual(server.upload_body_bytes,len(secret))
+            self.assertEqual(server.upload_format_hint,"unknown")
+            self.assertIsNone(server.upload_fieldlist_size)
+            self.assertEqual(server.profile_counts['/research/userdata-upload'],1)
+        finally:
+            connection.close(); server.shutdown(); server.server_close(); thread.join(5)
+
+    def test_upload_invalid_framing_is_not_consumed_or_successful(self):
+        server = ResearchServer(0, profile_bundle=synthetic_bundle(), upload_probe=True)
+        thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
+        connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
+        try:
+            connection.request('POST','/research/userdata-upload',body=b'x',headers={'Transfer-Encoding':'chunked'})
+            response=connection.getresponse(); response.read()
+            self.assertEqual(response.status,400)
+            self.assertEqual(server.upload_attempts,1)
+            self.assertEqual(server.upload_body_bytes,0)
+            self.assertEqual(server.profile_counts['/research/userdata-upload'],0)
+        finally:
+            connection.close(); server.shutdown(); server.server_close(); thread.join(5)
+
+
+    def test_format_hints_and_health_never_include_payload_or_query(self):
+        import json
+        server = ResearchServer(0, profile_bundle=synthetic_bundle(), upload_probe=True)
+        thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
+        try:
+            total=0
+            for body,hint,boundary,expected in (
+                (b'BNH"TEST','decoded-bundle','2',2),
+                (b'EBNHTEST','encrypted-bundle','999',None),
+                (b'\x1f\x8bPRIVATE','gzip-prefix','private',None)):
+                connection=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=5)
+                try:
+                    connection.request('POST','/research/userdata-upload?secret-query',body=body,
+                                       headers={'VCFIELDLIST_SIZE':boundary})
+                    response=connection.getresponse();response.read()
+                    self.assertEqual(response.status,200)
+                    self.assertEqual(server.upload_format_hint,hint)
+                    self.assertEqual(server.upload_fieldlist_size,expected)
+                    total+=len(body)
+                finally:connection.close()
+            connection=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=5)
+            try:
+                connection.request('GET','/health');response=connection.getresponse();raw=response.read()
+                report=json.loads(raw)
+                self.assertEqual(report['negative_upload_probe']['discarded_body_bytes'],total)
+                self.assertEqual(report['negative_upload_probe']['attempts'],3)
+                self.assertFalse(report['game_compatible'])
+                self.assertNotIn(b'PRIVATE',raw);self.assertNotIn(b'secret-query',raw)
+            finally:connection.close()
+        finally:
+            server.shutdown();server.server_close();thread.join(5)

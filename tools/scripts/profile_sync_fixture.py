@@ -1,7 +1,7 @@
 """Opt-in loopback profile response fixtures, not complete online authentication.
 
 Framing was accepted in the recorded PC build. Arbitrary bundles and gameplay
-semantics remain unverified. No credentials, uploads, or game writes are handled.
+semantics remain unverified. No credential validation, upload persistence or game writes.
 """
 import gzip
 import struct
@@ -14,8 +14,8 @@ ROUTES = {'/Session/login', '/research/account-data',
           '/research/userdata-enumerate', '/research/userdata-download'}
 
 
-def result_records():
-    return struct.pack('>IIII', 0xE3920695, 0x1423ADD2, SUCCESS, 0)
+def result_records(value=SUCCESS):
+    return struct.pack('>IIII', 0xE3920695, 0x1423ADD2, value, 0)
 
 
 def qword(field, value):
@@ -23,8 +23,11 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle, *, session_update=False):
+    def __init__(self, bundle, *, session_update=False, upload_probe=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
+        self.upload_probe = upload_probe
+        if upload_probe:
+            self.routes = (self.routes - {'/research/userdata-download'}) | {'/research/userdata-upload'}
         self.bundle = bytes(bundle)
         report = inspect_profile_bundle(self.bundle, verify_checksums=True)
         if report['section_count'] != 1 or report['sections'][0]['section_id'] != '01b49992':
@@ -42,6 +45,8 @@ class ProfileSyncFixture:
             entries = ((0x010A933A, '/research/account-data'),
                        (0x8C8B8BF4, '/research/userdata-enumerate'),
                        (0xCA7A1109, '/research/userdata-download'))
+            if self.upload_probe:
+                entries = entries[:2] + ((0x8290B650, '/research/userdata-upload'),)
             catalog = _build_entries(tuple((key, f'http://127.0.0.1:{port}{uri}'.encode())
                                            for key, uri in entries))
             records += qword(0xDA780E45, 1)
@@ -52,9 +57,13 @@ class ProfileSyncFixture:
             # catalog so renewal does not replace the installed service table.
             records += qword(0xDA780E45, 1)
         elif path == '/research/userdata-enumerate':
-            records += qword(0xBCA73CB1, 1)
-            records += qword(0x38144069, len(self.bundle))
-            records += qword(0xCAB9AB81, 1)
+            records += qword(0xBCA73CB1, 0 if self.upload_probe else 1)
+            if not self.upload_probe:
+                records += qword(0x38144069, len(self.bundle))
+                records += qword(0xCAB9AB81, 1)
+        elif path == '/research/userdata-upload':
+            # Transport probe only: no retained upload and never SUCCESS.
+            records = result_records(0x0BADC0DE)
         elif path == '/research/userdata-download':
             records += qword(0x53D25BE9, len(self.bundle))
         metadata = gzip.compress(records + bytes(16) + payload, mtime=0)
