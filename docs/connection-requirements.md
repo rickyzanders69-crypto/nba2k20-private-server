@@ -12,7 +12,7 @@ fixture, function condition, or HTTP response is not proof of playable modes.
 | Minimal account lookup | State 2 accepted using native identity fallback | Complete account/permission/consent semantics |
 | Profile enumeration/download | Framing accepted; native candidate decoded | Robust repeatability across profiles and lifecycle |
 | Profile staging/application | Staging and consumption observed; UserData changed | Enclosing sync outcome and save/reload verification |
-| Shared frontend predicate | Metadata conditions all pass in one current sample | Actual MyCAREER rejection callsite and any other conditions |
+| Shared frontend predicate | Metadata conditions pass; exact dialog additionally checks profile +28558 and restrictions | Sample exact profile/config conditions; satisfy native lifecycle |
 | Session maintenance /Session/update | Minimal opt-in response survived three renewals in one no-debug run | Repeat across fresh sessions; lifetime, error and timing semantics |
 | Profile uploads | Operation ID code-derived; not served | Request metadata/body format, persistence, acknowledgement and reload |
 | Boot configuration/content dependencies | Incomplete inventory | Required manifest/config/CDN requests and accepted responses |

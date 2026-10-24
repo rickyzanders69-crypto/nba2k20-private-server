@@ -807,3 +807,24 @@ career landing-action chain as unconfirmed/story-scene adjacent, not the exact
 main-menu gate. Localization lookup ID and selecting branch remain unresolved.
 Game remained closed; no installation/save writes or additional live retry.
 All 63 tests pass. See mycareer-menu-message.md for reproducible inspection.
+
+
+October 24 exact dialog-path checkpoint: recovered grouped localization mapping
+and key 8741C8BD for the exact MyCAREER message (cross-check MyTEAM 0629B35F).
+Verified selecting instructions at 1315720 / 1315838 call predicate 13154B0.
+Additional exact requirement is primary userdata DWORD +28558 != 0, alongside
+configuration/restriction checks. Successful native userdata upload sets this
+field at 257C1E; failed upload clears it at 257CD2. No flag was forced.
+Read-only inspector now reports its boolean. Group-index tool validates all
+128257 sorted IDs and text bounds; 67 tests pass on synthetic fixtures.
+
+Fresh 15-file / 6194965764-byte backup before 240-second no-debug measurement.
+Login/account/profile/one renewal accepted; shared predicate metadata all true,
+security error zero, primary field remained zero. Staging still pending at final
+sample: post-application value is unverified. Both runtime URL/cache pointers
+restored and verified; game exited via normal close. No playable MyCAREER claimed.
+Next: completed application plus real upload/persistence semantics. See
+mycareer-menu-message.md for branch chain and explicit limitations.
+
+Closed-game hash audit: 13 baseline files matched, 2 changed, none missing.
+Private detailed audit retained under captures; verified backup unchanged.

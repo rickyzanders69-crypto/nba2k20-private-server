@@ -6,7 +6,8 @@ import warnings
 import zipfile
 from unittest.mock import patch
 
-from tools.scripts.find_localized_message import locate
+from tools.scripts.find_localized_message import locate, resolve_grouped_ids
+import struct
 
 
 class LocalizedMessageTests(unittest.TestCase):
@@ -53,3 +54,36 @@ class LocalizedMessageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "container"; path.write_bytes(archive)
             self.assertEqual(locate(path, 0, len(archive), "test")["match_count"], 0)
+
+
+class GroupedIndexTests(unittest.TestCase):
+    def data(self):
+        data = bytearray(128)
+        struct.pack_into("<I", data, 0, 8)
+        for slot in range(8):
+            struct.pack_into("<I", data, 4+slot*4, slot+1)
+            data[36+slot*3:39+slot*3] = (0).to_bytes(3,"little")
+        struct.pack_into("<II", data, 64, 1, 0x8741C8BD)
+        data[100:103] = (2).to_bytes(3,"little")
+        return data + "A\0B\0".encode("utf-16-le")
+
+    def test_grouped_ids_and_shared_text_offsets(self):
+        result = resolve_grouped_ids(self.data(), [128,132], 0, 128)
+        self.assertEqual(result["entry_count"], 9)
+        self.assertEqual(result["matches"][1]["lookup_ids"], ["8741c8bd"])
+        self.assertEqual(len(result["matches"][0]["lookup_ids"]), 8)
+
+    def test_invalid_index_order_rejected(self):
+        data=self.data();struct.pack_into("<I",data,12,1)
+        with self.assertRaises(ValueError):resolve_grouped_ids(data,[132],0,128)
+
+    def test_out_of_bounds_text_offset_rejected(self):
+        data=self.data();data[100:103]=bytes([255])*3
+        with self.assertRaises(ValueError):resolve_grouped_ids(data,[132],0,128)
+
+    def test_missing_final_block_rejected(self):
+        data=self.data();struct.pack_into("<I",data,64,8)
+        for slot in range(8):
+            struct.pack_into("<I",data,68+slot*4,slot+9)
+            data[100+slot*3:103+slot*3]=bytes(3)
+        with self.assertRaises(ValueError):resolve_grouped_ids(data,[128],0,128)

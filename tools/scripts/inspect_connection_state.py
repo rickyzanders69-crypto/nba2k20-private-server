@@ -54,10 +54,14 @@ def inspect(pid, base):
             'library_connected': bool(library) and u(library+0xD0) == 0x5E75065A,
             'frontend_sync_nonzero': u(base+0x2E097A0) != 0,
         }
+        primary = u(base+0x5067A00) != 0xFFFFFFFF
+        profile_entry_field = bool(u(base+0x4B79990+0x28558)) if primary else None
         # 163D840 requires library-connected plus account/platform checks above.
         return {'build_match': True, 'read_only': True, 'checks': checks,
                 'composite_1317f80_expected': all(checks.values()),
                 'security_session': session_state,
+                'mycareer_profile_entry_field_nonzero': profile_entry_field,
+                'mycareer_gate_fully_sampled': False,
                 'e4cae0_words_equal': read(base+0x59050FC,2) == read(base+0x59050FE,2),
                 'staged_userdata_present': bool(q(base+0x2E09838)),
                 'limitation': 'metadata-derived expectation; not an observed function return or proof of MyCAREER entry'}
