@@ -293,3 +293,27 @@ sequence since the verified baseline, not attribution to an individual call.
 Original baseline backups remain available; no automatic rollback was performed.
 The native UserData change does not demonstrate a completed online connection
 or successful MyCAREER save/reload. Private audit hashes remain ignored.
+
+
+## October 24 backed-up retry and service-lookup tracing
+
+A fresh closed-game backup verified 15 files (6194965756 bytes); all 48 unit
+tests passed. The no-debug host retry accepted login, account and profile
+responses. Frontend account state at the corrected 2E097C8 address was 9B68EB5D,
+matching the reviewed comparison; frontend state changed 0->1 and a staged
+profile appeared. The user again supplied the MyCAREER online-required screen.
+No playable entry or complete sync result is established.
+
+Static lookup tracing identified getter 1EF5550 returning the selected manager
+at global 680C2A0 object+20 or +28 (selected by +68), not the wrapper itself.
+The active manager's +68 slot is 1EF7EF0. It invokes 1EF7460 for service lookup;
+a miss becomes 4221AF76 at 1EF7FB2. The internal missing-entry boundary is
+1EF7507, where EDI still holds the requested service ID. These offsets derive
+from the recorded build and do not prove any particular missing service.
+
+A single hardware observation of that missing-entry boundary ended with the
+game exiting, with no MISSING_SERVICE_LOOKUP captured. The observer reported
+detach/register restoration. No cause for exit was established. This technique
+is not validated for this menu-time trace and must not be repeated as if it had
+identified a missing request. Avoid more menu-time debug retries until its exit
+behavior is understood. No new response endpoint or forced online flag was added.

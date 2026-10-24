@@ -739,3 +739,9 @@ response aliases or forced online flags introduced.
 Closed-game host audit: 12/15 baseline files match; remotecache.vdf, TMP.BIN and
 UserData changed, none missing. Recovery baseline retained. No-debug harness
 routing restored and game closed normally. MyCAREER remains blocked.
+
+
+October 24: new verified 15-file backup, 48 tests pass. Retry still shows online
+required despite accepted account/profile responses and valid frontend account
+state. Identified static missing-service lookup boundary; live observation
+inconclusive after game exit, no service ID captured. Connection remains blocked.
