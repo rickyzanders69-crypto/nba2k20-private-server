@@ -107,3 +107,38 @@ class ProfileSyncServerTests(unittest.TestCase):
             self.assertNotIn('bundle', report)
         finally:
             connection.close()
+
+
+class SessionUpdateTests(unittest.TestCase):
+    def test_opt_in_renewal_preserves_key_and_omits_catalog(self):
+        fixture = ProfileSyncFixture(synthetic_bundle(), session_update=True)
+        boundary, body = fixture.response('/Session/update', 20218)
+        self.assertEqual(boundary, len(body))
+        self.assertEqual(gzip.decompress(body), struct.pack(
+            '>IIIIIIQ', 0xE3920695, 0x1423ADD2, 0x504521A8, 0,
+            0xDA780E45, 0x3D9E5089, 1) + bytes(16))
+        _, login = fixture.response('/Session/login', 20218)
+        self.assertIn(struct.pack('>I', 0xB5017D25), gzip.decompress(login))
+
+    def test_update_requires_explicit_profile_probe(self):
+        with self.assertRaises(ValueError): ResearchServer(0, session_update=True)
+        with self.assertRaises(ValueError):
+            ProfileSyncFixture(synthetic_bundle()).response('/Session/update', 20218)
+
+    def test_update_transport_and_counter(self):
+        server = ResearchServer(0, profile_bundle=synthetic_bundle(), session_update=True)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
+        try:
+            connection.request('POST', '/Session/update?secret=discarded', body=b'secret')
+            response = connection.getresponse()
+            body = response.read()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(int(response.getheader('VCFIELDLIST_SIZE')), len(body))
+            self.assertIsNone(response.getheader('Content-Encoding'))
+            self.assertNotIn(b'secret', gzip.decompress(body))
+            self.assertEqual(server.profile_counts['/Session/update'], 1)
+        finally:
+            connection.close()
+            server.shutdown(); server.server_close(); thread.join(5)

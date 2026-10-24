@@ -23,7 +23,8 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle):
+    def __init__(self, bundle, *, session_update=False):
+        self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         self.bundle = bytes(bundle)
         report = inspect_profile_bundle(self.bundle, verify_checksums=True)
         if report['section_count'] != 1 or report['sections'][0]['section_id'] != '01b49992':
@@ -31,7 +32,7 @@ class ProfileSyncFixture:
 
     def response(self, path, port):
         """Return (metadata length, body); gzip is a protocol envelope."""
-        if path not in ROUTES:
+        if path not in self.routes:
             raise ValueError('unknown profile fixture route')
         if not 1 <= port <= 65535:
             raise ValueError('invalid loopback port')
@@ -46,6 +47,10 @@ class ProfileSyncFixture:
             records += qword(0xDA780E45, 1)
             records += struct.pack('>IIii', 0xB5017D25, 0x36182E83, 0, len(catalog))
             payload = catalog
+        elif path == '/Session/update':
+            # Shared completion handler requires a nonzero key; omit optional
+            # catalog so renewal does not replace the installed service table.
+            records += qword(0xDA780E45, 1)
         elif path == '/research/userdata-enumerate':
             records += qword(0xBCA73CB1, 1)
             records += qword(0x38144069, len(self.bundle))

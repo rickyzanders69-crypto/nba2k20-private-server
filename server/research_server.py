@@ -7,7 +7,7 @@ import struct
 import threading
 from pathlib import Path
 from tools.scripts.profile_bundle import MAX_BYTES
-from tools.scripts.profile_sync_fixture import ProfileSyncFixture, ROUTES
+from tools.scripts.profile_sync_fixture import ProfileSyncFixture
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from tools.scripts.service_fixture import build_demo_fixture, inspect_service_fixture
@@ -18,12 +18,16 @@ class ResearchServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, port=20218, *, negative_login=False, missing_session_key=False,
-                 negative_account_data=False, minimal_account_data=False, profile_bundle=None):
+                 negative_account_data=False, minimal_account_data=False, profile_bundle=None,
+                 session_update=False):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None)) > 1:
             raise ValueError("choose only one protocol probe")
-        self.profile_fixture = ProfileSyncFixture(profile_bundle) if profile_bundle is not None else None
-        self.profile_counts = {path: 0 for path in ROUTES}
+        if session_update and profile_bundle is None:
+            raise ValueError("session update requires a private profile bundle")
+        self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update)
+                                if profile_bundle is not None else None)
+        self.profile_counts = {path: 0 for path in self.profile_fixture.routes} if self.profile_fixture else {}
         self.profile_lock = threading.Lock()
         self.negative_login = negative_login
         self.missing_session_key = missing_session_key
@@ -82,7 +86,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
         # The game can append a query string to the configured service URI.
         # Classify only the known path; never log query values.
         profile_path = self.path.partition("?")[0]
-        profile_route = self.server.profile_fixture is not None and profile_path in ROUTES
+        profile_route = self.server.profile_fixture is not None and profile_path in self.server.profile_fixture.routes
         account = ((self.server.negative_account_data or self.server.minimal_account_data)
                    and self.path.partition("?")[0] == "/research/account-data")
         if profile_route or account or ((self.server.negative_login or self.server.missing_session_key)
@@ -139,7 +143,11 @@ def main():
                         help="Experimental RESULT-only account success; no profile or career data")
     probes.add_argument("--profile-bundle", type=Path,
                         help="Opt-in local profile fixture from a private decoded bundle; not complete online support")
+    parser.add_argument("--session-update", action="store_true",
+                        help="Experimental minimal renewal response; requires --profile-bundle")
     args = parser.parse_args()
+    if args.session_update and args.profile_bundle is None:
+        parser.error("--session-update requires --profile-bundle")
     profile_bundle = None
     if args.profile_bundle is not None:
         try:
@@ -154,7 +162,7 @@ def main():
                         missing_session_key=args.missing_session_key,
                         negative_account_data=args.negative_account_data,
                         minimal_account_data=args.minimal_account_data,
-                        profile_bundle=profile_bundle) as server:
+                        profile_bundle=profile_bundle, session_update=args.session_update) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

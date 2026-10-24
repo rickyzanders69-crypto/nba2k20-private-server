@@ -28,9 +28,14 @@ include 53D25BE9=payload length, and VCFIELDLIST_SIZE covers only the gzip prefi
 The session key value 1 and content ID 1 are research fixtures, not account
 credentials. No real account service, permission system or identity proof exists.
 
-/Session/update and uploads intentionally return 501. The live maintenance request
-was observed, but its response contract is unresolved. It must not receive an
-unverified alias of the login response. No upload persistence or deletion exists.
+/Session/update returns 501 unless --session-update is also supplied. That flag
+adds a separate experimental renewal response: SUCCESS plus the same synthetic
+session key 1, with no catalog or profile payload. Offline review found a shared
+login/update completion handler requiring these fields and skipping catalog
+replacement when that field is absent. See session-update-contract.md. This is
+code-derived evidence, not a successful live renewal or a MyCAREER fix. The probe
+does not authenticate the caller, rotate keys or implement a real session store.
+Uploads remain 501. No upload persistence or deletion exists.
 
 Running this server does not redirect the game by itself. The build-specific
 runtime routing experiments remain private and require verified backups. Serving

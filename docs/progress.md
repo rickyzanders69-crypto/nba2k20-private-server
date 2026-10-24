@@ -767,3 +767,12 @@ resolved to connected-library/account/platform checks. User reported game exit
 following observed Session/update request; no cause established. Tracked update
 response now deliberately 501, not an unverified login alias. No further live
 retry started after crash. MyCAREER/MyPARK and full session lifecycle incomplete.
+
+
+October 24 offline renewal checkpoint: traced shared login/update completion
+handler. SUCCESS and nonzero SESSION_KEY are required; missing service catalog
+skips its loader. Added a separate minimal --session-update opt-in, retaining
+synthetic key 1 and omitting catalog/profile payload. Default stays 501. This
+narrows the response contract; live acceptance and the game-exit cause remain
+unconfirmed. No game launch or save changes during this checkpoint.
+Validation: all 59 offline unit tests pass; diff whitespace check passes.
