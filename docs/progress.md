@@ -880,3 +880,10 @@ no actual 100000-VC game payout claimed. See career-rewards.md.
 User screenshot also confirmed the native skip-intro prompt and NBA team picker.
 The 750 displayed is a contract reward rather than a team joining fee. Choosing
 team, rookie-season initialization and career save/reload remain unverified.
+
+
+October 24 native VC transport checkpoint: fresh login, one balance request and
+one durable userdata upload observed. The user reached the regular career hub
+after skip and team selection, without playing the intro/draft. Added opt-in
+balance response and deliberately failing earn shape probe; no earn request or
+actual payout yet. Career save/reload and completed NBA-game reward remain open.

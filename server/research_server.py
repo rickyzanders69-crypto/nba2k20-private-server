@@ -11,6 +11,7 @@ from server.profile_store import LocalProfileStore
 from server.name_validation import name_validation_response
 from server.mycareer.rewards import CareerRewardLedger, load_reward_policy
 from tools.scripts.profile_sync_fixture import ProfileSyncFixture
+from tools.scripts.response_fixture import inspect_response_fixture
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from tools.scripts.service_fixture import build_demo_fixture, inspect_service_fixture
@@ -23,7 +24,7 @@ class ResearchServer(ThreadingHTTPServer):
     def __init__(self, port=20218, *, negative_login=False, missing_session_key=False,
                  negative_account_data=False, minimal_account_data=False, profile_bundle=None,
                  session_update=False, upload_probe=False, profile_store=None, name_validation=False,
-                 reward_ledger=None, reward_policy=None):
+                 reward_ledger=None, reward_policy=None, vc_probe=False):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
@@ -37,6 +38,10 @@ class ResearchServer(ThreadingHTTPServer):
         if reward_policy is not None and reward_ledger is None:
             raise ValueError('reward policy requires a reward ledger')
         self.reward_ledger = None
+        if vc_probe and reward_ledger is None:
+            raise ValueError('VC probe requires a private reward ledger')
+        self.vc_probe = vc_probe
+        self.vc_request_shape = None
         if reward_ledger is not None:
             policy = reward_policy or Path(__file__).resolve().parents[1] / 'configs/career-rewards.json'
             self.reward_ledger = CareerRewardLedger(reward_ledger, game_reward_vc=load_reward_policy(policy))
@@ -44,7 +49,7 @@ class ResearchServer(ThreadingHTTPServer):
             raise ValueError('name validation experiment requires profile storage')
         self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update,
                                                   upload_probe=upload_probe, store=self.profile_store,
-                                                  name_validation=name_validation)
+                                                  name_validation=name_validation, vc_probe=vc_probe)
                                 if profile_bundle is not None or self.profile_store is not None else None)
         self.upload_commits = 0
         self.profile_counts = {path: 0 for path in self.profile_fixture.routes} if self.profile_fixture else {}
@@ -100,7 +105,9 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
                                   if self.server.profile_store is not None else {}),
                                **({'career_rewards': {'completed_nba_game_vc': self.server.reward_ledger.game_reward_vc,
-                                                      'game_protocol_connected': False}}
+                                                      'game_protocol_connected': False,
+                                                      'vc_probe_enabled': self.server.vc_probe,
+                                                      'last_earn_shape': self.server.vc_request_shape}}
                                   if self.server.reward_ledger is not None else {})}).encode()
             self.respond(200, body, "application/json")
         elif self.path == "/health":
@@ -125,6 +132,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
         profile_route = self.server.profile_fixture is not None and profile_path in self.server.profile_fixture.routes
         upload_route = profile_route and profile_path == "/research/userdata-upload"
         name_route = profile_route and profile_path == "/research/name-validation"
+        vc_earn_route = profile_route and profile_path == '/research/vc-earn-probe'
         if upload_route:
             with self.server.profile_lock:
                 self.server.upload_attempts += 1
@@ -150,13 +158,16 @@ class ResearchHandler(BaseHTTPRequestHandler):
             if name_route and remaining > 4096:
                 self.respond(413, b'{"error":"name request too large"}', "application/json")
                 return
+            if vc_earn_route and remaining > 65536:
+                self.respond(413, b'{"error":"earn probe too large"}', 'application/json')
+                return
             prefix = b""
-            upload_parts = [] if store_upload or name_route else None
+            upload_parts = [] if store_upload or name_route or vc_earn_route else None
             while remaining:
                 chunk = self.rfile.read(min(remaining, 8192))
                 if upload_route and len(prefix) < 4:
                     prefix += chunk[:4-len(prefix)]
-                if store_upload or name_route:
+                if store_upload or name_route or vc_earn_route:
                     upload_parts.append(chunk)
                 consumed = len(chunk)
                 if not consumed:
@@ -164,6 +175,19 @@ class ResearchHandler(BaseHTTPRequestHandler):
                     return
                 remaining -= consumed
             upload_committed = False
+            if vc_earn_route:
+                # Retain shape only: never names, values, identifiers, tokens,
+                # request headers/query strings or raw earn bodies.
+                try:
+                    report = inspect_response_fixture(b''.join(upload_parts))
+                    shape = {'parsed': True, 'fields': [
+                        {'field_id': r['field_id'], 'kind': r['kind']}
+                        for r in report['records'][:128]],
+                        'record_count': len(report['records'])}
+                except ValueError:
+                    shape = {'parsed': False}
+                with self.server.profile_lock:
+                    self.server.vc_request_shape = shape
             if name_route:
                 try:
                     body = name_validation_response(b''.join(upload_parts))
@@ -210,7 +234,9 @@ class ResearchHandler(BaseHTTPRequestHandler):
                             and len(value) <= 7 and int(value) <= admitted_length else None)
                 try:
                     boundary, body = self.server.profile_fixture.response(
-                        profile_path, self.server.server_port, upload_committed=upload_committed)
+                        profile_path, self.server.server_port, upload_committed=upload_committed,
+                        vc_balance=self.server.reward_ledger.balance('local-research-player')
+                        if profile_path.startswith('/research/vc-') else 0)
                 except LookupError:
                     self.respond(404, b'{"error":"no stored profile"}', "application/json")
                     return
@@ -258,6 +284,8 @@ def main():
                         help='Opt-in private VC ledger; game completion protocol not connected yet')
     parser.add_argument('--reward-policy', type=Path,
                         help='Reward configuration; requires --reward-ledger')
+    parser.add_argument('--vc-probe', action='store_true',
+                        help='Native balance/negative earn transport probe; never awards VC')
     args = parser.parse_args()
     if args.name_validation and args.profile_store is None:
         parser.error('--name-validation requires --profile-store')
@@ -265,6 +293,8 @@ def main():
         parser.error('--reward-ledger requires --profile-store')
     if args.reward_policy is not None and args.reward_ledger is None:
         parser.error('--reward-policy requires --reward-ledger')
+    if args.vc_probe and args.reward_ledger is None:
+        parser.error('--vc-probe requires --reward-ledger')
     if args.upload_probe and args.profile_bundle is None:
         parser.error("--upload-probe requires --profile-bundle")
     if args.session_update and args.profile_bundle is None and args.profile_store is None:
@@ -285,7 +315,8 @@ def main():
                         minimal_account_data=args.minimal_account_data,
                         profile_bundle=profile_bundle, session_update=args.session_update, upload_probe=args.upload_probe,
                         profile_store=args.profile_store, name_validation=args.name_validation,
-                        reward_ledger=args.reward_ledger, reward_policy=args.reward_policy) as server:
+                        reward_ledger=args.reward_ledger, reward_policy=args.reward_policy,
+                        vc_probe=args.vc_probe) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

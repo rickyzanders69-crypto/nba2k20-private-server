@@ -48,3 +48,26 @@ concurrent duplicate submissions, invalid identities and non-NBA/unverified
 rejection. All 92 repository tests pass. Required live acceptance: complete one
 NBA game, earn exactly 100000, replay the same submission without another credit,
 restart game/server and verify the same balance and usable saved career.
+
+
+## Native transport probe
+
+--vc-probe requires --reward-ledger and adds confirmed native service identifiers
+8623772D and 8C262990 for balance, plus 5008DCB8 for earn. Native shared dispatch
+13340C0 performs service lookup; balance callback 132FC00 calls 1333B40, which
+reads qword field 93B1E1E4. The loopback balance response returns the committed
+local-research-player ledger balance. This synthetic single identity is not an
+authenticated multi-user economy and does not import an official VC balance.
+
+Earn probe requests are bounded to 64 KiB. They deliberately return failure
+0BADC0DE, never call the credit method, and retain only field IDs/type names and
+record count (at most 128 field descriptions), never values or raw bodies.
+Malformed/unknown field-list forms are reported only as parsed=false. This
+allows identifying completion fields before trusting any game claim. No successful
+payout, item purchase or arbitrary reward event is implemented by the probe.
+
+Live checkpoint: fresh login advertised the routes, the game called balance once
+and committed a native userdata upload. User screenshot shows the regular career
+hub after the native skip and team selection. Earn submission has not occurred.
+The 100000 payout remains gated on a verified NBA completion adapter. The test
+listener has a 30-minute bounded window and restores runtime pointers afterward.

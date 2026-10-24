@@ -23,7 +23,7 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         if store is not None and (bundle is not None or upload_probe):
             raise ValueError("store cannot be combined with fixture/probe")
@@ -31,6 +31,11 @@ class ProfileSyncFixture:
         if name_validation and store is None:
             raise ValueError('name validation experiment requires profile storage')
         self.name_validation = name_validation
+        if vc_probe and store is None:
+            raise ValueError('VC probe requires profile storage')
+        self.vc_probe = vc_probe
+        if vc_probe:
+            self.routes = self.routes | {'/research/vc-balance', '/research/vc-earn-probe'}
         if name_validation:
             self.routes = self.routes | {'/research/name-validation'}
         self.upload_probe = upload_probe
@@ -43,7 +48,7 @@ class ProfileSyncFixture:
             self.bundle = bytes(bundle)
             validate_online_bundle(self.bundle)
 
-    def response(self, path, port, *, upload_committed=False):
+    def response(self, path, port, *, upload_committed=False, vc_balance=0):
         """Return (metadata length, body); gzip is a protocol envelope."""
         if path not in self.routes:
             raise ValueError('unknown profile fixture route')
@@ -62,6 +67,10 @@ class ProfileSyncFixture:
                 entries += ((0x8290B650, '/research/userdata-upload'),)
             if self.name_validation:
                 entries += ((0x0635C793, '/research/name-validation'),)
+            if self.vc_probe:
+                entries += ((0x8623772D, '/research/vc-balance'),
+                            (0x8C262990, '/research/vc-balance'),
+                            (0x5008DCB8, '/research/vc-earn-probe'))
             catalog = _build_entries(tuple((key, f'http://127.0.0.1:{port}{uri}'.encode())
                                            for key, uri in entries))
             records += qword(0xDA780E45, 1)
@@ -86,6 +95,12 @@ class ProfileSyncFixture:
             if bundle is None:
                 raise LookupError('no stored profile')
             records += qword(0x53D25BE9, len(bundle))
+        elif path in ('/research/vc-balance', '/research/vc-earn-probe'):
+            if type(vc_balance) is not int or not 0 <= vc_balance <= 0x7FFFFFFFFFFFFFFF:
+                raise ValueError('invalid private VC balance')
+            if path == '/research/vc-earn-probe':
+                records = result_records(0x0BADC0DE)
+            records += qword(0x93B1E1E4, vc_balance)
         metadata = gzip.compress(records + bytes(16) + payload, mtime=0)
         body = metadata + (bundle if path == '/research/userdata-download' else b'')
         return len(metadata), body
