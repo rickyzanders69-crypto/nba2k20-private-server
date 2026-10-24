@@ -776,3 +776,25 @@ synthetic key 1 and omitting catalog/profile payload. Default stays 501. This
 narrows the response contract; live acceptance and the game-exit cause remain
 unconfirmed. No game launch or save changes during this checkpoint.
 Validation: all 59 offline unit tests pass; diff whitespace check passes.
+
+
+October 24 no-debug renewal run: fresh 17-file / 6195347727-byte verified backup.
+Accepted login/account, two profile enumeration/download cycles, three minimal
+session renewals; security error zero and session key retained after completion.
+Game survived the bounded test; user still reported MyCAREER online required.
+Runtime URL/cache pointers restored and verified; game closed normally. Added
+read-only session booleans/error to connection inspector without key output.
+Found career landing script bindings, but exact main-menu rejection remains
+unresolved. Renewal alone is insufficient; do not repeat unchanged menu tests.
+All 59 offline tests pass after the live run.
+
+Closed-game audit against this fresh backup: 12 files match, three changed
+(remotecache.vdf, local/TMP.BIN, remote/UserData); two old CrashReport files are
+absent from active settings but preserved in the verified backup. No automatic
+rollback performed. Game and listener both stopped.
+
+Preserved pre-test minidump is timestamped 2026-10-24 09:50:15 UTC, exception
+80000003 at game RVA 1DB2B3F. Companion text records RBX=887A0005, which Microsoft
+defines as DXGI_ERROR_DEVICE_REMOVED. This is a graphics/device-loss lead, not
+proof that it caused every earlier exit or that session replies were involved.
+No driver or graphics settings were changed. Raw report/dump stays ignored.

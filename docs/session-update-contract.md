@@ -33,3 +33,38 @@ Next live test should use the verified save backup, no debugger, a bounded
 listener window and this explicit flag. Record renewal counts and whether the
 client stays running; examine native session state before another MyCAREER retry.
 No save restoration, game restart or live test was performed for this checkpoint.
+
+
+## Live follow-up: October 24
+
+A fresh 17-file verified backup preceded the no-debug host test. The tracked
+profile server with explicit session_update=True served one login, one account
+response, two enumeration/download cycles, and three separate renewal replies.
+After renewals, bounded metadata samples retained a session key, no pending
+session request and security error 0; the game remained running and responsive.
+This establishes acceptance of this subset in one run, not lifetime correctness.
+The user still reported the MyCAREER online-required dialog. The test was stopped,
+both runtime routing pointers were restored with readback, and a normal close
+request exited the game. No debugger, forced online flag or new endpoint was used.
+
+The read-only inspector now reports session presence, key-presence boolean,
+pending-request boolean and last-error code. It never emits a session key.
+Native completion tail 1F182F9 stores the returned key, 1F18322 clears pending,
+and 1F18330 sets SUCCESS, consistent with the observed post-renewal metadata.
+
+Menu investigation located AngelScript bindings for MyCareerMenu_Landing_Primary
+(5C23C0), overlay InputPrimary (579440) and InputOnline (579410). The overlay
+functions enqueue actions via 93C8C0, which writes a per-action slot; this is not
+the rejection check. These may refer to a later career landing screen. Do not
+claim they are the exact main-menu rejection path without tracing their consumer.
+Raw code and captures stay private. No playable MyCAREER or save round trip exists.
+
+
+Post-close file audit: 12 baseline files matched; Steam cache record, TMP.BIN and
+UserData changed. The two old CrashReport files disappeared from active settings
+but remain in the verified pre-test backup. No original save rollback was done.
+The preserved old dump predates this live run; exception 80000003 at 1DB2B3F,
+with companion report RBX=887A0005. Microsoft labels that register value
+[DXGI_ERROR_DEVICE_REMOVED](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/dxgi-error).
+The register alone does not establish crash causation. Do not blame the old
+renewal response based solely on timing. This run ended via a normal close.

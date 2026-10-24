@@ -40,6 +40,13 @@ def inspect(pid, base):
         manager = q(base+0x680BA88)
         platform = q(manager+0x80) if manager else 0
         library = q(base+0x66A7C58)
+        session = q(base+0x68106F0)
+        session_state = {
+            "present": bool(session),
+            "key_present": bool(session) and bool(q(session+0x1B0)),
+            "pending_request": bool(session) and bool(q(session+0x168)),
+            "last_error": hex(u(session+0x1240)) if session else None,
+        }
         checks = {
             'primary_userdata_present': u(base+0x5067A00) != 0xFFFFFFFF,
             'account_state_2': bool(account) and u(account+0x58) == 2,
@@ -50,6 +57,7 @@ def inspect(pid, base):
         # 163D840 requires library-connected plus account/platform checks above.
         return {'build_match': True, 'read_only': True, 'checks': checks,
                 'composite_1317f80_expected': all(checks.values()),
+                'security_session': session_state,
                 'e4cae0_words_equal': read(base+0x59050FC,2) == read(base+0x59050FE,2),
                 'staged_userdata_present': bool(q(base+0x2E09838)),
                 'limitation': 'metadata-derived expectation; not an observed function return or proof of MyCAREER entry'}

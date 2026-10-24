@@ -13,7 +13,7 @@ fixture, function condition, or HTTP response is not proof of playable modes.
 | Profile enumeration/download | Framing accepted; native candidate decoded | Robust repeatability across profiles and lifecycle |
 | Profile staging/application | Staging and consumption observed; UserData changed | Enclosing sync outcome and save/reload verification |
 | Shared frontend predicate | Metadata conditions all pass in one current sample | Actual MyCAREER rejection callsite and any other conditions |
-| Session maintenance /Session/update | Request observed | Correct response contract; not login alias; current fixture 501 |
+| Session maintenance /Session/update | Minimal opt-in response survived three renewals in one no-debug run | Repeat across fresh sessions; lifetime, error and timing semantics |
 | Profile uploads | Operation ID code-derived; not served | Request metadata/body format, persistence, acknowledgement and reload |
 | Boot configuration/content dependencies | Incomplete inventory | Required manifest/config/CDN requests and accepted responses |
 | MyCAREER entry | Still displays online required | Menu accepts a stable complete connection |
@@ -31,5 +31,14 @@ Last live core-server run observed login, account, enumeration, download, consum
 staging and one /Session/update request. It reused login framing for update in a
 private experimental version, then the user reported a game crash. Causation was
 not established; no matching fault event/dump was found in the checked locations.
-The tracked server now leaves update unsupported. A live retest of that changed
-behavior has not yet been performed.
+This historical response was replaced with a separate minimal opt-in renewal
+probe. The October 24 follow-up below supersedes the unsupported-update status.
+
+October 24 follow-up: one fresh backed-up run accepted login/account/profile,
+two enumeration/download cycles and three minimal renewals. Security error
+remained zero, a session key stayed present, and pending request cleared in
+samples after renewal. All shared-predicate metadata checks passed. The user
+still observed MyCAREER's online-required dialog. Ended the bounded test and
+verified URL/PLS pointer restoration, then closed the game normally. Thus lack
+of a renewal reply alone does not explain the remaining entry failure. No exact
+menu rejection callsite or missing gameplay service is identified yet.
