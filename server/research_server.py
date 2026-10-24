@@ -7,6 +7,7 @@ import struct
 import threading
 from pathlib import Path
 from tools.scripts.profile_bundle import MAX_BYTES
+from server.profile_store import LocalProfileStore
 from tools.scripts.profile_sync_fixture import ProfileSyncFixture
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -19,14 +20,19 @@ class ResearchServer(ThreadingHTTPServer):
 
     def __init__(self, port=20218, *, negative_login=False, missing_session_key=False,
                  negative_account_data=False, minimal_account_data=False, profile_bundle=None,
-                 session_update=False, upload_probe=False):
+                 session_update=False, upload_probe=False, profile_store=None):
         # Binding is deliberately fixed; there is no option to expose it remotely.
-        if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None)) > 1:
+        if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
-        if (session_update or upload_probe) and profile_bundle is None:
+        if upload_probe and profile_store is not None:
+            raise ValueError("upload failure probe cannot use a profile store")
+        if (session_update or upload_probe) and profile_bundle is None and profile_store is None:
             raise ValueError("session/update probes require a private profile bundle")
-        self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update, upload_probe=upload_probe)
-                                if profile_bundle is not None else None)
+        self.profile_store = LocalProfileStore(profile_store) if profile_store is not None else None
+        self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update,
+                                                  upload_probe=upload_probe, store=self.profile_store)
+                                if profile_bundle is not None or self.profile_store is not None else None)
+        self.upload_commits = 0
         self.profile_counts = {path: 0 for path in self.profile_fixture.routes} if self.profile_fixture else {}
         self.upload_probe = upload_probe
         self.upload_attempts = 0
@@ -74,9 +80,11 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                  "format_hint": self.server.upload_format_hint,
                                  "fieldlist_size": self.server.upload_fieldlist_size}
                                 if self.server.upload_probe else None)
-            body = json.dumps({"mode": "local-profile-probe", "game_compatible": False,
+            body = json.dumps({"mode": "local-profile-store" if self.server.profile_store is not None else "local-profile-probe", "game_compatible": False,
                                "complete_online_support": False, "responses": counts,
-                               **({"negative_upload_probe": upload_stats} if upload_stats is not None else {})}).encode()
+                               **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
+                               **({"upload_commits": self.server.upload_commits, "single_profile": True}
+                                  if self.server.profile_store is not None else {})}).encode()
             self.respond(200, body, "application/json")
         elif self.path == "/health":
             report = inspect_service_fixture(build_demo_fixture())
@@ -102,6 +110,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
         if upload_route:
             with self.server.profile_lock:
                 self.server.upload_attempts += 1
+        store_upload = upload_route and self.server.profile_store is not None
         account = ((self.server.negative_account_data or self.server.minimal_account_data)
                    and self.path.partition("?")[0] == "/research/account-data")
         if profile_route or account or ((self.server.negative_login or self.server.missing_session_key)
@@ -121,18 +130,41 @@ class ResearchHandler(BaseHTTPRequestHandler):
                 return
             admitted_length = remaining
             prefix = b""
+            upload_parts = [] if store_upload else None
             while remaining:
                 chunk = self.rfile.read(min(remaining, 8192))
                 if upload_route and len(prefix) < 4:
                     prefix += chunk[:4-len(prefix)]
+                if store_upload:
+                    upload_parts.append(chunk)
                 consumed = len(chunk)
                 if not consumed:
                     self.close_connection = True
                     return
                 remaining -= consumed
+            upload_committed = False
+            if store_upload:
+                boundaries = self.headers.get_all("VCFIELDLIST_SIZE", [])
+                value = boundaries[0] if len(boundaries) == 1 else ""
+                if (not value.isascii() or not value.isdecimal() or len(value) > 7
+                        or not 0 < int(value) < admitted_length):
+                    self.respond(400, b'{"error":"invalid upload boundary"}', "application/json")
+                    return
+                payload = b"".join(upload_parts)[int(value):]
+                try:
+                    self.server.profile_store.put(payload)
+                except ValueError:
+                    self.respond(400, b'{"error":"invalid online profile bundle"}', "application/json")
+                    return
+                except OSError:
+                    self.respond(503, b'{"error":"profile storage failed"}', "application/json")
+                    return
+                upload_committed = True
             if profile_route:
                 with self.server.profile_lock:
                     self.server.profile_counts[profile_path] += 1
+                    if upload_committed:
+                        self.server.upload_commits += 1
                     if upload_route:
                         self.server.upload_body_bytes += admitted_length
                         # Retain only a format label, never payload bytes or header text.
@@ -145,7 +177,15 @@ class ResearchHandler(BaseHTTPRequestHandler):
                         self.server.upload_fieldlist_size = (
                             int(value) if value.isascii() and value.isdecimal()
                             and len(value) <= 7 and int(value) <= admitted_length else None)
-                boundary, body = self.server.profile_fixture.response(profile_path, self.server.server_port)
+                try:
+                    boundary, body = self.server.profile_fixture.response(
+                        profile_path, self.server.server_port, upload_committed=upload_committed)
+                except LookupError:
+                    self.respond(404, b'{"error":"no stored profile"}', "application/json")
+                    return
+                except (OSError, ValueError):
+                    self.respond(503, b'{"error":"profile storage unavailable"}', "application/json")
+                    return
                 self.respond(200, body, "application/octet-stream", fieldlist_size=boundary)
                 return
             # The second probe passes RESULT but intentionally omits SESSION_KEY.
@@ -175,6 +215,8 @@ def main():
                         help="Experimental RESULT-only account success; no profile or career data")
     probes.add_argument("--profile-bundle", type=Path,
                         help="Opt-in local profile fixture from a private decoded bundle; not complete online support")
+    probes.add_argument("--profile-store", type=Path,
+                        help="Opt-in single-profile loopback storage directory; no account authorization")
     parser.add_argument("--session-update", action="store_true",
                         help="Experimental minimal renewal response; requires --profile-bundle")
     parser.add_argument("--upload-probe", action="store_true",
@@ -182,8 +224,8 @@ def main():
     args = parser.parse_args()
     if args.upload_probe and args.profile_bundle is None:
         parser.error("--upload-probe requires --profile-bundle")
-    if args.session_update and args.profile_bundle is None:
-        parser.error("--session-update requires --profile-bundle")
+    if args.session_update and args.profile_bundle is None and args.profile_store is None:
+        parser.error("--session-update requires --profile-bundle or --profile-store")
     profile_bundle = None
     if args.profile_bundle is not None:
         try:
@@ -198,7 +240,8 @@ def main():
                         missing_session_key=args.missing_session_key,
                         negative_account_data=args.negative_account_data,
                         minimal_account_data=args.minimal_account_data,
-                        profile_bundle=profile_bundle, session_update=args.session_update, upload_probe=args.upload_probe) as server:
+                        profile_bundle=profile_bundle, session_update=args.session_update, upload_probe=args.upload_probe,
+                        profile_store=args.profile_store) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

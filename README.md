@@ -3,12 +3,13 @@
 Research project for restoring private MyCAREER and MyPARK functionality for an
 owned PC copy. Full online connection and playable modes are not restored.
 
-October 24: the repository server now has an explicit loopback profile-probe mode
-for the accepted local login, account lookup, enumeration and download framing.
-Native profile decoding and staging have been observed. The MyCAREER online
-requirement remains unresolved; session maintenance, uploads and gameplay are
-incomplete. See [the requirements matrix](docs/connection-requirements.md) and
-[the profile probe setup](docs/profile-probe-server.md).
+October 24: validated native profile uploads now persist in a single-profile
+loopback store. The live test reached the MyCAREER cutscene and MyPLAYER setup.
+First/last names currently do not remain after text entry, blocking progression;
+the cause is still being investigated. Gameplay, career save/load and MyPARK
+remain unverified. See [the requirements matrix](docs/connection-requirements.md),
+[the profile probe setup](docs/profile-probe-server.md), and
+[the local profile store](docs/local-profile-store.md).
 
 ## Project hub
 

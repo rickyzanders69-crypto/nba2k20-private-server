@@ -6,7 +6,7 @@ semantics remain unverified. No credential validation, upload persistence or gam
 import gzip
 import struct
 
-from tools.scripts.profile_bundle import inspect_profile_bundle
+from server.profile_store import validate_online_bundle
 from tools.scripts.service_fixture import _build_entries
 
 SUCCESS = 0x504521A8
@@ -23,22 +23,28 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle, *, session_update=False, upload_probe=False):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
+        if store is not None and (bundle is not None or upload_probe):
+            raise ValueError("store cannot be combined with fixture/probe")
+        self.store = store
         self.upload_probe = upload_probe
         if upload_probe:
             self.routes = (self.routes - {'/research/userdata-download'}) | {'/research/userdata-upload'}
-        self.bundle = bytes(bundle)
-        report = inspect_profile_bundle(self.bundle, verify_checksums=True)
-        if report['section_count'] != 1 or report['sections'][0]['section_id'] != '01b49992':
-            raise ValueError('expected exactly one online userdata section')
+        if store is not None:
+            self.routes = self.routes | {'/research/userdata-upload'}
+            self.bundle = None
+        else:
+            self.bundle = bytes(bundle)
+            validate_online_bundle(self.bundle)
 
-    def response(self, path, port):
+    def response(self, path, port, *, upload_committed=False):
         """Return (metadata length, body); gzip is a protocol envelope."""
         if path not in self.routes:
             raise ValueError('unknown profile fixture route')
         if not 1 <= port <= 65535:
             raise ValueError('invalid loopback port')
+        bundle = self.store.read() if self.store is not None else self.bundle
         records = result_records()
         payload = b''
         if path == '/Session/login':
@@ -47,6 +53,8 @@ class ProfileSyncFixture:
                        (0xCA7A1109, '/research/userdata-download'))
             if self.upload_probe:
                 entries = entries[:2] + ((0x8290B650, '/research/userdata-upload'),)
+            elif self.store is not None:
+                entries += ((0x8290B650, '/research/userdata-upload'),)
             catalog = _build_entries(tuple((key, f'http://127.0.0.1:{port}{uri}'.encode())
                                            for key, uri in entries))
             records += qword(0xDA780E45, 1)
@@ -57,15 +65,20 @@ class ProfileSyncFixture:
             # catalog so renewal does not replace the installed service table.
             records += qword(0xDA780E45, 1)
         elif path == '/research/userdata-enumerate':
-            records += qword(0xBCA73CB1, 0 if self.upload_probe else 1)
-            if not self.upload_probe:
-                records += qword(0x38144069, len(self.bundle))
+            empty = self.upload_probe or bundle is None
+            records += qword(0xBCA73CB1, 0 if empty else 1)
+            if not empty:
+                records += qword(0x38144069, len(bundle))
                 records += qword(0xCAB9AB81, 1)
         elif path == '/research/userdata-upload':
             # Transport probe only: no retained upload and never SUCCESS.
-            records = result_records(0x0BADC0DE)
+            if self.store is not None and not upload_committed:
+                raise ValueError('upload requires verified commit before acknowledgement')
+            records = result_records(SUCCESS if upload_committed else 0x0BADC0DE)
         elif path == '/research/userdata-download':
-            records += qword(0x53D25BE9, len(self.bundle))
+            if bundle is None:
+                raise LookupError('no stored profile')
+            records += qword(0x53D25BE9, len(bundle))
         metadata = gzip.compress(records + bytes(16) + payload, mtime=0)
-        body = metadata + (self.bundle if path == '/research/userdata-download' else b'')
+        body = metadata + (bundle if path == '/research/userdata-download' else b'')
         return len(metadata), body

@@ -842,3 +842,13 @@ VCFIELDLIST_SIZE 208. Deliberate failures produced 044B01E6/E7452199; entry fiel
 stayed zero and security session error zero. Both routing pointers restored,
 normal close succeeded. UserData changed: refreshed verified 15-file backup
 before the next private payload-only capture. No playable MyCAREER claimed.
+
+
+October 24 real-storage milestone: after a verified 15-file backup, the loopback
+server validated native online bundles and acknowledged uploads only after durable
+storage/readback. Four uploads committed; primary profile entry field became true,
+result was SUCCESS, security error zero, and three session renewals completed.
+User reported no error, a MyCAREER cutscene, then MyPLAYER appearance setup.
+Confirmed blocker: typed first/last names do not remain after confirmation.
+Its cause is not established. Playable career and save/reload remain unverified.
+81 offline tests passed, including restart round trip and injected storage failures.

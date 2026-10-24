@@ -45,3 +45,6 @@ runtime routing experiments remain private and require verified backups. Serving
 profile data can let the native client stage/apply it and change local saves;
 the server itself does not patch an executable, install certificates, change
 DNS/firewalls or provide save isolation. Stop with Ctrl+C.
+
+For separate validated upload storage, use --profile-store instead of
+--profile-bundle. See local-profile-store.md for its single-profile limitations.
