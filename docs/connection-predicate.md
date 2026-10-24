@@ -13,7 +13,7 @@ Function 1317F80 returns true only after these checks:
 | 1 | ACA6C0 returns primary userdata | Not newly sampled in this pass |
 | 2 | DD3520 returns account state 2 | Observed in accepted account tests |
 | 3 | 1EF1EB0 member+80 exists, pointed object+8 equals 1 | Observed in accepted account tests |
-| 4 | 163D840 returns nonzero | Meaning/result not established |
+| 4 | 163D840 checks library-connected, platform and account state | Decoded and metadata conditions passed in current run |
 | 5 | 25B760 returns nonzero frontend sync state | Observed state transition 0 to 1 |
 
 1317F20 uses the same sequence with inverted final result. The reviewed
@@ -55,3 +55,26 @@ Do not patch its return or add guessed services to satisfy it.
 Raw code snapshots, disassembly and metadata remain ignored and must not be
 published with the repository. No playable MyCAREER or complete connection is
 established by this analysis.
+
+
+## Additional check resolved and repository mode validated
+
+After accepted account/profile traffic, a read-only code read of 163D840 decoded
+its implementation. It requires E4C8F0 != 2081F177, platform user+8=1 and account
+state=2. E4C8F0 maps library status 5E75065A to 6ECA796C and all other statuses to
+2081F177. Thus the additional check repeats the known connected library/platform/
+account requirements rather than establishing a newly missing service.
+
+The tracked inspect_connection_state helper samples the exact metadata sources
+without invoking native functions or writing memory. Current sample: primary
+userdata present, account state 2, platform state 1, library connected, frontend
+sync nonzero, no staged userdata. All source conditions for 1317F80 pass. This
+is a derived expectation, not an observed function return, and does not identify
+the actual MyCAREER dialog check.
+
+The repository server's opt-in profile mode successfully handled one login,
+account, enumeration and download sequence, with consumed staging. The private
+live version also answered one Session/update with login-style metadata; after
+that the user reported a crash. No causal fault evidence was obtained. The
+tracked version now returns 501 for update rather than guessing its semantics.
+No live retest of that update change has occurred. See connection-requirements.md.

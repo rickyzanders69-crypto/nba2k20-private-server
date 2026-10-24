@@ -1,11 +1,14 @@
 # NBA 2K20 Private Server Research
 
-Research project to investigate whether a locally hosted backend can restore private MyCAREER and MyPARK functionality. The repository contains research tools and code-derived protocol notes; a working loopback fixture server is included, but no game-compatible backend or end-to-end verified login exists yet.
+Research project for restoring private MyCAREER and MyPARK functionality for an
+owned PC copy. Full online connection and playable modes are not restored.
 
-October 23 checkpoint: the client accepted a minimal local security session, with
-zero session error and our synthetic session value installed. MyCAREER still
-requires an online connection; the service catalog remains empty. See
-[the backed-up host test](docs/host-session-test.md) for evidence and limitations.
+October 24: the repository server now has an explicit loopback profile-probe mode
+for the accepted local login, account lookup, enumeration and download framing.
+Native profile decoding and staging have been observed. The MyCAREER online
+requirement remains unresolved; session maintenance, uploads and gameplay are
+incomplete. See [the requirements matrix](docs/connection-requirements.md) and
+[the profile probe setup](docs/profile-probe-server.md).
 
 ## Project hub
 

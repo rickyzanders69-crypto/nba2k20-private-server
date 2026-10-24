@@ -752,3 +752,18 @@ primary userdata, account=2, platform=1, additional 163D840 check, sync state
 nonzero. Additional check remains unreadable/unmeasured; exact MyCAREER callsite
 not established. Startup routine also maps 52ACF7B8 to D297E994. See
 connection-predicate.md. No debugger, flag forcing or new guessed endpoint.
+
+
+October 24 implementation checkpoint: consolidated accepted login/account/profile
+response subset into opt-in repository server (--profile-bundle). Loopback-only,
+bounded requests, profile checksums, actual-port catalog and download length field
+covered by tests. Health exposes route counters only. Added read-only build-checked
+connection metadata inspector and requirements matrix. 56 tests pass (one earlier
+Windows socket abort was not reproduced on full repeats).
+
+Live core-server run accepted login/account/profile and consumed staging. All
+metadata conditions of shared predicate 1317F80 pass. Additional 163D840 check
+resolved to connected-library/account/platform checks. User reported game exit
+following observed Session/update request; no cause established. Tracked update
+response now deliberately 501, not an unverified login alias. No further live
+retry started after crash. MyCAREER/MyPARK and full session lifecycle incomplete.

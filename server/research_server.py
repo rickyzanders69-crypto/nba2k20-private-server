@@ -4,6 +4,10 @@ import argparse
 import gzip
 import json
 import struct
+import threading
+from pathlib import Path
+from tools.scripts.profile_bundle import MAX_BYTES
+from tools.scripts.profile_sync_fixture import ProfileSyncFixture, ROUTES
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from tools.scripts.service_fixture import build_demo_fixture, inspect_service_fixture
@@ -14,10 +18,13 @@ class ResearchServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, port=20218, *, negative_login=False, missing_session_key=False,
-                 negative_account_data=False, minimal_account_data=False):
+                 negative_account_data=False, minimal_account_data=False, profile_bundle=None):
         # Binding is deliberately fixed; there is no option to expose it remotely.
-        if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data)) > 1:
+        if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None)) > 1:
             raise ValueError("choose only one protocol probe")
+        self.profile_fixture = ProfileSyncFixture(profile_bundle) if profile_bundle is not None else None
+        self.profile_counts = {path: 0 for path in ROUTES}
+        self.profile_lock = threading.Lock()
         self.negative_login = negative_login
         self.missing_session_key = missing_session_key
         self.negative_account_data = negative_account_data
@@ -50,7 +57,13 @@ class ResearchHandler(BaseHTTPRequestHandler):
         self.close_connection = True
 
     def do_GET(self):
-        if self.path == "/health":
+        if self.path == "/health" and self.server.profile_fixture is not None:
+            with self.server.profile_lock:
+                counts = dict(self.server.profile_counts)
+            body = json.dumps({"mode": "local-profile-probe", "game_compatible": False,
+                               "complete_online_support": False, "responses": counts}).encode()
+            self.respond(200, body, "application/json")
+        elif self.path == "/health":
             report = inspect_service_fixture(build_demo_fixture())
             body = json.dumps({"mode": "synthetic-research",
                                "game_compatible": False,
@@ -68,9 +81,11 @@ class ResearchHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         # The game can append a query string to the configured service URI.
         # Classify only the known path; never log query values.
+        profile_path = self.path.partition("?")[0]
+        profile_route = self.server.profile_fixture is not None and profile_path in ROUTES
         account = ((self.server.negative_account_data or self.server.minimal_account_data)
                    and self.path.partition("?")[0] == "/research/account-data")
-        if account or ((self.server.negative_login or self.server.missing_session_key)
+        if profile_route or account or ((self.server.negative_login or self.server.missing_session_key)
                        and self.path == "/Session/login"):
             # Bound and discard the body; never interpret or retain credentials.
             lengths = self.headers.get_all("Content-Length", [])
@@ -91,6 +106,12 @@ class ResearchHandler(BaseHTTPRequestHandler):
                     self.close_connection = True
                     return
                 remaining -= consumed
+            if profile_route:
+                with self.server.profile_lock:
+                    self.server.profile_counts[profile_path] += 1
+                boundary, body = self.server.profile_fixture.response(profile_path, self.server.server_port)
+                self.respond(200, body, "application/octet-stream", fieldlist_size=boundary)
+                return
             # The second probe passes RESULT but intentionally omits SESSION_KEY.
             # It reaches the observed missing-key failure, not session completion.
             result = (0x504521A8 if (self.server.missing_session_key and not account)
@@ -116,13 +137,24 @@ def main():
                         help="Return a deliberate failure for the local account-data route")
     probes.add_argument("--minimal-account-data", action="store_true",
                         help="Experimental RESULT-only account success; no profile or career data")
+    probes.add_argument("--profile-bundle", type=Path,
+                        help="Opt-in local profile fixture from a private decoded bundle; not complete online support")
     args = parser.parse_args()
+    profile_bundle = None
+    if args.profile_bundle is not None:
+        try:
+            with args.profile_bundle.open("rb") as incoming:
+                profile_bundle = incoming.read(MAX_BYTES + 1)
+            ProfileSyncFixture(profile_bundle)
+        except (OSError, ValueError) as error:
+            parser.error(f"invalid private profile bundle: {type(error).__name__}")
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
     with ResearchServer(args.port, negative_login=args.negative_login,
                         missing_session_key=args.missing_session_key,
                         negative_account_data=args.negative_account_data,
-                        minimal_account_data=args.minimal_account_data) as server:
+                        minimal_account_data=args.minimal_account_data,
+                        profile_bundle=profile_bundle) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:
