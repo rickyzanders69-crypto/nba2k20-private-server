@@ -40,3 +40,26 @@ team IDs, schedule dates or story completion. A general new-profile eligibility
 setting requires verified bundle serialization and a separate backed-up test;
 the memory offset above is not a wire offset. Mid-career skipping and successful
 first-season save/reload remain unverified.
+
+
+## Requested server experience and completion gates
+
+Build player -> skip all intro scenes/games and draft -> select NBA team ->
+begin rookie season. Preserve an optional story route only if it does not block
+this direct route. This is a requested feature, not a shipped compatibility claim.
+
+A read-only inspection now reports CanSkipPreludeStory, start-mode predicate and
+73D4B0 blocker separately. Live samples passed all three; config and prompt
+execution are not fully sampled. CareerMode_Setup D8E250 consumes the prompt's
+setup flag at argument +40, changes initialization and invokes additional setup.
+Changing a scene identifier alone cannot establish a valid rookie-season save.
+
+Acceptance requires: native skip prompt appears for a separate new career;
+team picker lists NBA teams; chosen team matches roster and contract; first
+season has a valid schedule; normal save completes; after game/server restart,
+the same career resumes with that team and progression. No overwrite/deletion of
+the current career, fabricated game outcome, or claim of error-free saves.
+
+Host-test checkpoint: disk backup verified 15 files / 6194967012 bytes before
+normal game exit. This preserves files already written to disk, not an in-memory
+mid-game checkpoint. Temporary routing pointers were restored and verified.

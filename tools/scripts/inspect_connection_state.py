@@ -62,6 +62,13 @@ def inspect(pid, base):
                 'security_session': session_state,
                 'mycareer_profile_entry_field_nonzero': profile_entry_field,
                 'mycareer_gate_fully_sampled': False,
+                'career_start': {
+                    'can_skip_prelude_story': bool(u(base+0x4B79990+0x27C1C)) if primary else None,
+                    'start_mode_is_1': u(base+0x3159858) == 1,
+                    'skip_blocker_73d4b0_is_zero': u(base+0x4A04D74) == 0,
+                    'prompt_conditions_fully_sampled': False,
+                    'skip_team_picker_save_reload_verified': False,
+                },
                 'e4cae0_words_equal': read(base+0x59050FC,2) == read(base+0x59050FE,2),
                 'staged_userdata_present': bool(q(base+0x2E09838)),
                 'limitation': 'metadata-derived expectation; not an observed function return or proof of MyCAREER entry'}
