@@ -869,3 +869,14 @@ primary userdata +27C1C is CanSkipPreludeStory (D34358D1), currently nonzero in
 the user's profile. Existing skipped-prelude team picker and contract references
 are present. No profile values changed; native skip/team/season path not yet
 executed. See prelude-skip.md. Preserve current career for the next test.
+
+
+October 24 private VC checkpoint: configured 100000 per completed NBA game and
+added opt-in SQLite reward ledger with transactionally idempotent schedule-game
+credits and restart persistence. All 92 tests pass. Native earn/balance callbacks
+located, but game-completion adapter and in-game balance updates are not wired;
+no actual 100000-VC game payout claimed. See career-rewards.md.
+
+User screenshot also confirmed the native skip-intro prompt and NBA team picker.
+The 750 displayed is a contract reward rather than a team joining fee. Choosing
+team, rookie-season initialization and career save/reload remain unverified.

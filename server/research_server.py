@@ -9,6 +9,7 @@ from pathlib import Path
 from tools.scripts.profile_bundle import MAX_BYTES
 from server.profile_store import LocalProfileStore
 from server.name_validation import name_validation_response
+from server.mycareer.rewards import CareerRewardLedger, load_reward_policy
 from tools.scripts.profile_sync_fixture import ProfileSyncFixture
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -21,7 +22,8 @@ class ResearchServer(ThreadingHTTPServer):
 
     def __init__(self, port=20218, *, negative_login=False, missing_session_key=False,
                  negative_account_data=False, minimal_account_data=False, profile_bundle=None,
-                 session_update=False, upload_probe=False, profile_store=None, name_validation=False):
+                 session_update=False, upload_probe=False, profile_store=None, name_validation=False,
+                 reward_ledger=None, reward_policy=None):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
@@ -30,6 +32,14 @@ class ResearchServer(ThreadingHTTPServer):
         if (session_update or upload_probe) and profile_bundle is None and profile_store is None:
             raise ValueError("session/update probes require a private profile bundle")
         self.profile_store = LocalProfileStore(profile_store) if profile_store is not None else None
+        if reward_ledger is not None and self.profile_store is None:
+            raise ValueError('reward ledger requires profile storage')
+        if reward_policy is not None and reward_ledger is None:
+            raise ValueError('reward policy requires a reward ledger')
+        self.reward_ledger = None
+        if reward_ledger is not None:
+            policy = reward_policy or Path(__file__).resolve().parents[1] / 'configs/career-rewards.json'
+            self.reward_ledger = CareerRewardLedger(reward_ledger, game_reward_vc=load_reward_policy(policy))
         if name_validation and self.profile_store is None:
             raise ValueError('name validation experiment requires profile storage')
         self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update,
@@ -88,7 +98,10 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                "complete_online_support": False, "responses": counts,
                                **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
-                                  if self.server.profile_store is not None else {})}).encode()
+                                  if self.server.profile_store is not None else {}),
+                               **({'career_rewards': {'completed_nba_game_vc': self.server.reward_ledger.game_reward_vc,
+                                                      'game_protocol_connected': False}}
+                                  if self.server.reward_ledger is not None else {})}).encode()
             self.respond(200, body, "application/json")
         elif self.path == "/health":
             report = inspect_service_fixture(build_demo_fixture())
@@ -241,9 +254,17 @@ def main():
                         help="Empty enumeration and deliberate upload failure; discards bodies, no storage")
     parser.add_argument('--name-validation', action='store_true',
                         help='Experimental local name syntax validation; requires --profile-store')
+    parser.add_argument('--reward-ledger', type=Path,
+                        help='Opt-in private VC ledger; game completion protocol not connected yet')
+    parser.add_argument('--reward-policy', type=Path,
+                        help='Reward configuration; requires --reward-ledger')
     args = parser.parse_args()
     if args.name_validation and args.profile_store is None:
         parser.error('--name-validation requires --profile-store')
+    if args.reward_ledger is not None and args.profile_store is None:
+        parser.error('--reward-ledger requires --profile-store')
+    if args.reward_policy is not None and args.reward_ledger is None:
+        parser.error('--reward-policy requires --reward-ledger')
     if args.upload_probe and args.profile_bundle is None:
         parser.error("--upload-probe requires --profile-bundle")
     if args.session_update and args.profile_bundle is None and args.profile_store is None:
@@ -263,7 +284,8 @@ def main():
                         negative_account_data=args.negative_account_data,
                         minimal_account_data=args.minimal_account_data,
                         profile_bundle=profile_bundle, session_update=args.session_update, upload_probe=args.upload_probe,
-                        profile_store=args.profile_store, name_validation=args.name_validation) as server:
+                        profile_store=args.profile_store, name_validation=args.name_validation,
+                        reward_ledger=args.reward_ledger, reward_policy=args.reward_policy) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:
