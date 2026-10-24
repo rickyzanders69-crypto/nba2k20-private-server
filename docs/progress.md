@@ -745,3 +745,10 @@ October 24: new verified 15-file backup, 48 tests pass. Retry still shows online
 required despite accepted account/profile responses and valid frontend account
 state. Identified static missing-service lookup boundary; live observation
 inconclusive after game exit, no service ID captured. Connection remains blocked.
+
+October 24 offline investigation: acquired code-only read-only snapshot through
+normal game launch, then closed normally. Located composite predicate 1317F80:
+primary userdata, account=2, platform=1, additional 163D840 check, sync state
+nonzero. Additional check remains unreadable/unmeasured; exact MyCAREER callsite
+not established. Startup routine also maps 52ACF7B8 to D297E994. See
+connection-predicate.md. No debugger, flag forcing or new guessed endpoint.
