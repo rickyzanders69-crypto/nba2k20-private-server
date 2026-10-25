@@ -57,6 +57,8 @@ class ResearchServer(ThreadingHTTPServer):
         self.career_registration = (LocalCareerRegistration(career_registration_db, career_registration_operation)
                                     if career_registration_db is not None else None)
         self.career_create_shape = None
+        self.registration_attempts = 0
+        self.registration_rejection = None
         if reward_ledger is not None:
             policy = reward_policy or Path(__file__).resolve().parents[1] / 'configs/career-rewards.json'
             self.reward_ledger = CareerRewardLedger(reward_ledger, game_reward_vc=load_reward_policy(policy))
@@ -120,6 +122,8 @@ class ResearchHandler(BaseHTTPRequestHandler):
             body = json.dumps({"mode": "local-profile-store" if self.server.profile_store is not None else "local-profile-probe", "game_compatible": False,
                                "complete_online_support": False, "responses": counts,
                                'last_career_create_shape': self.server.career_create_shape,
+                               'registration': {'attempts': self.server.registration_attempts,
+                                                'last_rejection': self.server.registration_rejection},
                                **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
                                   if self.server.profile_store is not None else {}),
@@ -218,15 +222,26 @@ class ResearchHandler(BaseHTTPRequestHandler):
                     else:
                         self.server.vc_request_shape = shape
             if registration_route:
+                with self.server.profile_lock:
+                    self.server.registration_attempts += 1
                 try:
                     body = self.server.career_registration.register(b''.join(upload_parts))
-                except ValueError:
+                except ValueError as error:
+                    # Only fixed adapter validation labels, never request values.
+                    labels = {'unexpected registration framing', 'unexpected registration field',
+                              'noncanonical identifier', 'unexpected field multiplicity',
+                              'attribute names must be distinct',
+                              'only unregistered builds supported; import is separate',
+                              'operation already belongs to another build'}
+                    with self.server.profile_lock:
+                        self.server.registration_rejection = str(error) if str(error) in labels else 'invalid registration'
                     self.respond(400, b'{"error":"registration rejected"}', 'application/json')
                     return
                 except (OSError, sqlite3.Error):
                     self.respond(503, b'{"error":"registration storage unavailable"}', 'application/json')
                     return
                 with self.server.profile_lock:
+                    self.server.registration_rejection = None
                     self.server.profile_counts[profile_path] += 1
                 self.respond(200, body, 'application/octet-stream', fieldlist_size=len(body))
                 return

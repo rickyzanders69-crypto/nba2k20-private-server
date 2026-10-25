@@ -85,3 +85,12 @@ The prior full suite passed 102 tests; seven targeted registry tests pass after
 adding response-preservation, corrupt-record and duplicate-attribute coverage.
 Coverage includes concurrent retries, restart, distinct identical builds,
 rejected changed operation, bounded input and storage failure without success.
+
+First live storage attempt showed native error 4A39A50F, no committed registry
+rows and zero successful route responses. This does not establish callback
+acceptance. Added attempt counts and allowlisted validation-failure labels to
+health diagnostics: no values are retained or exposed. A diagnostic retry is
+required to identify which structural assumption differs from the real client.
+Nine registration/probe tests pass. Oversize HTTP coverage sends an oversized
+Content-Length without a body to test early rejection without Windows TCP-reset
+timing affecting the assertion.

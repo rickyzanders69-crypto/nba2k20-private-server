@@ -92,10 +92,10 @@ class RegistrationTests(unittest.TestCase):
                 career_registration_db=root/'career.sqlite3', career_registration_operation='test')
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
-            def post(body):
+            def post(body, headers=None):
                 connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
                 try:
-                    connection.request('POST', '/research/career-register', body)
+                    connection.request('POST', '/research/career-register', body, headers or {})
                     response = connection.getresponse()
                     return response.status, response.read()
                 finally:
@@ -106,7 +106,10 @@ class RegistrationTests(unittest.TestCase):
                 self.assertEqual(response_id(body), 2)
                 self.assertEqual(post(request_build()), (status, body))
                 self.assertEqual(post(request_build(1))[0], 400)
-                self.assertEqual(post(b'x'*65537)[0], 413)
+                self.assertEqual(server.registration_attempts, 3)
+                self.assertEqual(server.registration_rejection, 'operation already belongs to another build')
+                # Reject the advertised size before sending an oversized body.
+                self.assertEqual(post(b'', {'Content-Length': '65537'})[0], 413)
                 with patch.object(server.career_registration, '_connect', side_effect=sqlite3.OperationalError('failure')):
                     self.assertEqual(post(request_build())[0], 503)
                 _, login = server.profile_fixture.response('/Session/login', server.server_port)
