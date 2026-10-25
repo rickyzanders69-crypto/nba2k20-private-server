@@ -56,8 +56,14 @@ class VCProbeTests(unittest.TestCase):
                 status, _ = request('POST', '/research/upgrade-price-probe', b'x' * 65537)
                 self.assertEqual(status, 413)
                 _, login = request('POST', '/Session/login', b'')
-                for service in (0x8623772D, 0x8C262990, 0x5008DCB8, 0x5978B00C):
+                for service in (0x8623772D, 0x8C262990, 0x5008DCB8, 0x5978B00C, 0x6DCBB27D):
                     self.assertIn(struct.pack('>I', service), gzip.decompress(login))
+                # Explicit price probe can refresh the missing service without
+                # changing normal minimal renewal responses.
+                fixture = server.profile_fixture
+                fixture.routes = fixture.routes | {'/Session/update'}
+                _, renewal = fixture.response('/Session/update', server.server_port)
+                self.assertIn(struct.pack('>I', 0x6DCBB27D), gzip.decompress(renewal))
             finally:
                 server.shutdown()
                 server.server_close()

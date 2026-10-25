@@ -62,7 +62,7 @@ class ProfileSyncFixture:
         bundle = self.store.read() if self.store is not None else self.bundle
         records = result_records()
         payload = b''
-        if path == '/Session/login':
+        if path == '/Session/login' or (path == '/Session/update' and self.upgrade_price_probe):
             entries = ((0x010A933A, '/research/account-data'),
                        (0x8C8B8BF4, '/research/userdata-enumerate'),
                        (0xCA7A1109, '/research/userdata-download'))
@@ -77,7 +77,8 @@ class ProfileSyncFixture:
                             (0x8C262990, '/research/vc-balance'),
                             (0x5008DCB8, '/research/vc-earn-probe'))
             if self.upgrade_price_probe:
-                entries += ((0x5978B00C, '/research/upgrade-price-probe'),)
+                entries += ((0x5978B00C, '/research/upgrade-price-probe'),
+                            (0x6DCBB27D, '/research/upgrade-price-probe'))
             catalog = _build_entries(tuple((key, f'http://127.0.0.1:{port}{uri}'.encode())
                                            for key, uri in entries))
             records += qword(0xDA780E45, 1)
