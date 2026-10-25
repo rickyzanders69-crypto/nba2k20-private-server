@@ -32,7 +32,7 @@ SCHEMA = {
 OMIT = {0x34DC552E, 0x4F63C5C3, 0x5EEDA966, SAVE_ID}
 
 
-def validated_build(data):
+def parse_registration(data):
     if len(data) > 65536:
         raise ValueError('registration exceeds bound')
     body, _ = _unwrap(data)
@@ -57,12 +57,17 @@ def validated_build(data):
     names = [struct.unpack_from('>I', record, 8)[0] for record in groups[0x68B693B2]]
     if 0 in names or len(set(names)) != 24:
         raise ValueError('attribute names must be distinct')
-    # Native new-save setup can use the reserved placeholder 1. Import's
-    # completion assertion requires a finalized cloud ID strictly above 1.
-    if struct.unpack_from('>Q', groups[SAVE_ID][0], 8)[0] not in (0, 1):
+    claimed_id = struct.unpack_from('>Q', groups[SAVE_ID][0], 8)[0]
+    build = b''.join(record for field in sorted(groups) if field not in OMIT
+                     for record in groups[field])
+    return build, claimed_id
+
+
+def validated_build(data):
+    build, claimed_id = parse_registration(data)
+    if claimed_id not in (0, 1):
         raise ValueError('only unregistered builds supported; import is separate')
-    return b''.join(record for field in sorted(groups) if field not in OMIT
-                    for record in groups[field])
+    return build
 
 
 class LocalCareerRegistration:
@@ -84,7 +89,7 @@ class LocalCareerRegistration:
         return connection
 
     def register(self, request):
-        build = validated_build(request)
+        build, claimed_id = parse_registration(request)
         digest = hashlib.sha256(build).hexdigest()
         with closing(self._connect()) as connection:
             try:
@@ -92,10 +97,14 @@ class LocalCareerRegistration:
                 row = connection.execute('SELECT sequence,digest,build FROM registrations WHERE operation=?',
                                          (self.operation,)).fetchone()
                 if row is None:
+                    if claimed_id not in (0, 1):
+                        raise ValueError('unknown registered career identity')
                     sequence = connection.execute('INSERT INTO registrations(operation,digest,build) VALUES (?,?,?)',
                         (self.operation, digest, build)).lastrowid
                 else:
                     sequence, previous_digest, previous_build = row
+                    if claimed_id not in (0, 1, sequence+1):
+                        raise ValueError('registered career identity does not match operation')
                     if previous_digest != digest or previous_build != build:
                         raise ValueError('operation already belongs to another build')
                 connection.commit()

@@ -232,6 +232,8 @@ class ResearchHandler(BaseHTTPRequestHandler):
                               'noncanonical identifier', 'unexpected field multiplicity',
                               'attribute names must be distinct',
                               'only unregistered builds supported; import is separate',
+                              'unknown registered career identity',
+                              'registered career identity does not match operation',
                               'operation already belongs to another build'}
                     with self.server.profile_lock:
                         self.server.registration_rejection = str(error) if str(error) in labels else 'invalid registration'

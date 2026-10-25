@@ -114,3 +114,23 @@ states 0 or 1, still rejecting all IDs above 1. A test verifies both reserved
 states reuse the same durable operation. Thirteen affected tests pass. The
 actual nonzero value from the failed request was not retained, so live acceptance
 of this correction remains to be established.
+
+The placeholder correction produced one successful registration response, then
+a follow-up was rejected by the blanket finalized-ID restriction. The UI showed
+the temporary Finisher builder locked. This does not prove a usable career was
+saved. The adapter now accepts the assigned ID on retries only if the operation,
+digest and stored build all match; unknown/foreign IDs still fail. This handles
+native follow-up requests without allocating a second save or importing another
+career. No saved attributes, position or body-type values are hardcoded.
+
+Fifteen affected tests pass, including restart/retry with the assigned ID,
+foreign-ID rejection and 45 synthetic build variants with exact preservation of
+the submitted build fields. These variants demonstrate generic data handling,
+not native legality or in-game verification of every archetype. All builds are
+the intended scope; the current operator-issued single-operation mode remains a
+research limitation. Do not advertise public multi-build support yet.
+
+The game exited normally and all 13 save/settings files were backed up and
+verified (7401621 bytes) at captures/backups/20261024-232731 before the retry fix.
+The same existing registry/operation is retained; its allocated registration is
+not reset. Native builder recovery and career reload remain pending.

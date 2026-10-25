@@ -74,6 +74,43 @@ class RegistrationTests(unittest.TestCase):
             registry = LocalCareerRegistration(Path(folder)/'career.sqlite3', 'test')
             self.assertEqual(registry.register(original), registry.register(pending))
 
+    def test_followup_with_assigned_id_is_idempotent_but_foreign_id_rejected(self):
+        original = request_build()
+        with tempfile.TemporaryDirectory() as folder:
+            database = Path(folder)/'career.sqlite3'
+            registry = LocalCareerRegistration(database, 'test')
+            response = registry.register(original)
+            assigned = response_id(response)
+            def claimed(value):
+                return original.replace(struct.pack('>IIQ', SAVE_ID, QWORD, 0),
+                                        struct.pack('>IIQ', SAVE_ID, QWORD, value))
+            self.assertEqual(response, registry.register(claimed(assigned)))
+            self.assertEqual(response, LocalCareerRegistration(database, 'test').register(claimed(assigned)))
+            with self.assertRaises(ValueError):
+                registry.register(claimed(assigned+1))
+            with self.assertRaises(ValueError):
+                LocalCareerRegistration(database, 'other').register(claimed(assigned))
+
+    def test_varied_build_fields_preserved_without_build_name_whitelist(self):
+        # Synthetic variants exercise data preservation, not native legality of
+        # any particular combination or full in-game coverage.
+        with tempfile.TemporaryDirectory() as folder:
+            database = Path(folder)/'career.sqlite3'
+            ids = set()
+            for variant in range(45):
+                body = bytearray(request_build())
+                for offset in range(0, len(body)-16, 16):
+                    field, marker = struct.unpack_from('>II', body, offset)
+                    if field in (0x801F78B9, 0xA517A20C, 0xB043A83D, 0x92F5E6FC):
+                        struct.pack_into('>I', body, offset+8, 100+variant)
+                    elif field not in (SAVE_ID, 0x68B693B2) and marker == QWORD:
+                        struct.pack_into('>Q', body, offset+8, 50+variant)
+                body = bytes(body)
+                response = LocalCareerRegistration(database, f'variant-{variant}').register(body)
+                self.assertEqual(gzip.decompress(response)[16:-32], validated_build(body))
+                ids.add(response_id(response))
+            self.assertEqual(len(ids), 45)
+
     def test_reject_malformed_and_existing_id(self):
         for body in (b'broken', request_build()+b'trailer', b'x'*65537, request_build()[:-16]):
             with self.assertRaises(ValueError):
