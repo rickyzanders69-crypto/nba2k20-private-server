@@ -15,7 +15,8 @@ class VCProbeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             server = ResearchServer(0, profile_store=root / 'profile',
-                                    reward_ledger=root / 'vc.sqlite3', vc_probe=True)
+                                    reward_ledger=root / 'vc.sqlite3', vc_probe=True,
+                                    upgrade_price_probe=True)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             def request(method, path, body=None):
@@ -47,8 +48,15 @@ class VCProbeTests(unittest.TestCase):
                 request('POST', '/research/vc-earn-probe', b'broken')
                 self.assertEqual(server.vc_request_shape, {'parsed': False})
                 self.assertEqual(server.reward_ledger.balance('local-research-player'), 100000)
+                status, body = request('POST', '/research/upgrade-price-probe', earn)
+                self.assertEqual(status, 200)
+                self.assertEqual(struct.unpack_from('>I', gzip.decompress(body), 8)[0], 0x0BADC0DE)
+                self.assertEqual(server.upgrade_price_shape['record_count'], 1)
+                self.assertEqual(server.reward_ledger.balance('local-research-player'), 100000)
+                status, _ = request('POST', '/research/upgrade-price-probe', b'x' * 65537)
+                self.assertEqual(status, 413)
                 _, login = request('POST', '/Session/login', b'')
-                for service in (0x8623772D, 0x8C262990, 0x5008DCB8):
+                for service in (0x8623772D, 0x8C262990, 0x5008DCB8, 0x5978B00C):
                     self.assertIn(struct.pack('>I', service), gzip.decompress(login))
             finally:
                 server.shutdown()
@@ -58,3 +66,5 @@ class VCProbeTests(unittest.TestCase):
     def test_probe_requires_explicit_ledger(self):
         with self.assertRaises(ValueError):
             ResearchServer(0, vc_probe=True)
+        with self.assertRaises(ValueError):
+            ResearchServer(0, upgrade_price_probe=True)

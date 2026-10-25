@@ -23,7 +23,7 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         if store is not None and (bundle is not None or upload_probe):
             raise ValueError("store cannot be combined with fixture/probe")
@@ -34,6 +34,11 @@ class ProfileSyncFixture:
         if vc_probe and store is None:
             raise ValueError('VC probe requires profile storage')
         self.vc_probe = vc_probe
+        if upgrade_price_probe and not vc_probe:
+            raise ValueError('upgrade price probe requires VC probe')
+        self.upgrade_price_probe = upgrade_price_probe
+        if upgrade_price_probe:
+            self.routes = self.routes | {'/research/upgrade-price-probe'}
         if vc_probe:
             self.routes = self.routes | {'/research/vc-balance', '/research/vc-earn-probe'}
         if name_validation:
@@ -71,6 +76,8 @@ class ProfileSyncFixture:
                 entries += ((0x8623772D, '/research/vc-balance'),
                             (0x8C262990, '/research/vc-balance'),
                             (0x5008DCB8, '/research/vc-earn-probe'))
+            if self.upgrade_price_probe:
+                entries += ((0x5978B00C, '/research/upgrade-price-probe'),)
             catalog = _build_entries(tuple((key, f'http://127.0.0.1:{port}{uri}'.encode())
                                            for key, uri in entries))
             records += qword(0xDA780E45, 1)
@@ -101,6 +108,9 @@ class ProfileSyncFixture:
             if path == '/research/vc-earn-probe':
                 records = result_records(0x0BADC0DE)
             records += qword(0x93B1E1E4, vc_balance)
+        elif path == '/research/upgrade-price-probe':
+            # No invented quote and no purchase acknowledgement.
+            records = result_records(0x0BADC0DE)
         metadata = gzip.compress(records + bytes(16) + payload, mtime=0)
         body = metadata + (bundle if path == '/research/userdata-download' else b'')
         return len(metadata), body

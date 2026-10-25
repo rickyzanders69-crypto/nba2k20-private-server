@@ -887,3 +887,10 @@ one durable userdata upload observed. The user reached the regular career hub
 after skip and team selection, without playing the intro/draft. Added opt-in
 balance response and deliberately failing earn shape probe; no earn request or
 actual payout yet. Career save/reload and completed NBA-game reward remain open.
+
+
+October 24 resumed upgrade investigation: mapped price service 5978B00C and
+per-item callback response keys. Added opt-in negative price transport probe with
+bounded shape-only diagnostics and no quotes/purchases/debits. All 94 tests pass.
+Fresh 16-file backup verified before relaunch. Live request and actual upgrade
+pricing/purchase persistence remain pending; see attribute-upgrade-pricing.md.
