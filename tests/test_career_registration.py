@@ -65,6 +65,15 @@ class RegistrationTests(unittest.TestCase):
             registry = LocalCareerRegistration(Path(folder)/'career.sqlite3', 'test')
             self.assertEqual(registry.register(original), registry.register(bytes(native)))
 
+    def test_reserved_new_save_placeholder_one_reuses_registration(self):
+        original = request_build()
+        pending = original.replace(struct.pack('>IIQ', SAVE_ID, QWORD, 0),
+                                   struct.pack('>IIQ', SAVE_ID, QWORD, 1))
+        self.assertEqual(validated_build(original), validated_build(pending))
+        with tempfile.TemporaryDirectory() as folder:
+            registry = LocalCareerRegistration(Path(folder)/'career.sqlite3', 'test')
+            self.assertEqual(registry.register(original), registry.register(pending))
+
     def test_reject_malformed_and_existing_id(self):
         for body in (b'broken', request_build()+b'trailer', b'x'*65537, request_build()[:-16]):
             with self.assertRaises(ValueError):

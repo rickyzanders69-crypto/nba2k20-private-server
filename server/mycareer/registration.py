@@ -57,7 +57,9 @@ def validated_build(data):
     names = [struct.unpack_from('>I', record, 8)[0] for record in groups[0x68B693B2]]
     if 0 in names or len(set(names)) != 24:
         raise ValueError('attribute names must be distinct')
-    if struct.unpack_from('>Q', groups[SAVE_ID][0], 8)[0] != 0:
+    # Native new-save setup can use the reserved placeholder 1. Import's
+    # completion assertion requires a finalized cloud ID strictly above 1.
+    if struct.unpack_from('>Q', groups[SAVE_ID][0], 8)[0] not in (0, 1):
         raise ValueError('only unregistered builds supported; import is separate')
     return b''.join(record for field in sorted(groups) if field not in OMIT
                     for record in groups[field])

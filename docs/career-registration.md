@@ -103,3 +103,14 @@ A regression test changes all identifier-slot unused words and verifies the
 same build/response/ID. Twelve registration, negative-probe and VC tests pass.
 Native acceptance after this correction is still pending; no saved registration
 was reported by the failed attempts.
+
+The next retry passed identifier normalization but failed the zero-only incoming
+cloud-ID restriction. The user confirmed it occurs after Skip to NBA -> Yes.
+CRC32 confirms D5E5F21D is CLOUD_SAVE_ID. PrepareServerRequest 116CD60 reads it
+from the active delegate, which can temporarily differ from the idle menu's
+runtime. Native setup helper 73C750 has an explicit return-1 path; finalized
+import asserts an ID above 1. The controlled adapter now accepts reserved new-save
+states 0 or 1, still rejecting all IDs above 1. A test verifies both reserved
+states reuse the same durable operation. Thirteen affected tests pass. The
+actual nonzero value from the failed request was not retained, so live acceptance
+of this correction remains to be established.
