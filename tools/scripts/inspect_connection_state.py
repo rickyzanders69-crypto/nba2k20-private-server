@@ -41,6 +41,7 @@ def inspect(pid, base):
         platform = q(manager+0x80) if manager else 0
         library = q(base+0x66A7C58)
         session = q(base+0x68106F0)
+        career_runtime = q(base+0x59E8F60)
         session_state = {
             "present": bool(session),
             "key_present": bool(session) and bool(q(session+0x1B0)),
@@ -64,6 +65,7 @@ def inspect(pid, base):
                 'mycareer_gate_fully_sampled': False,
                 'attribute_pricing': {
                     'native_state': u(base+0x48E0AD0),
+                    'server_career_id_present': bool(career_runtime) and bool(q(career_runtime+0x118)),
                     'request_execution_or_completion_verified': False,
                 },
                 'career_start': {

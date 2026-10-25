@@ -24,7 +24,8 @@ class ResearchServer(ThreadingHTTPServer):
     def __init__(self, port=20218, *, negative_login=False, missing_session_key=False,
                  negative_account_data=False, minimal_account_data=False, profile_bundle=None,
                  session_update=False, upload_probe=False, profile_store=None, name_validation=False,
-                 reward_ledger=None, reward_policy=None, vc_probe=False, upgrade_price_probe=False):
+                 reward_ledger=None, reward_policy=None, vc_probe=False, upgrade_price_probe=False,
+                 career_create_probe=False):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
@@ -45,6 +46,9 @@ class ResearchServer(ThreadingHTTPServer):
         if upgrade_price_probe and not vc_probe:
             raise ValueError('upgrade price probe requires VC probe')
         self.upgrade_price_shape = None
+        if career_create_probe and self.profile_store is None:
+            raise ValueError('career creation probe requires profile storage')
+        self.career_create_shape = None
         if reward_ledger is not None:
             policy = reward_policy or Path(__file__).resolve().parents[1] / 'configs/career-rewards.json'
             self.reward_ledger = CareerRewardLedger(reward_ledger, game_reward_vc=load_reward_policy(policy))
@@ -53,7 +57,8 @@ class ResearchServer(ThreadingHTTPServer):
         self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update,
                                                   upload_probe=upload_probe, store=self.profile_store,
                                                   name_validation=name_validation, vc_probe=vc_probe,
-                                                  upgrade_price_probe=upgrade_price_probe)
+                                                  upgrade_price_probe=upgrade_price_probe,
+                                                  career_create_probe=career_create_probe)
                                 if profile_bundle is not None or self.profile_store is not None else None)
         self.upload_commits = 0
         self.profile_counts = {path: 0 for path in self.profile_fixture.routes} if self.profile_fixture else {}
@@ -105,6 +110,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                 if self.server.upload_probe else None)
             body = json.dumps({"mode": "local-profile-store" if self.server.profile_store is not None else "local-profile-probe", "game_compatible": False,
                                "complete_online_support": False, "responses": counts,
+                               'last_career_create_shape': self.server.career_create_shape,
                                **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
                                   if self.server.profile_store is not None else {}),
@@ -139,7 +145,8 @@ class ResearchHandler(BaseHTTPRequestHandler):
         name_route = profile_route and profile_path == "/research/name-validation"
         vc_earn_route = profile_route and profile_path == '/research/vc-earn-probe'
         price_route = profile_route and profile_path == '/research/upgrade-price-probe'
-        diagnostic_route = vc_earn_route or price_route
+        career_create_route = profile_route and profile_path == '/research/career-create-probe'
+        diagnostic_route = vc_earn_route or price_route or career_create_route
         if upload_route:
             with self.server.profile_lock:
                 self.server.upload_attempts += 1
@@ -194,7 +201,9 @@ class ResearchHandler(BaseHTTPRequestHandler):
                 except ValueError:
                     shape = {'parsed': False}
                 with self.server.profile_lock:
-                    if price_route:
+                    if career_create_route:
+                        self.server.career_create_shape = shape
+                    elif price_route:
                         self.server.upgrade_price_shape = shape
                     else:
                         self.server.vc_request_shape = shape
@@ -298,6 +307,8 @@ def main():
                         help='Native balance/negative earn transport probe; never awards VC')
     parser.add_argument('--upgrade-price-probe', action='store_true',
                         help='Negative attribute-price transport probe; no quotes or purchases')
+    parser.add_argument('--career-create-probe', action='store_true',
+                        help='Negative career registration probe; shape only, no IDs or save success')
     args = parser.parse_args()
     if args.name_validation and args.profile_store is None:
         parser.error('--name-validation requires --profile-store')
@@ -309,6 +320,8 @@ def main():
         parser.error('--vc-probe requires --reward-ledger')
     if args.upgrade_price_probe and not args.vc_probe:
         parser.error('--upgrade-price-probe requires --vc-probe')
+    if args.career_create_probe and args.profile_store is None:
+        parser.error('--career-create-probe requires --profile-store')
     if args.upload_probe and args.profile_bundle is None:
         parser.error("--upload-probe requires --profile-bundle")
     if args.session_update and args.profile_bundle is None and args.profile_store is None:
@@ -330,7 +343,8 @@ def main():
                         profile_bundle=profile_bundle, session_update=args.session_update, upload_probe=args.upload_probe,
                         profile_store=args.profile_store, name_validation=args.name_validation,
                         reward_ledger=args.reward_ledger, reward_policy=args.reward_policy,
-                        vc_probe=args.vc_probe, upgrade_price_probe=args.upgrade_price_probe) as server:
+                        vc_probe=args.vc_probe, upgrade_price_probe=args.upgrade_price_probe,
+                        career_create_probe=args.career_create_probe) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

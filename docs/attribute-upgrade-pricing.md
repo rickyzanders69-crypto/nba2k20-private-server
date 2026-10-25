@@ -73,3 +73,26 @@ The local calculation path depends on player/build data; it is not yet validated
 as equivalent to normal online VC pricing. No flags, prices or attributes were
 changed. Next investigation: identify where initialization returns before the
 request job executes, rather than asking for repeated identical menu retries.
+
+## Missing career registration prerequisite
+
+Further tracing identifies the context checked by 4D7D80 more precisely:
+delegate slot +180 resolves to 1122EF0, which returns the current runtime's
++118 value. This sampled as zero while online pricing mode was 1. The native
+new-save callback 48C960 reads qword D5E5F21D, asserts that the server's new ID
+is nonzero, and installs it at runtime +118 (48D5E6). Thus an absent server
+career ID is a concrete blocking prerequisite, although menu execution timing
+still needs a trace. Do not force an arbitrary ID into game memory.
+
+New-save request dispatch 478310 looks up service EF890E83 and uses callback
+48C960. An explicit `--career-create-probe` now advertises this service on login
+and probe renewal. It records only bounded field IDs/types/count, rejects bodies
+over 64 KiB, and always returns a negative RESULT. It allocates no career IDs,
+stores no career data and never acknowledges registration. This is a transport
+test, not the durable career registration implementation. Normal upgrades and
+save/reload remain unverified. A fresh 13-file save/settings backup was verified
+at captures/backups/20261024-224818 before switching tests.
+
+All 96 automated tests pass, including opt-in isolation, negative registration,
+no returned ID, no request values/query retention, size bounds and no stored
+files created by registration requests. Live registration transport is pending.
