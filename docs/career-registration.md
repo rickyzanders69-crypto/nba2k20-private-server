@@ -49,3 +49,39 @@ Backups: closed-game saves/settings verified at captures/backups/20261024-225232
 (13 files, 7401237 bytes). Prior full backups with large cache files are retained.
 Private captures stay ignored. All 96 automated tests passed for the current
 negative-probe implementation; no successful native registration is claimed.
+
+## Controlled durable registration implementation
+
+`server/mycareer/registration.py` adds an explicit single-operation local test
+registry. Enable with `--career-registration-db PATH` and
+`--career-registration-operation UNIQUE_TEST_OPERATION` alongside profile storage.
+The negative creation probe must be disabled. A new operation must be issued by
+the operator for every intentionally separate new test save, even for identical
+builds. Never reuse this setting as a multiuser/public registration policy.
+
+The adapter accepts only the observed 84-inline-record framing, field types and
+multiplicities; requires 24 distinct attribute names and incoming save ID zero;
+and rejects unknown fields, trailing payload and existing registered IDs. It
+preserves the native build records, excluding three unidentified common request
+fields and the prior save ID. This is structural validation and preservation of
+the local client's submitted build, not authoritative build/cap validation.
+
+A SQLite FULL-synchronous transaction stores that build under the explicit
+operation and allocates an ID above the reserved 0/1 values. Retries with the same
+build reuse the ID; a changed build under the same operation fails. Independent
+operations distinguish identical builds. The committed record is reopened and
+verified before SUCCESS plus the echoed build and allocated ID are returned.
+Headers/query strings and excluded common fields are not stored. Database and
+build values belong in ignored private captures, never in Git.
+
+This stores registration/build data only. It does not upload career progress,
+implement import/migration, prove native save/reload compatibility, provide
+account authorization, quote attribute prices or credit rewards. Existing
+unregistered saves remain unchanged. Live callback acceptance is pending a retry
+from the temporary Finisher builder. Closed-game backup verified all 13
+save/settings files (7401621 bytes) at captures/backups/20261024-230801.
+
+The prior full suite passed 102 tests; seven targeted registry tests pass after
+adding response-preservation, corrupt-record and duplicate-attribute coverage.
+Coverage includes concurrent retries, restart, distinct identical builds,
+rejected changed operation, bounded input and storage failure without success.

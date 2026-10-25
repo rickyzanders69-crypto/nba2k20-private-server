@@ -23,7 +23,7 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         if store is not None and (bundle is not None or upload_probe):
             raise ValueError("store cannot be combined with fixture/probe")
@@ -39,6 +39,11 @@ class ProfileSyncFixture:
         self.upgrade_price_probe = upgrade_price_probe
         if career_create_probe and store is None:
             raise ValueError('career creation probe requires profile storage')
+        if career_registration and (store is None or career_create_probe):
+            raise ValueError("registration requires storage and excludes negative probe")
+        self.career_registration = career_registration
+        if career_registration:
+            self.routes = self.routes | {"/research/career-register"}
         self.career_create_probe = career_create_probe
         if career_create_probe:
             self.routes = self.routes | {'/research/career-create-probe'}
@@ -64,10 +69,12 @@ class ProfileSyncFixture:
             raise ValueError('unknown profile fixture route')
         if not 1 <= port <= 65535:
             raise ValueError('invalid loopback port')
+        if path == '/research/career-register':
+            raise ValueError('registration must commit through dedicated handler')
         bundle = self.store.read() if self.store is not None else self.bundle
         records = result_records()
         payload = b''
-        if path == '/Session/login' or (path == '/Session/update' and (self.upgrade_price_probe or self.career_create_probe)):
+        if path == '/Session/login' or (path == '/Session/update' and (self.upgrade_price_probe or self.career_create_probe or self.career_registration)):
             entries = ((0x010A933A, '/research/account-data'),
                        (0x8C8B8BF4, '/research/userdata-enumerate'),
                        (0xCA7A1109, '/research/userdata-download'))
@@ -86,6 +93,8 @@ class ProfileSyncFixture:
                             (0x6DCBB27D, '/research/upgrade-price-probe'))
             if self.career_create_probe:
                 entries += ((0xEF890E83, '/research/career-create-probe'),)
+            if self.career_registration:
+                entries += ((0xEF890E83, '/research/career-register'),)
             catalog = _build_entries(tuple((key, f'http://127.0.0.1:{port}{uri}'.encode())
                                            for key, uri in entries))
             records += qword(0xDA780E45, 1)
