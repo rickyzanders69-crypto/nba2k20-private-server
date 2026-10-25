@@ -1,0 +1,83 @@
+{
+  "source": "local negative registration test, 2026-10-24",
+  "service_id": "ef890e83",
+  "request_records": 84,
+  "contains_values": false,
+  "fields": [
+    {
+      "field_id": "1263ffd0",
+      "kind": "unsigned-qword",
+      "count": 1
+    },
+    {
+      "field_id": "34dc552e",
+      "kind": "unsigned-qword",
+      "count": 1
+    },
+    {
+      "field_id": "4f63c5c3",
+      "kind": "unsigned-qword",
+      "count": 1
+    },
+    {
+      "field_id": "5eeda966",
+      "kind": "unsigned-qword",
+      "count": 1
+    },
+    {
+      "field_id": "68b693b2",
+      "kind": "identifier-dword",
+      "count": 24
+    },
+    {
+      "field_id": "801f78b9",
+      "kind": "identifier-dword",
+      "count": 1
+    },
+    {
+      "field_id": "87258423",
+      "kind": "unsigned-qword",
+      "count": 1
+    },
+    {
+      "field_id": "92f5e6fc",
+      "kind": "identifier-dword",
+      "count": 1
+    },
+    {
+      "field_id": "9803ab6b",
+      "kind": "unsigned-qword",
+      "count": 24
+    },
+    {
+      "field_id": "a517a20c",
+      "kind": "identifier-dword",
+      "count": 1
+    },
+    {
+      "field_id": "b043a83d",
+      "kind": "identifier-dword",
+      "count": 1
+    },
+    {
+      "field_id": "bdfe4551",
+      "kind": "unsigned-qword",
+      "count": 24
+    },
+    {
+      "field_id": "d466a799",
+      "kind": "unsigned-qword",
+      "count": 1
+    },
+    {
+      "field_id": "d5e5f21d",
+      "kind": "unsigned-qword",
+      "count": 1
+    },
+    {
+      "field_id": "f73592c7",
+      "kind": "unsigned-qword",
+      "count": 1
+    }
+  ]
+}

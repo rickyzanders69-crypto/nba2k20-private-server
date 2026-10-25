@@ -96,3 +96,7 @@ at captures/backups/20261024-224818 before switching tests.
 All 96 automated tests pass, including opt-in isolation, negative registration,
 no returned ID, no request values/query retention, size bounds and no stored
 files created by registration requests. Live registration transport is pending.
+
+The subsequent temporary-build test confirmed registration transport and native
+display of the deliberate error. See [career-registration.md](career-registration.md)
+for the 84-record shape, existing-save result and remaining persistence gates.
