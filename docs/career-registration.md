@@ -94,3 +94,12 @@ required to identify which structural assumption differs from the real client.
 Nine registration/probe tests pass. Oversize HTTP coverage sends an oversized
 Content-Length without a body to test early rejection without Windows TCP-reset
 timing affecting the assertion.
+
+Diagnostic retry identified `noncanonical identifier`: the real request had a
+nonzero unused second dword in identifier inline slots. The initial validator
+incorrectly required it to be zero. The adapter now retains the identifier's
+first dword and normalizes the unused word before persistence and retry hashing.
+A regression test changes all identifier-slot unused words and verifies the
+same build/response/ID. Twelve registration, negative-probe and VC tests pass.
+Native acceptance after this correction is still pending; no saved registration
+was reported by the failed attempts.

@@ -54,6 +54,17 @@ class RegistrationTests(unittest.TestCase):
                 results = list(executor.map(lambda _: response_id(registry.register(request_build())), range(16)))
             self.assertEqual(results, [2]*16)
 
+    def test_unused_identifier_word_does_not_change_build_or_retry(self):
+        original = request_build()
+        native = bytearray(original)
+        for offset in range(0, len(native)-16, 16):
+            if struct.unpack_from('>I', native, offset+4)[0] == 0x1423ADD2:
+                native[offset+12:offset+16] = bytes.fromhex('89abcdef')
+        self.assertEqual(validated_build(original), validated_build(bytes(native)))
+        with tempfile.TemporaryDirectory() as folder:
+            registry = LocalCareerRegistration(Path(folder)/'career.sqlite3', 'test')
+            self.assertEqual(registry.register(original), registry.register(bytes(native)))
+
     def test_reject_malformed_and_existing_id(self):
         for body in (b'broken', request_build()+b'trailer', b'x'*65537, request_build()[:-16]):
             with self.assertRaises(ValueError):

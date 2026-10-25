@@ -45,8 +45,11 @@ def validated_build(data):
         field, marker = struct.unpack_from('>II', record)
         if field not in SCHEMA or marker != SCHEMA[field][0]:
             raise ValueError('unexpected registration field')
-        if marker == IDENTIFIER and record[12:] != bytes(4):
-            raise ValueError('noncanonical identifier')
+        if marker == IDENTIFIER:
+            # Native identifier readers consume the first dword of the inline
+            # eight-byte slot. The remaining word is not guaranteed zero by
+            # native serialization; exclude it from persistence/retry identity.
+            record = record[:12] + bytes(4)
         counts[field] += 1
         groups.setdefault(field, []).append(record)
     if counts != Counter({field: count for field, (_, count) in SCHEMA.items()}):
