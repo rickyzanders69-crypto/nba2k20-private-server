@@ -1,5 +1,9 @@
 # Inventory and progress — October 5, 2026
 
+**Latest handoff:** [October 25 break checkpoint](checkpoint-2026-10-25.md).
+The sections below retain the earlier historical inventory; they are not the
+current implementation status.
+
 ## Confirmed from the local project
 
 - Existing Git repository, branch `research/network-capture`, baseline commit `8f52741`.

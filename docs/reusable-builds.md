@@ -59,3 +59,9 @@ that called the icon a lock or linked it to registration failures were incorrect
 The actual disabled Edit Build permission and unfinished career creation remain
 unresolved and must be investigated independently. No native lock bit has been
 identified or changed.
+
+Latest cosmetic requirement: remove the padlock-shaped graphic with no replacement,
+for any build displaying it. Preserve the selected Takeover and all abilities.
+This request supersedes earlier suggestions to keep the badge or replace it with
+a shield. It has not been implemented. See the October 25 break checkpoint for
+the separate Max MyPLAYER requirement and resume priorities.
