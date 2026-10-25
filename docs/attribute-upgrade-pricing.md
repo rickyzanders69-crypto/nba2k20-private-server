@@ -54,3 +54,22 @@ price values recovered from the retired backend. Raw code stays ignored.
 18 affected transport/renewal tests passed after the correction, including the
 new service in login and explicit probe catalog refresh. No normal-pricing
 purchase implementation has been enabled.
+
+## Fresh restart observation, October 24
+
+After a normal game exit, a focused backup verified all 13 save/settings files
+(7399053 bytes). Large cache files were excluded because another full copy would
+exceed available disk space; the earlier verified full backup remains retained.
+Fresh login completed account, profile download/staging and balance requests.
+The user opened the saved career and retried Attributes: the calculating-cost
+message persisted, with zero price-probe requests and native pricing state 0 at
+RVA 48E0AD0. This is a sampled state, not a function-execution trace.
+
+Read-only tracing found reset/initialization routine 4D7FE0, called from the
+attribute menu setup at 5D7FFD. It clears the state and initializes price entries
+to -1, then requires a career context before choosing online pricing (4D7D80)
+or a local calculation path (1130A00). The online-pricing mode sampled as 1.
+The local calculation path depends on player/build data; it is not yet validated
+as equivalent to normal online VC pricing. No flags, prices or attributes were
+changed. Next investigation: identify where initialization returns before the
+request job executes, rather than asking for repeated identical menu retries.

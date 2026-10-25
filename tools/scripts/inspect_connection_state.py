@@ -62,6 +62,10 @@ def inspect(pid, base):
                 'security_session': session_state,
                 'mycareer_profile_entry_field_nonzero': profile_entry_field,
                 'mycareer_gate_fully_sampled': False,
+                'attribute_pricing': {
+                    'native_state': u(base+0x48E0AD0),
+                    'request_execution_or_completion_verified': False,
+                },
                 'career_start': {
                     'can_skip_prelude_story': bool(u(base+0x4B79990+0x27C1C)) if primary else None,
                     'start_mode_is_1': u(base+0x3159858) == 1,
