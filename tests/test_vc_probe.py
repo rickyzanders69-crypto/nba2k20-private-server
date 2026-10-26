@@ -19,10 +19,10 @@ class VCProbeTests(unittest.TestCase):
                                     upgrade_price_probe=True)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
-            def request(method, path, body=None):
+            def request(method, path, body=None, headers=None):
                 connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
                 try:
-                    connection.request(method, path, body=body)
+                    connection.request(method, path, body=body, headers=headers or {})
                     response = connection.getresponse()
                     return response.status, response.read()
                 finally:
@@ -53,7 +53,7 @@ class VCProbeTests(unittest.TestCase):
                 self.assertEqual(struct.unpack_from('>I', gzip.decompress(body), 8)[0], 0x0BADC0DE)
                 self.assertEqual(server.upgrade_price_shape['record_count'], 1)
                 self.assertEqual(server.reward_ledger.balance('local-research-player'), 100000)
-                status, _ = request('POST', '/research/upgrade-price-probe', b'x' * 65537)
+                status, _ = request('POST', '/research/upgrade-price-probe', b'', {'Content-Length':'65537'})
                 self.assertEqual(status, 413)
                 _, login = request('POST', '/Session/login', b'')
                 for service in (0x8623772D, 0x8C262990, 0x5008DCB8, 0x5978B00C, 0x6DCBB27D):

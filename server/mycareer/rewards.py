@@ -38,6 +38,10 @@ class CareerRewardLedger:
             connection.execute('''CREATE TABLE IF NOT EXISTS test_grants (
                 operation TEXT PRIMARY KEY, account TEXT NOT NULL,
                 amount INTEGER NOT NULL CHECK(amount > 0 AND amount <= 1000000))''')
+            connection.execute('''CREATE TABLE IF NOT EXISTS attribute_purchases (
+                account TEXT NOT NULL, career TEXT NOT NULL, digest TEXT NOT NULL,
+                amount INTEGER NOT NULL CHECK(amount > 0), changes TEXT NOT NULL,
+                PRIMARY KEY(account,career,digest))''')
             connection.commit()
 
     def _connect(self):
@@ -60,7 +64,9 @@ class CareerRewardLedger:
     def _balance(connection, account):
         return connection.execute('''SELECT COALESCE(SUM(amount),0) FROM (
             SELECT amount FROM game_rewards WHERE account=? UNION ALL
-            SELECT amount FROM test_grants WHERE account=?)''', (account, account)).fetchone()[0]
+            SELECT amount FROM test_grants WHERE account=? UNION ALL
+            SELECT -amount FROM attribute_purchases WHERE account=?)''',
+                                  (account, account, account)).fetchone()[0]
 
     def grant_test_vc(self, *, account, operation, amount):
         """Operator-only test funds; no HTTP route and no fabricated game result."""

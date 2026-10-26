@@ -11,6 +11,7 @@ from tools.scripts.profile_bundle import MAX_BYTES
 from server.profile_store import LocalProfileStore
 from server.mycareer.registration import LocalCareerRegistration
 from server.mycareer.pricing import attribute_price_response, VC_PER_POINT
+from server.mycareer.native_attribute_checkout import NativeAttributeCheckout
 from server.name_validation import name_validation_response
 from server.mycareer.rewards import CareerRewardLedger, load_reward_policy
 from tools.scripts.profile_sync_fixture import ProfileSyncFixture
@@ -29,7 +30,7 @@ class ResearchServer(ThreadingHTTPServer):
                  session_update=False, upload_probe=False, profile_store=None, name_validation=False,
                  reward_ledger=None, reward_policy=None, vc_probe=False, upgrade_price_probe=False,
                  career_create_probe=False, career_registration_db=None, career_registration_operation=None,
-                 attribute_prices=False, attribute_purchase_probe=False):
+                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
@@ -64,12 +65,19 @@ class ResearchServer(ThreadingHTTPServer):
         if attribute_purchase_probe and not attribute_prices:
             raise ValueError('attribute purchase probe requires attribute prices')
         self.attribute_purchase_shape = None
+        self.attribute_purchase_successes = 0
+        self.attribute_purchase_rejection = None
         self.career_create_shape = None
         self.registration_attempts = 0
         self.registration_rejection = None
         if reward_ledger is not None:
             policy = reward_policy or Path(__file__).resolve().parents[1] / 'configs/career-rewards.json'
             self.reward_ledger = CareerRewardLedger(reward_ledger, game_reward_vc=load_reward_policy(policy))
+        if attribute_purchase_limits is not None and (not attribute_prices or self.career_registration is None or
+                                                      self.reward_ledger is None or attribute_purchase_probe):
+            raise ValueError('purchases require prices, registry, ledger and exclude negative probe')
+        self.attribute_checkout = (NativeAttributeCheckout(self.reward_ledger,self.career_registration,attribute_purchase_limits)
+                                   if attribute_purchase_limits is not None else None)
         if name_validation and self.profile_store is None:
             raise ValueError('name validation experiment requires profile storage')
         self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update,
@@ -79,7 +87,8 @@ class ResearchServer(ThreadingHTTPServer):
                                                   career_create_probe=career_create_probe,
                                                   career_registration=self.career_registration is not None,
                                                   attribute_prices=attribute_prices,
-                                                  attribute_purchase_probe=attribute_purchase_probe)
+                                                  attribute_purchase_probe=attribute_purchase_probe,
+                                                  attribute_purchase=self.attribute_checkout is not None)
                                 if profile_bundle is not None or self.profile_store is not None else None)
         self.upload_commits = 0
         self.profile_counts = {path: 0 for path in self.profile_fixture.routes} if self.profile_fixture else {}
@@ -136,7 +145,9 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                                 'last_rejection': self.server.registration_rejection},
                                'attribute_prices': {'enabled': self.server.attribute_prices,
                                                     'vc_per_point': VC_PER_POINT if self.server.attribute_prices else None,
-                                                    'purchases_enabled': False,
+                                                    'purchases_enabled': self.server.attribute_checkout is not None,
+                                                    'purchase_success_responses': self.server.attribute_purchase_successes,
+                                                    'last_purchase_rejection': self.server.attribute_purchase_rejection,
                                                     'last_purchase_shape': self.server.attribute_purchase_shape},
                                **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
@@ -175,6 +186,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
         career_create_route = profile_route and profile_path == '/research/career-create-probe'
         registration_route = profile_route and profile_path == '/research/career-register'
         quote_route = profile_route and profile_path == '/research/attribute-prices'
+        purchase_route = profile_route and profile_path == '/research/attribute-purchase'
         purchase_probe_route = profile_route and profile_path == '/research/attribute-purchase-probe'
         diagnostic_route = vc_earn_route or price_route or career_create_route or purchase_probe_route
         if upload_route:
@@ -202,16 +214,16 @@ class ResearchHandler(BaseHTTPRequestHandler):
             if name_route and remaining > 4096:
                 self.respond(413, b'{"error":"name request too large"}', "application/json")
                 return
-            if (diagnostic_route or registration_route or quote_route) and remaining > 65536:
+            if (diagnostic_route or registration_route or quote_route or purchase_route) and remaining > 65536:
                 self.respond(413, b'{"error":"earn probe too large"}', 'application/json')
                 return
             prefix = b""
-            upload_parts = [] if store_upload or name_route or diagnostic_route or registration_route or quote_route else None
+            upload_parts = [] if store_upload or name_route or diagnostic_route or registration_route or quote_route or purchase_route else None
             while remaining:
                 chunk = self.rfile.read(min(remaining, 8192))
                 if upload_route and len(prefix) < 4:
                     prefix += chunk[:4-len(prefix)]
-                if store_upload or name_route or diagnostic_route or registration_route or quote_route:
+                if store_upload or name_route or diagnostic_route or registration_route or quote_route or purchase_route:
                     upload_parts.append(chunk)
                 consumed = len(chunk)
                 if not consumed:
@@ -219,6 +231,35 @@ class ResearchHandler(BaseHTTPRequestHandler):
                     return
                 remaining -= consumed
             upload_committed = False
+            if purchase_route:
+                try:
+                    body = self.server.attribute_checkout.purchase(b''.join(upload_parts))
+                    with self.server.profile_lock:
+                        self.server.attribute_purchase_successes += 1
+                        self.server.attribute_purchase_rejection = None
+                except ValueError as error:
+                    # Native failure callback remains recoverable; no grant or
+                    # debit occurs for rejected orders. Never log request values.
+                    from tools.scripts.profile_sync_fixture import result_records,qword
+                    labels={'checkout exceeds bound','invalid checkout framing','invalid checkout type',
+                            'invalid checkout item count','unexpected checkout fields','invalid checkout multiplicity',
+                            'only attribute checkout supported','invalid checkout price or levels',
+                            'mixed career or duplicate attribute','checkout career is not verified',
+                            'attribute is not registered or exceeds build cap','stale attribute transition','insufficient VC'}
+                    with self.server.profile_lock:
+                        self.server.attribute_purchase_rejection=str(error) if str(error) in labels else 'invalid checkout'
+                    try:balance=self.server.reward_ledger.balance('local-research-player')
+                    except (OSError,sqlite3.Error):
+                        self.respond(503,b'{"error":"purchase storage unavailable"}','application/json')
+                        return
+                    body=gzip.compress(result_records(0x0BADC0DE)+qword(0x93B1E1E4,balance)+bytes(16),mtime=0)
+                except (OSError,sqlite3.Error):
+                    self.respond(503,b'{"error":"purchase storage unavailable"}','application/json')
+                    return
+                with self.server.profile_lock:
+                    self.server.profile_counts[profile_path] += 1
+                self.respond(200,body,'application/octet-stream',fieldlist_size=len(body))
+                return
             if quote_route:
                 try:
                     body = attribute_price_response(b''.join(upload_parts), self.server.career_registration)
@@ -382,6 +423,8 @@ def main():
                         help='Experimental 100 VC per point attribute quotes; no purchases')
     parser.add_argument('--attribute-purchase-probe', action='store_true',
                         help='Negative checkout transport probe; no debit or upgrade success')
+    parser.add_argument('--attribute-purchase-limits',type=Path,
+                        help='Opt-in purchases for one career with operator-verified native limits')
     parser.add_argument('--career-create-probe', action='store_true',
                         help='Negative career registration probe; shape only, no IDs or save success')
     parser.add_argument('--career-registration-db', type=Path,
@@ -403,6 +446,8 @@ def main():
         parser.error('--attribute-prices requires career registration and --vc-probe')
     if args.attribute_purchase_probe and not args.attribute_prices:
         parser.error('--attribute-purchase-probe requires --attribute-prices')
+    if args.attribute_purchase_limits is not None and (not args.attribute_prices or args.attribute_purchase_probe):
+        parser.error('--attribute-purchase-limits requires prices and excludes negative probe')
     if args.career_create_probe and args.profile_store is None:
         parser.error('--career-create-probe requires --profile-store')
     if (args.career_registration_db is None) != (args.career_registration_operation is None):
@@ -435,7 +480,8 @@ def main():
                         career_registration_db=args.career_registration_db,
                         career_registration_operation=args.career_registration_operation,
                         attribute_prices=args.attribute_prices,
-                        attribute_purchase_probe=args.attribute_purchase_probe) as server:
+                        attribute_purchase_probe=args.attribute_purchase_probe,
+                        attribute_purchase_limits=args.attribute_purchase_limits) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

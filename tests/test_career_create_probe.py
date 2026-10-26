@@ -19,10 +19,10 @@ class CareerCreateProbeTests(unittest.TestCase):
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
 
-            def request(method, path, body=None):
+            def request(method, path, body=None, headers=None):
                 connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
                 try:
-                    connection.request(method, path, body=body)
+                    connection.request(method, path, body=body, headers=headers or {})
                     response = connection.getresponse()
                     return response.status, response.read()
                 finally:
@@ -48,7 +48,9 @@ class CareerCreateProbeTests(unittest.TestCase):
                     'record_count': 1})
                 self.assertNotIn(b'123456789', body)
                 self.assertNotIn(b'private', body)
-                status, _ = request('POST', '/research/career-create-probe', b'x' * 65537)
+                # Reject from the advertised length, without an unread payload
+                # causing Windows to reset the socket before the 413 is read.
+                status, _ = request('POST', '/research/career-create-probe', b'', {'Content-Length':'65537'})
                 self.assertEqual(status, 413)
                 request('POST', '/research/career-create-probe', b'broken')
                 self.assertEqual(server.career_create_shape, {'parsed': False})

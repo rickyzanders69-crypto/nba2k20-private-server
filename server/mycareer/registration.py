@@ -135,3 +135,21 @@ class LocalCareerRegistration:
         return {struct.unpack_from('>I', build, offset+8)[0]
                 for offset in range(0, len(build), 16)
                 if struct.unpack_from('>I', build, offset)[0] == 0x68B693B2}
+
+    def attribute_caps(self, career_id):
+        """Native new-save request uses BDFE4551 for computed level caps."""
+        with closing(self._connect()) as connection:
+            row = connection.execute('SELECT sequence,digest,build FROM registrations WHERE operation=?',
+                                     (self.operation,)).fetchone()
+        if row is None or career_id != row[0]+1 or hashlib.sha256(row[2]).hexdigest()!=row[1]:
+            raise ValueError('invalid registered career')
+        groups = {}
+        for offset in range(0,len(row[2]),16):
+            field,marker = struct.unpack_from('>II',row[2],offset)
+            if field in (0x68B693B2,0xBDFE4551):
+                groups.setdefault(field,[]).append(struct.unpack_from('>I' if marker==IDENTIFIER else '>Q',row[2],offset+8)[0])
+        if len(groups.get(0x68B693B2,[]))!=24 or len(groups.get(0xBDFE4551,[]))!=24:
+            raise ValueError('invalid registered caps')
+        if any(not 0<=cap<=75 for cap in groups[0xBDFE4551]):
+            raise ValueError('registered cap out of range')
+        return row[1],dict(zip(groups[0x68B693B2],groups[0xBDFE4551]))

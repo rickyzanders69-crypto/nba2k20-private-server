@@ -23,7 +23,7 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False, attribute_purchase_probe=False):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False, attribute_purchase_probe=False, attribute_purchase=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         if store is not None and (bundle is not None or upload_probe):
             raise ValueError("store cannot be combined with fixture/probe")
@@ -43,6 +43,11 @@ class ProfileSyncFixture:
         if attribute_purchase_probe and not attribute_prices:
             raise ValueError('attribute purchase probe requires attribute prices')
         self.attribute_purchase_probe = attribute_purchase_probe
+        if attribute_purchase and (not attribute_prices or attribute_purchase_probe):
+            raise ValueError('purchases require prices and exclude negative probe')
+        self.attribute_purchase = attribute_purchase
+        if attribute_purchase:
+            self.routes = self.routes | {'/research/attribute-purchase'}
         if attribute_purchase_probe:
             self.routes = self.routes | {'/research/attribute-purchase-probe'}
         if attribute_prices:
@@ -79,7 +84,7 @@ class ProfileSyncFixture:
             raise ValueError('unknown profile fixture route')
         if not 1 <= port <= 65535:
             raise ValueError('invalid loopback port')
-        if path in ('/research/career-register', '/research/attribute-prices'):
+        if path in ('/research/career-register', '/research/attribute-prices', '/research/attribute-purchase'):
             raise ValueError('registration must commit through dedicated handler')
         bundle = self.store.read() if self.store is not None else self.bundle
         records = result_records()
@@ -106,6 +111,8 @@ class ProfileSyncFixture:
                 entries += ((0x6DCBB27D, '/research/attribute-prices'),)
             if self.attribute_purchase_probe:
                 entries += ((0x853DA8F7, '/research/attribute-purchase-probe'),)
+            if self.attribute_purchase:
+                entries += ((0x853DA8F7, '/research/attribute-purchase'),)
             if self.career_create_probe:
                 entries += ((0xEF890E83, '/research/career-create-probe'),)
             if self.career_registration:
