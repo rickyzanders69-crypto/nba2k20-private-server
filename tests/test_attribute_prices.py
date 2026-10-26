@@ -40,7 +40,12 @@ class AttributePriceTests(unittest.TestCase):
             for field in (0x3D9CE069, 0xE9FCBD20):
                 for start in (0, 75):
                     table = groups[field][start:start+75]
-                    self.assertEqual([table[0]]+[b-a for a,b in zip(table, table[1:])], [100]*75)
+                    self.assertEqual(table[0], 0)
+                    self.assertEqual([b-a for a,b in zip(table, table[1:])], [100]*74)
+                    # The native cart includes target zero through the selected
+                    # delta: zero baseline plus 25 paid points costs 2500 VC.
+                    for points in (1, 25, 74):
+                        self.assertEqual(table[points], points*100)
 
     def test_invalid_identity_attributes_levels_and_framing_rejected(self):
         with tempfile.TemporaryDirectory() as folder:

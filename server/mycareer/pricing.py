@@ -45,7 +45,9 @@ def attribute_price_response(request, registry):
         records.extend((struct.pack('>IIII', NAME, IDENTIFIER, name, 0),
                         qword(LEVEL, level), qword(0x3526DBFB, 75)))
         for target in range(75):
-            cumulative = (target+1) * VC_PER_POINT
+            # Target zero is the no-upgrade baseline. Charging it adds one
+            # extra point to the native cart (25 points displayed as 2600 VC).
+            cumulative = target * VC_PER_POINT
             records.extend((qword(0x50496459, target),
                             qword(0x3D9CE069, cumulative),
                             qword(0xE9FCBD20, cumulative)))

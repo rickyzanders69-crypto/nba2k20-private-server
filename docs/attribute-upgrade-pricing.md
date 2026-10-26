@@ -141,3 +141,10 @@ present and native price state **2**, replacing the negative probe's state 3.
 This supports native acceptance of the flat quote table. The displayed one-point
 cost is awaiting user confirmation; purchases, deductions and upgrade persistence
 remain unimplemented/unverified.
+
+The user screenshot confirms the cart is now usable, but Interior Defense x25
+displayed 2600 VC. The first quote charged target zero as a point. Corrected
+the cumulative table to start at zero, then increase by 100 per target level;
+the unit check now explicitly covers 1, 25 and 74 points. The expected x25 cost
+is 2500 VC. Native display confirmation of this correction is pending. The
+screenshot shows balance zero and pending cart changes, not a purchase.
