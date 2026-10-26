@@ -190,3 +190,25 @@ stored test balance remained 100000. A fresh game process returned to the main
 menu and completed login/profile staging with the diagnostic service included.
 Native checkout capture and Back behavior after a proper negative HTTP response
 are pending; the previous menu problem is not yet fixed by a proven code change.
+
+## Native checkout captured
+
+After the fresh test, three checkout requests reached 853DA8F7 and received the
+deliberate negative response. The latest shape contains 22 records, including
+three each of ITEM_CRC (FD76CFBD), ITEM_TYPE (C1ED2239) and CLOUD_SAVE_ID
+(D5E5F21D), twelve indexed qword fields, and singleton 94C3C196. Only shape
+metadata is saved in attribute-purchase-request-shape.json. The ledger still
+contains exactly 100000 VC; there were no profile-upload commits in this test.
+
+Native request construction and CRC32 field-name matching identify the indexed
+qwords as ITEM0/1/2_FROM_LEVEL, TO_LEVEL, PRICE and CLOUD_SAVE_ID. Construction
+1332608 supplies those fields for attribute items. Response processing 1332AE0
+reads ATTRIBUTE_NAME (2F228FB7), ATTRIBUTE_FROM_LEVEL (1D85F783) and
+ATTRIBUTE_TO_LEVEL (8F3E5552). It passes attribute results to the cart completion
+callback. The native apply path checks server/client from-level agreement and
+nondecreasing to-level before 117CDF0 applies a level and 11371B0 is called.
+Exact persistence effects, build-cap validation and retry behavior still need
+verification. These findings do not authorize returning SUCCESS without an
+atomic durable debit/attribute transaction. No more identical negative purchase
+attempts are needed; Back behavior after the latest diagnostic is awaiting the
+user's answer.

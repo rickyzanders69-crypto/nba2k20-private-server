@@ -1,0 +1,98 @@
+{
+  "service_id": "853da8f7",
+  "scope": "field IDs/types/count only; no request values",
+  "shape": {
+    "parsed": true,
+    "fields": [
+      {
+        "field_id": "0c0f9093",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "3fb0141a",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "58922270",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "5dca6408",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "697a38ed",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "7b914263",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "864bcff2",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "94c3c196",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "9736a58b",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "97aadcfc",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "b2080f36",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "b6fddf0b",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "c1ed2239",
+        "kind": "identifier-dword"
+      },
+      {
+        "field_id": "c1ed2239",
+        "kind": "identifier-dword"
+      },
+      {
+        "field_id": "c1ed2239",
+        "kind": "identifier-dword"
+      },
+      {
+        "field_id": "d5e5f21d",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "d5e5f21d",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "d5e5f21d",
+        "kind": "unsigned-qword"
+      },
+      {
+        "field_id": "fd76cfbd",
+        "kind": "identifier-dword"
+      },
+      {
+        "field_id": "fd76cfbd",
+        "kind": "identifier-dword"
+      },
+      {
+        "field_id": "fd76cfbd",
+        "kind": "identifier-dword"
+      },
+      {
+        "field_id": "fee529c4",
+        "kind": "unsigned-qword"
+      }
+    ],
+    "record_count": 22
+  }
+}
