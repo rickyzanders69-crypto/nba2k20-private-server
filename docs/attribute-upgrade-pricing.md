@@ -133,3 +133,11 @@ malformed/foreign-career rejection, catalog routing and unchanged registry/VC
 balance. Before the live test the game exited normally and a fresh verified
 backup captured 14 save/settings files (10922404 bytes) at
 `captures/backups/20261026-115305`; large caches retain their earlier baseline.
+
+After the restart and user connection confirmation, login/profile staging
+completed with zero session error. The attribute quote route returned one
+successful response. Read-only client inspection shows the runtime career ID
+present and native price state **2**, replacing the negative probe's state 3.
+This supports native acceptance of the flat quote table. The displayed one-point
+cost is awaiting user confirmation; purchases, deductions and upgrade persistence
+remain unimplemented/unverified.
