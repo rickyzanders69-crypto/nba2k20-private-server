@@ -67,6 +67,7 @@ class ResearchServer(ThreadingHTTPServer):
         self.attribute_purchase_shape = None
         self.attribute_purchase_successes = 0
         self.attribute_purchase_rejection = None
+        self.attribute_quote_levels_match = None
         self.career_create_shape = None
         self.registration_attempts = 0
         self.registration_rejection = None
@@ -148,6 +149,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                                     'purchases_enabled': self.server.attribute_checkout is not None,
                                                     'purchase_success_responses': self.server.attribute_purchase_successes,
                                                     'last_purchase_rejection': self.server.attribute_purchase_rejection,
+                                                    'last_quote_matches_stored_levels': self.server.attribute_quote_levels_match,
                                                     'last_purchase_shape': self.server.attribute_purchase_shape},
                                **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
@@ -263,6 +265,9 @@ class ResearchHandler(BaseHTTPRequestHandler):
             if quote_route:
                 try:
                     body = attribute_price_response(b''.join(upload_parts), self.server.career_registration)
+                    if self.server.attribute_checkout is not None:
+                        match=self.server.attribute_checkout.quote_levels_match(b''.join(upload_parts))
+                        with self.server.profile_lock:self.server.attribute_quote_levels_match=match
                 except ValueError:
                     self.respond(400, b'{"error":"invalid attribute quote request"}', 'application/json')
                     return

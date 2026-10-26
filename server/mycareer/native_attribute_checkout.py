@@ -91,3 +91,16 @@ class NativeAttributeCheckout:
             records.extend((struct.pack('>IIII',0x2F228FB7,IDENTIFIER,name,0),
                             qword(0x1D85F783,previous),qword(0x8F3E5552,target)))
         return gzip.compress(b''.join(records)+bytes(16),mtime=0)
+
+    def quote_levels_match(self,request):
+        """Metadata-only reload verification after the normal quote validator."""
+        raw,_=_unwrap(request)
+        names=[];levels=[];careers=[]
+        for offset in range(0,len(raw)-16,16):
+            field,marker=struct.unpack_from('>II',raw,offset)
+            if field==0x68B693B2:names.append(struct.unpack_from('>I',raw,offset+8)[0])
+            elif field==0x6DBE0EA3:levels.append(struct.unpack_from('>Q',raw,offset+8)[0])
+            elif field==SAVE_ID:careers.append(struct.unpack_from('>Q',raw,offset+8)[0])
+        return (careers==[self.career_id] and len(names)==len(levels)==19 and
+                len(set(names))==19 and dict(zip(names,levels))==
+                self.store.levels(account=ACCOUNT,career=str(self.career_id)))

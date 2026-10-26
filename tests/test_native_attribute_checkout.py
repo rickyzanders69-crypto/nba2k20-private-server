@@ -13,6 +13,7 @@ from server.mycareer.rewards import CareerRewardLedger
 from server.research_server import ResearchServer
 from tests.test_career_registration import request_build,response_id
 from tools.scripts.profile_sync_fixture import qword
+from server.mycareer.pricing import COMMON
 
 
 def checkout(career_id,changes):
@@ -57,6 +58,12 @@ class NativeCheckoutTests(unittest.TestCase):
         restarted=NativeAttributeCheckout(self.ledger,self.registry,self.limits)
         restarted.purchase(request)
         self.assertEqual(self.ledger.balance(ACCOUNT),99700)
+        names=list(range(6,25))
+        quote=(b''.join(struct.pack('>IIII',0x68B693B2,0x1423ADD2,name,0) for name in names)
+               +b''.join(qword(0x6DBE0EA3,{6:1,7:2}.get(name,0)) for name in names)
+               +b''.join(qword(field,self.career_id if field==0xD5E5F21D else 0) for field in sorted(COMMON))+bytes(16))
+        self.assertTrue(restarted.quote_levels_match(quote))
+        self.assertFalse(restarted.quote_levels_match(quote.replace(qword(0x6DBE0EA3,2),qword(0x6DBE0EA3,0))))
 
     def test_bad_price_schema_career_caps_and_nonupgradeable_attributes_rejected(self):
         adapter=NativeAttributeCheckout(self.ledger,self.registry,self.limits)
