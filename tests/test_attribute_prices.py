@@ -65,7 +65,7 @@ class AttributePriceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             server = ResearchServer(0, profile_store=root/'profile', reward_ledger=root/'vc.sqlite3',
-                                    vc_probe=True, attribute_prices=True,
+                                    vc_probe=True, attribute_prices=True, attribute_purchase_probe=True,
                                     career_registration_db=root/'registry.sqlite3',
                                     career_registration_operation='build', session_update=True)
             career_id = response_id(server.career_registration.register(request_build()))
@@ -83,10 +83,20 @@ class AttributePriceTests(unittest.TestCase):
             try:
                 _, _, login = post('/Session/update', b'')
                 self.assertIn(b'/research/attribute-prices', gzip.decompress(login))
+                self.assertIn(struct.pack('>I', 0x853DA8F7), gzip.decompress(login))
                 status, size, body = post('/research/attribute-prices', price_request(career_id))
                 self.assertEqual(status, 200)
                 self.assertEqual(int(size), len(body))
                 self.assertEqual(post('/research/attribute-prices', price_request(999))[0], 400)
+                status, _, denied = post('/research/attribute-purchase-probe?private=secret', price_request(career_id))
+                self.assertEqual(status, 200)
+                self.assertEqual(struct.unpack_from('>I', gzip.decompress(denied), 8)[0], 0x0BADC0DE)
+                self.assertEqual(server.attribute_purchase_shape['record_count'], 8)
+                self.assertNotIn('secret', str(server.attribute_purchase_shape))
+                self.assertTrue(all(set(field)=={'field_id','kind'}
+                                    for field in server.attribute_purchase_shape['fields']))
+                post('/research/attribute-purchase-probe', b'broken')
+                self.assertEqual(server.attribute_purchase_shape, {'parsed': False})
                 self.assertEqual(server.reward_ledger.balance('local-research-player'), 0)
                 self.assertEqual((root/'registry.sqlite3').read_bytes(), before)
                 self.assertEqual(server.profile_counts['/research/attribute-prices'], 1)
@@ -96,3 +106,5 @@ class AttributePriceTests(unittest.TestCase):
                 thread.join(5)
         with self.assertRaises(ValueError):
             ResearchServer(0, attribute_prices=True)
+        with self.assertRaises(ValueError):
+            ResearchServer(0, attribute_purchase_probe=True)

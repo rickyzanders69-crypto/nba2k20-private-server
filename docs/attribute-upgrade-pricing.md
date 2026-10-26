@@ -162,3 +162,20 @@ status 4 for insufficient funds versus 2 for sufficient funds. A separate
 These are tracing leads, not implemented purchase/commit semantics. With the
 observed balance zero, checkout is expected to encounter insufficient funds;
 no earned VC or test funds were fabricated and no purchase was requested.
+
+## Checkout transport, October 26
+
+After the explicitly requested 100000 VC operator grant (see career-rewards.md),
+the user screenshot shows that balance in-game and a 34-point cart at 3400 VC,
+but PURCHASE FAILED. No native purchase HTTP route was advertised at that time.
+Read-only tracing of 129FFD0 selects service **853DA8F7** for the observed
+currency mode 1. Request construction is 1332040; another cart mode selects
+DCB93DA1 instead. Only the observed mode is added to the new opt-in catalog.
+
+`--attribute-purchase-probe` requires attribute prices and advertises 853DA8F7
+at `/research/attribute-purchase-probe`. It records bounded field IDs/types/count
+only, discards values, and deliberately returns failure 0BADC0DE. It never
+credits/debits VC, mutates attributes or acknowledges a purchase. Tests verify
+catalog routing, shape-only retention, malformed input handling and unchanged
+balance/registry. Native transport capture is pending. This is a diagnostic
+step toward purchase implementation, not checkout support.

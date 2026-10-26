@@ -23,7 +23,7 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False, attribute_purchase_probe=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         if store is not None and (bundle is not None or upload_probe):
             raise ValueError("store cannot be combined with fixture/probe")
@@ -40,6 +40,11 @@ class ProfileSyncFixture:
         if attribute_prices and (not career_registration or not vc_probe):
             raise ValueError('attribute prices require registration and VC transport')
         self.attribute_prices = attribute_prices
+        if attribute_purchase_probe and not attribute_prices:
+            raise ValueError('attribute purchase probe requires attribute prices')
+        self.attribute_purchase_probe = attribute_purchase_probe
+        if attribute_purchase_probe:
+            self.routes = self.routes | {'/research/attribute-purchase-probe'}
         if attribute_prices:
             self.routes = self.routes | {'/research/attribute-prices'}
         if career_create_probe and store is None:
@@ -99,6 +104,8 @@ class ProfileSyncFixture:
                     entries += ((0x6DCBB27D, '/research/upgrade-price-probe'),)
             if self.attribute_prices:
                 entries += ((0x6DCBB27D, '/research/attribute-prices'),)
+            if self.attribute_purchase_probe:
+                entries += ((0x853DA8F7, '/research/attribute-purchase-probe'),)
             if self.career_create_probe:
                 entries += ((0xEF890E83, '/research/career-create-probe'),)
             if self.career_registration:
@@ -133,7 +140,8 @@ class ProfileSyncFixture:
             if path == '/research/vc-earn-probe':
                 records = result_records(0x0BADC0DE)
             records += qword(0x93B1E1E4, vc_balance)
-        elif path in ('/research/upgrade-price-probe', '/research/career-create-probe'):
+        elif path in ('/research/upgrade-price-probe', '/research/career-create-probe',
+                      '/research/attribute-purchase-probe'):
             # No invented quote and no purchase acknowledgement.
             records = result_records(0x0BADC0DE)
         metadata = gzip.compress(records + bytes(16) + payload, mtime=0)
