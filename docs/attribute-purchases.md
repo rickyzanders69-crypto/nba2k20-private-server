@@ -65,3 +65,24 @@ remain retained. The test balance starts at 100000 VC.
 The adapter is enabled, but **native successful purchase, correct visible
 deduction, local save application and process-restart reload are still pending**.
 Do not describe unit/HTTP success as completed in-game persistence.
+
+## First live purchase success
+
+Following the user-authorized restart, the game closed normally and a fresh
+14-file backup (10922413 bytes) verified at
+`captures/backups/20261026-134152`. Fresh login/profile sync succeeded with
+checkout advertised. The user continued purchasing during inspection, so UI
+automation was paused to avoid overlapping input.
+
+The first server review shows seven successful native purchase responses and
+seven durable receipts totaling 12400 VC, leaving 87600 from the 100000 test
+grant. Receipts include three separate one-point 100 VC transitions followed
+by larger orders. Each price equals the level delta times 100. Database
+integrity, contiguous from/to transitions, current levels matching receipts
+and levels within stored caps were verified. Twelve profile-upload responses
+were observed by that point. This establishes native checkout and committed
+server debit/levels for this career, not yet full game-restart persistence.
+
+The user has been asked to pause purchases and return to the hub before the
+restart/reload check. A final pre-restart snapshot must be taken after that
+confirmation because further user purchases can change the balance/levels.
