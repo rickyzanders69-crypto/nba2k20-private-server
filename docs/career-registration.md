@@ -134,3 +134,28 @@ The game exited normally and all 13 save/settings files were backed up and
 verified (7401621 bytes) at captures/backups/20261024-232731 before the retry fix.
 The same existing registry/operation is retained; its allocated registration is
 not reset. Native builder recovery and career reload remain pending.
+
+## October 26 native retry accepted
+
+After the break, the fresh prelaunch backup verified 13 save/settings files
+(7402437 bytes) at captures/backups/20261026-112643. All 107 tests passed.
+The existing private registry and operation were preserved.
+
+The user opened Edit Build on the existing Finisher and reached Choose Your
+Takeover, retaining Lockdown Defender. After Start MyCAREER and skipping the
+intro, the supplied screenshot shows the regular career hub with the next-game
+matchup against Milwaukee. The selected rookie team was not independently
+identified from that opponent image.
+
+Server evidence: two successful career-register responses, two registration
+attempts with no rejection, four durable profile-upload commits, a healthy
+session and no staged profile remaining. Read-only inspection confirms a
+nonzero runtime server career ID. One native attribute-pricing request parsed
+as 42 records. Its deliberate negative response left native price state 3;
+this is not working attribute pricing or purchase support.
+
+This verifies native acceptance of registration/follow-up and reaching the hub
+for this test build. It also establishes Edit Build is usable in this session;
+the previous disabled action was not evidence of a Takeover padlock restriction.
+Normal close/reopen of the new career is the next acceptance check. Full
+progression, arbitrary builds, max-player flow, rewards and MyPARK remain unverified.

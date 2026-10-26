@@ -65,3 +65,9 @@ for any build displaying it. Preserve the selected Takeover and all abilities.
 This request supersedes earlier suggestions to keep the badge or replace it with
 a shield. It has not been implemented. See the October 25 break checkpoint for
 the separate Max MyPLAYER requirement and resume priorities.
+
+October 26: the user successfully opened Edit Build on the same Finisher and
+reached Choose Your Takeover. After retaining Lockdown Defender, career creation
+reached the hub with successful registration responses. Thus the prior disabled
+Edit Build state is not a persistent archetype-specific restriction. The
+padlock graphic remains the Takeover badge; cosmetic removal is still pending.

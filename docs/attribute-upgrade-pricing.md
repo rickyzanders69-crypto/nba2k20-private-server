@@ -100,3 +100,13 @@ files created by registration requests. Live registration transport is pending.
 The subsequent temporary-build test confirmed registration transport and native
 display of the deliberate error. See [career-registration.md](career-registration.md)
 for the 84-record shape, existing-save result and remaining persistence gates.
+
+## October 26 first native attribute request
+
+Following successful Finisher registration and entry to the regular career hub,
+the corrected attribute service was called once. Shape parsing reports 42
+records, including repeated NAME and LEVEL fields and common request metadata.
+No request values are retained in health output. Runtime career ID is now
+present; the missing-ID prerequisite was cleared for this build. The negative
+probe intentionally returns failure, and native pricing state sampled as 3.
+Do not describe the transport milestone as implemented normal-price quotes.
