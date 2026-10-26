@@ -1,4 +1,4 @@
-"""Private VC ledger. Only trusted, verified game-completion adapters may call it.
+"""Private VC ledger with verified game rewards and explicit operator test grants.
 
 Not an NBA2K20 protocol handler or an in-game balance writer.
 """
@@ -35,6 +35,9 @@ class CareerRewardLedger:
                 account TEXT NOT NULL, career TEXT NOT NULL, season TEXT NOT NULL,
                 scheduled_game TEXT NOT NULL, amount INTEGER NOT NULL CHECK(amount >= 0),
                 PRIMARY KEY(account, career, season, scheduled_game))''')
+            connection.execute('''CREATE TABLE IF NOT EXISTS test_grants (
+                operation TEXT PRIMARY KEY, account TEXT NOT NULL,
+                amount INTEGER NOT NULL CHECK(amount > 0 AND amount <= 1000000))''')
             connection.commit()
 
     def _connect(self):
@@ -51,8 +54,40 @@ class CareerRewardLedger:
     def balance(self, account):
         account = self._identifier(account)
         with closing(self._connect()) as connection:
-            return connection.execute('SELECT COALESCE(SUM(amount),0) FROM game_rewards WHERE account=?',
-                                      (account,)).fetchone()[0]
+            return self._balance(connection, account)
+
+    @staticmethod
+    def _balance(connection, account):
+        return connection.execute('''SELECT COALESCE(SUM(amount),0) FROM (
+            SELECT amount FROM game_rewards WHERE account=? UNION ALL
+            SELECT amount FROM test_grants WHERE account=?)''', (account, account)).fetchone()[0]
+
+    def grant_test_vc(self, *, account, operation, amount):
+        """Operator-only test funds; no HTTP route and no fabricated game result."""
+        account, operation = self._identifier(account), self._identifier(operation)
+        if type(amount) is not int or not 1 <= amount <= 1000000:
+            raise ValueError('invalid test grant amount')
+        with closing(self._connect()) as connection:
+            try:
+                connection.execute('BEGIN IMMEDIATE')
+                previous = connection.execute('SELECT account,amount FROM test_grants WHERE operation=?',
+                                              (operation,)).fetchone()
+                if previous is not None and previous != (account, amount):
+                    raise ValueError('test grant operation already used')
+                if previous is None:
+                    connection.execute('INSERT INTO test_grants VALUES (?,?,?)', (operation, account, amount))
+                balance = self._balance(connection, account)
+                connection.commit()
+            except BaseException:
+                connection.rollback()
+                raise
+        with closing(self._connect()) as connection:
+            verified = connection.execute('SELECT account,amount FROM test_grants WHERE operation=?',
+                                          (operation,)).fetchone()
+        if verified != (account, amount):
+            raise OSError('test grant readback failed')
+        return {'credited_vc': amount if previous is None else 0,
+                'duplicate': previous is not None, 'balance_vc': balance}
 
     def credit_completed_game(self, *, account, career, season, scheduled_game,
                               competition, completion_verified):
@@ -72,8 +107,7 @@ class CareerRewardLedger:
                 credited = self.game_reward_vc
             else:
                 credited = 0
-            balance = connection.execute('SELECT COALESCE(SUM(amount),0) FROM game_rewards WHERE account=?',
-                                         (account,)).fetchone()[0]
+            balance = self._balance(connection, account)
             connection.commit()
             return {'credited_vc': credited, 'duplicate': existing is not None, 'balance_vc': balance}
         except BaseException:

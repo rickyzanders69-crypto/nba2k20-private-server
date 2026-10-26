@@ -71,3 +71,22 @@ and committed a native userdata upload. User screenshot shows the regular career
 hub after the native skip and team selection. Earn submission has not occurred.
 The 100000 payout remains gated on a verified NBA completion adapter. The test
 listener has a 30-minute bounded window and restores runtime pointers afterward.
+
+## October 26 explicit upgrade-test funds
+
+At the user's explicit request, added operator-only `grant_test_vc` with a
+separate `test_grants` table. Grants use a unique operation, validate amounts,
+commit with FULL synchronous storage, verify readback and reject operation
+reuse with changed account/amount. Balance sums genuine rewards plus test
+grants; no completed game is invented and there is no HTTP grant route.
+
+Before changing the live ledger, the server stopped and SQLite backup verified
+integrity and existing reward rows at
+`captures/backups/vc-grant-20261026-120815`. The one-time
+`attribute-upgrade-test-20261026-100k` operation credited exactly 100000 VC.
+An operator balance-response check returned 100000, and the subsequent user
+screenshot independently confirms the game displays 100000. All 111 tests pass,
+including concurrent/restart grant deduplication and reward/grant separation.
+
+The screenshot's x34 cart totals 3400 VC but displays PURCHASE FAILED. Balance
+remains 100000; checkout and durable upgrade application are not implemented.

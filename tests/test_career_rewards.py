@@ -8,6 +8,23 @@ from server.research_server import ResearchServer
 
 
 class CareerRewardTests(unittest.TestCase):
+    def test_operator_grant_is_durable_deduplicated_and_separate_from_game_rewards(self):
+        grant = dict(account='local-player', operation='upgrade-test-1', amount=100000)
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            results = list(executor.map(lambda _: self.ledger.grant_test_vc(**grant), range(16)))
+        self.assertEqual(sum(r['credited_vc'] for r in results), 100000)
+        restarted = CareerRewardLedger(self.database, game_reward_vc=100000)
+        self.assertEqual(restarted.balance('local-player'), 100000)
+        self.assertEqual(restarted.grant_test_vc(**grant)['credited_vc'], 0)
+        for changes in ({'amount': 1}, {'account': 'other-player'}):
+            with self.assertRaises(ValueError):
+                restarted.grant_test_vc(**(grant | changes))
+        for amount in (True, 0, -1, 1000001):
+            with self.assertRaises(ValueError):
+                restarted.grant_test_vc(**(grant | {'operation': 'invalid', 'amount': amount}))
+        self.assertEqual(restarted.balance('other-player'), 0)
+        self.assertEqual(restarted.credit_completed_game(**self.game)['balance_vc'], 200000)
+
     def test_server_explicitly_loads_policy_without_crediting(self):
         with self.assertRaises(ValueError):
             ResearchServer(0, reward_ledger=self.database)
