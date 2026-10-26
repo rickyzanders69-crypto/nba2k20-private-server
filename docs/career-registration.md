@@ -157,5 +157,12 @@ this is not working attribute pricing or purchase support.
 This verifies native acceptance of registration/follow-up and reaching the hub
 for this test build. It also establishes Edit Build is usable in this session;
 the previous disabled action was not evidence of a Takeover padlock restriction.
-Normal close/reopen of the new career is the next acceptance check. Full
-progression, arbitrary builds, max-player flow, rewards and MyPARK remain unverified.
+The subsequent file-list screenshot identifies this new career as Finisher —
+Rockets, Season 1, Game 1. The user then confirmed that selecting this saved
+career loaded MyCAREER again. Read-only inspection after that report still
+shows the runtime server career ID present, session error zero and no staged
+profile. The server has five durable profile-upload commits. This verifies
+returning to the file list and reloading this career within the same game
+process; it does not yet verify a full game-process restart or gameplay progress.
+Full progression, arbitrary builds, max-player flow, rewards and MyPARK remain
+unverified.
