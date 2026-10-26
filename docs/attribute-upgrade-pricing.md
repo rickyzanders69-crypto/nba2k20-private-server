@@ -179,3 +179,14 @@ credits/debits VC, mutates attributes or acknowledges a purchase. Tests verify
 catalog routing, shape-only retention, malformed input handling and unchanged
 balance/registry. Native transport capture is pending. This is a diagnostic
 step toward purchase implementation, not checkout support.
+
+The previous failed cart remained animated and the process reported responding,
+but Escape and clicking its visible Back control did not leave the menu. No
+purchase-probe request had reached the server. Closed the game normally with
+Alt+F4, verified a fresh 14-file save/settings backup (10922413 bytes) at
+`captures/backups/20261026-121859`, and made integrity-checked SQLite backups of
+the VC ledger and career registry under its `server-state` directory. The
+stored test balance remained 100000. A fresh game process returned to the main
+menu and completed login/profile staging with the diagnostic service included.
+Native checkout capture and Back behavior after a proper negative HTTP response
+are pending; the previous menu problem is not yet fixed by a proven code change.
