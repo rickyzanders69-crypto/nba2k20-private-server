@@ -148,3 +148,17 @@ the cumulative table to start at zero, then increase by 100 per target level;
 the unit check now explicitly covers 1, 25 and 74 points. The expected x25 cost
 is 2500 VC. Native display confirmation of this correction is pending. The
 screenshot shows balance zero and pending cart changes, not a purchase.
+
+The corrected server served a fresh quote after menu re-entry. The user
+confirmed that all tested one-point selections now display **100 VC**. Displayed
+pricing is verified for this Finisher career; arbitrary builds and full-range
+cart totals still need coverage. Checkout and persistence are separate work.
+
+Read-only checkout tracing found `ATTRIBUTEUPGRADES_MENU::HandlePrimary` at
+519B80 calls 132C0B0 and reads cart status through 132BFF0. The cart routine
+calculates its total, compares against the local displayed balance and selects
+status 4 for insufficient funds versus 2 for sufficient funds. A separate
+`OnlineStoreCart_ApplyPurchasedAttributeData` path has references near 132BC71.
+These are tracing leads, not implemented purchase/commit semantics. With the
+observed balance zero, checkout is expected to encounter insufficient funds;
+no earned VC or test funds were fabricated and no purchase was requested.
