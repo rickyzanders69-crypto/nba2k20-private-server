@@ -210,5 +210,7 @@ nondecreasing to-level before 117CDF0 applies a level and 11371B0 is called.
 Exact persistence effects, build-cap validation and retry behavior still need
 verification. These findings do not authorize returning SUCCESS without an
 atomic durable debit/attribute transaction. No more identical negative purchase
-attempts are needed; Back behavior after the latest diagnostic is awaiting the
-user's answer.
+attempts are needed. The user subsequently confirmed B/Back works after the
+latest diagnostic response. This verifies recoverable failure for this tested
+HTTP response; it does not prove the earlier missing-service failure is fixed
+in every path. Checkout success and saved upgrade application remain pending.
