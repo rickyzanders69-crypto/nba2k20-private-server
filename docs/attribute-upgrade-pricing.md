@@ -22,9 +22,10 @@ The binary response deliberately fails with 0BADC0DE: no fabricated quote,
 purchase success, VC debit, balance update or attribute mutation occurs here.
 An error is expected in the live test; the point is to verify transport/schema.
 
-The user selected preservation of normal VC prices. Do not substitute a custom
-or free price schedule. A zero quote must not be used merely to
-clear the UI error. Future purchase support must validate caps, quote identity,
+Initially the user selected preservation of normal VC prices. On October 26
+the user explicitly changed this to **100 VC per attribute point**. This is a
+custom server policy, not a recovered original price schedule. A zero quote
+must not be used merely to clear the UI error. Future purchase support must validate caps, quote identity,
 sufficient balance, deduplication and durable attribute application before success.
 
 Fresh closed-game backup verified 16 files / 6198486677 bytes before this test.
@@ -110,3 +111,25 @@ No request values are retained in health output. Runtime career ID is now
 present; the missing-ID prerequisite was cleared for this build. The negative
 probe intentionally returns failure, and native pricing state sampled as 3.
 Do not describe the transport milestone as implemented normal-price quotes.
+
+## October 26 flat-price quote experiment
+
+`--attribute-prices` explicitly enables the attribute-specific 6DCBB27D service
+at `/research/attribute-prices`. It requires the controlled career registry and
+VC transport. The generic shop price service remains a negative probe when
+enabled; it is not redirected to the attribute schema.
+
+Quotes validate bounded inline request framing, NAME/LEVEL pairing, distinct
+registered attribute names, a matching operation/career ID and levels 0..75.
+They echo current levels and supply 75 cumulative price entries in both native
+price arrays. Adjacent differences are 100 VC. The callback's level matching,
+array stride and cumulative-to-marginal conversion were inspected in the owned
+client. Native acceptance is still pending. Quotes do not establish legal build
+caps, spend VC, change attributes or authorize a purchase. No purchase handler
+has been enabled.
+
+All 110 automated tests pass, including quote decoding, all marginal prices,
+malformed/foreign-career rejection, catalog routing and unchanged registry/VC
+balance. Before the live test the game exited normally and a fresh verified
+backup captured 14 save/settings files (10922404 bytes) at
+`captures/backups/20261026-115305`; large caches retain their earlier baseline.

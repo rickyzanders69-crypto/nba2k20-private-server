@@ -10,6 +10,7 @@ from pathlib import Path
 from tools.scripts.profile_bundle import MAX_BYTES
 from server.profile_store import LocalProfileStore
 from server.mycareer.registration import LocalCareerRegistration
+from server.mycareer.pricing import attribute_price_response, VC_PER_POINT
 from server.name_validation import name_validation_response
 from server.mycareer.rewards import CareerRewardLedger, load_reward_policy
 from tools.scripts.profile_sync_fixture import ProfileSyncFixture
@@ -27,7 +28,8 @@ class ResearchServer(ThreadingHTTPServer):
                  negative_account_data=False, minimal_account_data=False, profile_bundle=None,
                  session_update=False, upload_probe=False, profile_store=None, name_validation=False,
                  reward_ledger=None, reward_policy=None, vc_probe=False, upgrade_price_probe=False,
-                 career_create_probe=False, career_registration_db=None, career_registration_operation=None):
+                 career_create_probe=False, career_registration_db=None, career_registration_operation=None,
+                 attribute_prices=False):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
@@ -56,6 +58,9 @@ class ResearchServer(ThreadingHTTPServer):
             raise ValueError("registration requires profile storage and excludes negative probe")
         self.career_registration = (LocalCareerRegistration(career_registration_db, career_registration_operation)
                                     if career_registration_db is not None else None)
+        if attribute_prices and (self.career_registration is None or not vc_probe):
+            raise ValueError('attribute prices require registration and VC transport')
+        self.attribute_prices = attribute_prices
         self.career_create_shape = None
         self.registration_attempts = 0
         self.registration_rejection = None
@@ -69,7 +74,8 @@ class ResearchServer(ThreadingHTTPServer):
                                                   name_validation=name_validation, vc_probe=vc_probe,
                                                   upgrade_price_probe=upgrade_price_probe,
                                                   career_create_probe=career_create_probe,
-                                                  career_registration=self.career_registration is not None)
+                                                  career_registration=self.career_registration is not None,
+                                                  attribute_prices=attribute_prices)
                                 if profile_bundle is not None or self.profile_store is not None else None)
         self.upload_commits = 0
         self.profile_counts = {path: 0 for path in self.profile_fixture.routes} if self.profile_fixture else {}
@@ -124,6 +130,9 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                'last_career_create_shape': self.server.career_create_shape,
                                'registration': {'attempts': self.server.registration_attempts,
                                                 'last_rejection': self.server.registration_rejection},
+                               'attribute_prices': {'enabled': self.server.attribute_prices,
+                                                    'vc_per_point': VC_PER_POINT if self.server.attribute_prices else None,
+                                                    'purchases_enabled': False},
                                **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
                                   if self.server.profile_store is not None else {}),
@@ -160,6 +169,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
         price_route = profile_route and profile_path == '/research/upgrade-price-probe'
         career_create_route = profile_route and profile_path == '/research/career-create-probe'
         registration_route = profile_route and profile_path == '/research/career-register'
+        quote_route = profile_route and profile_path == '/research/attribute-prices'
         diagnostic_route = vc_earn_route or price_route or career_create_route
         if upload_route:
             with self.server.profile_lock:
@@ -186,16 +196,16 @@ class ResearchHandler(BaseHTTPRequestHandler):
             if name_route and remaining > 4096:
                 self.respond(413, b'{"error":"name request too large"}', "application/json")
                 return
-            if (diagnostic_route or registration_route) and remaining > 65536:
+            if (diagnostic_route or registration_route or quote_route) and remaining > 65536:
                 self.respond(413, b'{"error":"earn probe too large"}', 'application/json')
                 return
             prefix = b""
-            upload_parts = [] if store_upload or name_route or diagnostic_route or registration_route else None
+            upload_parts = [] if store_upload or name_route or diagnostic_route or registration_route or quote_route else None
             while remaining:
                 chunk = self.rfile.read(min(remaining, 8192))
                 if upload_route and len(prefix) < 4:
                     prefix += chunk[:4-len(prefix)]
-                if store_upload or name_route or diagnostic_route or registration_route:
+                if store_upload or name_route or diagnostic_route or registration_route or quote_route:
                     upload_parts.append(chunk)
                 consumed = len(chunk)
                 if not consumed:
@@ -203,6 +213,19 @@ class ResearchHandler(BaseHTTPRequestHandler):
                     return
                 remaining -= consumed
             upload_committed = False
+            if quote_route:
+                try:
+                    body = attribute_price_response(b''.join(upload_parts), self.server.career_registration)
+                except ValueError:
+                    self.respond(400, b'{"error":"invalid attribute quote request"}', 'application/json')
+                    return
+                except (OSError, sqlite3.Error):
+                    self.respond(503, b'{"error":"quote storage unavailable"}', 'application/json')
+                    return
+                with self.server.profile_lock:
+                    self.server.profile_counts[profile_path] += 1
+                self.respond(200, body, 'application/octet-stream', fieldlist_size=len(body))
+                return
             if diagnostic_route:
                 # Retain shape only: never names, values, identifiers, tokens,
                 # request headers/query strings or raw earn bodies.
@@ -347,6 +370,8 @@ def main():
                         help='Native balance/negative earn transport probe; never awards VC')
     parser.add_argument('--upgrade-price-probe', action='store_true',
                         help='Negative attribute-price transport probe; no quotes or purchases')
+    parser.add_argument('--attribute-prices', action='store_true',
+                        help='Experimental 100 VC per point attribute quotes; no purchases')
     parser.add_argument('--career-create-probe', action='store_true',
                         help='Negative career registration probe; shape only, no IDs or save success')
     parser.add_argument('--career-registration-db', type=Path,
@@ -364,6 +389,8 @@ def main():
         parser.error('--vc-probe requires --reward-ledger')
     if args.upgrade_price_probe and not args.vc_probe:
         parser.error('--upgrade-price-probe requires --vc-probe')
+    if args.attribute_prices and (args.career_registration_db is None or not args.vc_probe):
+        parser.error('--attribute-prices requires career registration and --vc-probe')
     if args.career_create_probe and args.profile_store is None:
         parser.error('--career-create-probe requires --profile-store')
     if (args.career_registration_db is None) != (args.career_registration_operation is None):
@@ -394,7 +421,8 @@ def main():
                         vc_probe=args.vc_probe, upgrade_price_probe=args.upgrade_price_probe,
                         career_create_probe=args.career_create_probe,
                         career_registration_db=args.career_registration_db,
-                        career_registration_operation=args.career_registration_operation) as server:
+                        career_registration_operation=args.career_registration_operation,
+                        attribute_prices=args.attribute_prices) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

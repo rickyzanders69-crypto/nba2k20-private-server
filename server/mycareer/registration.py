@@ -121,3 +121,17 @@ class LocalCareerRegistration:
         if not 2 <= career_id <= 0x7FFFFFFFFFFFFFFF:
             raise ValueError('career identifier out of range')
         return gzip.compress(result_records() + build + qword(SAVE_ID, career_id) + bytes(16), mtime=0)
+
+    def attribute_names(self, career_id):
+        """Validate this controlled operation before serving a read-only quote."""
+        with closing(self._connect()) as connection:
+            row = connection.execute('SELECT sequence,digest,build FROM registrations WHERE operation=?',
+                                     (self.operation,)).fetchone()
+        if row is None or career_id != row[0]+1:
+            raise ValueError('unknown quote career')
+        build = row[2]
+        if hashlib.sha256(build).hexdigest() != row[1]:
+            raise ValueError('invalid registered build')
+        return {struct.unpack_from('>I', build, offset+8)[0]
+                for offset in range(0, len(build), 16)
+                if struct.unpack_from('>I', build, offset)[0] == 0x68B693B2}

@@ -23,7 +23,7 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         if store is not None and (bundle is not None or upload_probe):
             raise ValueError("store cannot be combined with fixture/probe")
@@ -37,6 +37,11 @@ class ProfileSyncFixture:
         if upgrade_price_probe and not vc_probe:
             raise ValueError('upgrade price probe requires VC probe')
         self.upgrade_price_probe = upgrade_price_probe
+        if attribute_prices and (not career_registration or not vc_probe):
+            raise ValueError('attribute prices require registration and VC transport')
+        self.attribute_prices = attribute_prices
+        if attribute_prices:
+            self.routes = self.routes | {'/research/attribute-prices'}
         if career_create_probe and store is None:
             raise ValueError('career creation probe requires profile storage')
         if career_registration and (store is None or career_create_probe):
@@ -69,7 +74,7 @@ class ProfileSyncFixture:
             raise ValueError('unknown profile fixture route')
         if not 1 <= port <= 65535:
             raise ValueError('invalid loopback port')
-        if path == '/research/career-register':
+        if path in ('/research/career-register', '/research/attribute-prices'):
             raise ValueError('registration must commit through dedicated handler')
         bundle = self.store.read() if self.store is not None else self.bundle
         records = result_records()
@@ -89,8 +94,11 @@ class ProfileSyncFixture:
                             (0x8C262990, '/research/vc-balance'),
                             (0x5008DCB8, '/research/vc-earn-probe'))
             if self.upgrade_price_probe:
-                entries += ((0x5978B00C, '/research/upgrade-price-probe'),
-                            (0x6DCBB27D, '/research/upgrade-price-probe'))
+                entries += ((0x5978B00C, '/research/upgrade-price-probe'),)
+                if not self.attribute_prices:
+                    entries += ((0x6DCBB27D, '/research/upgrade-price-probe'),)
+            if self.attribute_prices:
+                entries += ((0x6DCBB27D, '/research/attribute-prices'),)
             if self.career_create_probe:
                 entries += ((0xEF890E83, '/research/career-create-probe'),)
             if self.career_registration:
