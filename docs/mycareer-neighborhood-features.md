@@ -21,7 +21,7 @@ retain their historical observations and can describe an earlier failure.
 | Neighborhood discovery | Negative WORLD:SEARCH route receives native requests | Actual world directory, identity/membership, expiry and usable host/relay |
 | Peer transport | Local UDP admission exchange implemented; native admission and relay data receive checks verified in isolation | Wire live directory to complete relay transport, liveness/disconnect and world hosting |
 | World hello and acknowledgment | Hello decoder and ACK encoder verified against isolated native code | Connect to verified transport and implement hello semantics |
-| Spawn into Neighborhood | Scene renders; full-object/update packet framing and native type factories mapped | Inner world/player archives, authoritative ownership, appearance and initial object versions |
+| Spawn into Neighborhood | Scene renders; packet framing, native type factories and thirteen-field world archive structure mapped | World field meanings/values, player archive, authoritative ownership, appearance and initial object versions |
 | Walk and see other players | Not implemented | Object creation/update/destruction, ordering, resync and two independent clients |
 | Enter and leave courts/games | Not implemented | Court objects, slots, joining, teams, start/end lifecycle and disconnect recovery |
 | Neighborhood interactions | Not implemented | Inventory, appearance/equipment and each required interaction's native contract |
@@ -54,9 +54,9 @@ Separately complete an NBA career game and verify exactly one 100,000-VC reward,
 including duplicate completion/reconnect attempts. A test grant is not a game
 reward. Do not mark every build supported from one Finisher test.
 
-Current verification: 142 repository tests pass; isolated native-code tests
+Current verification: 145 repository tests pass; isolated native-code tests
 verify address decoding, reply validation branches, envelope construction,
 object-request serialization, acknowledgment correlation, relay admission and
-relay data receive validation and object-packet dispatch. Neighborhood is
+relay data receive validation, object-packet dispatch and world archive structure. Neighborhood is
 still unimplemented as a live playable world. No new entry retry is useful
 until a real transport/world session is ready.

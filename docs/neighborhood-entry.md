@@ -307,3 +307,36 @@ existing object is present. Consequently a packet acknowledgment cannot stand
 in for successful deserialization and correct identity/version application.
 Inner world/player archive schemas, dependencies, ownership and initialization
 callbacks still need implementation before the live directory advertises entry.
+
+## World archive structure, October 27
+
+server/world/world_archive.py adds the inner WORLD archive structure, without
+inventing initialization values. The shared archive reader 3D9E30 reads two
+64-bit words using 1D52140 before calling presence reader virtual +198 and field
+reader +1A0. The first word becomes object +40 (object ID), the second +48; its
+semantic role remains unnamed (`secondary_id`), and it must not be equated with
+the separate 32-bit version getter at virtual +108.
+
+WORLD presence reader 1573840 reads thirteen one-bit flags, MSB first in the
+standard network archive configuration. Serializer 3DB8FB..3DB91D pads the flag
+stream to a byte boundary before writing field values. Field reader 1571B20
+consumes present fields in order, with raw widths 4,2,2,4,4,4,4,4,4,1,variable,8,4.
+The variable field reads a raw little-endian 32-bit length and then bytes into a
+128-byte inline buffer. The server codec rejects larger lengths before any use.
+Numeric field slots remain unnamed because their gameplay meanings and valid
+initial values have not been recovered.
+
+Four independent Unicorn cases ran the copied native presence reader, actual
+cached-bit reader and world field routine with empty, complete, sparse and
+128-byte-buffer inputs. The underlying raw-stream copy and memory clearing were
+modeled; all thirteen native flags, field destinations and consumed sizes matched
+the encoder. The common identity setter widths were separately inspected, not
+validated through a complete native archive-constructor run. This is structural
+verification, not a native world spawn or proof of initialization semantics.
+
+Player archive investigation identifies a substantially larger presence map and
+separate field reader at F868E0. ProcessPlayerServerObject at 102B700 compares the
+player object's +A0 qword with the local player's user identity before binding an
+existing player. A blank player object cannot satisfy this identity/appearance
+contract. Player archive support and the remaining world configuration values
+are still pending; the structural world codec is not connected to live discovery.
