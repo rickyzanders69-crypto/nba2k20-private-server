@@ -54,11 +54,12 @@ Separately complete an NBA career game and verify exactly one 100,000-VC reward,
 including duplicate completion/reconnect attempts. A test grant is not a game
 reward. Do not mark every build supported from one Finisher test.
 
-Current verification: 160 repository tests pass; isolated native-code tests
+Current verification: 163 repository tests pass; isolated native-code tests
 verify address decoding, reply validation branches, envelope construction,
 object-request serialization, acknowledgment correlation, relay admission and
 relay data receive validation, object-packet dispatch, world archive structure
 outer player archive field reading, native nested inflation, schema fingerprints
 and authenticated snapshot receipt over a local diagnostic socket. Neighborhood is
 still unimplemented as a live playable world. No new entry retry is useful
-until a real transport/world session is ready.
+until a real transport/world session is ready. A bounded first-relay diagnostic
+is now prepared separately; its native entry result remains pending.

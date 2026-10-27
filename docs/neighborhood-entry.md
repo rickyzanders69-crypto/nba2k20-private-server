@@ -441,3 +441,33 @@ alone therefore cannot complete authoritative world initialization.
 No live discovery response advertises the diagnostic listener. It still needs
 validated world configuration, authoritative initialization and ongoing world
 updates before a Neighborhood entry retry can demonstrate gameplay.
+
+
+## Native relay endpoint and first live transport probe, October 27
+
+Native relay SendToList passes its address qword to 1D6BF10 -> 1D8C9F0.
+The send-to branch constructs an AF_INET sockaddr with `htonl(address_dword)`
+and `htons(first_word)`; the relay packet builders use the second word as the
+channel. Three isolated executions of that native branch matched the expected
+IPv4/port bytes, with Winsock conversion/send imports modeled. This establishes
+the endpoint semantics previously left unresolved.
+
+`LocalRelayEndpoint` fixes the address to loopback and requires a real bound
+port. `LocalDiscoveryProbe` encodes a single-member MATCHING diagnostic reply
+with coherent machine/user count-one fields, matching relay channel, match ID,
+session word and 16-byte admission credential. A socket integration test derives
+its destination/credentials from the encoded response and successfully admits
+to the actual bound listener. This tests local directory-to-relay consistency;
+it does not initialize a world. An additional isolated run of the native
+field-list decoder accepted the exact twelve-field reply and reproduced the
+address, user, machine and credential values; field setters/lookup were modeled.
+
+A private, bounded harness now serves this diagnostic reply only while the real
+listener is alive. Its default remains a negative search response after expiry;
+the normal repository HTTP server still advertises no playable Neighborhood.
+Fresh fourteen-file backup 20261027-131931 was verified before activating the
+harness. The game logged into the local backend automatically. Screen control
+failed twice with `foreground window did not report a process id`; controller
+input was requested for one existing-career entry attempt. The first native search reached HTTP, but no admission datagram arrived and
+the world reached error state 11. A longer read-only state/result observer is
+active for the requested follow-up. No gameplay success is claimed.

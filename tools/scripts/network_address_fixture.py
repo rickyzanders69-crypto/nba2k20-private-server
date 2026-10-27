@@ -1,7 +1,8 @@
 """Code-derived VCNetworkAddress record codec for offline protocol work.
 
 The reviewed decoder consumes one big-endian dword and two big-endian words.
-Component semantics (including port meaning) are intentionally not inferred.
+For the relay path, the dword is IPv4, the first word is the UDP port,
+and the second word is the packed relay channel (see server.world.relay_endpoint).
 This module neither opens sockets nor advertises a working world session.
 """
 import struct
