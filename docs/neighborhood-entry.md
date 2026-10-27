@@ -340,3 +340,38 @@ player object's +A0 qword with the local player's user identity before binding a
 existing player. A blank player object cannot satisfy this identity/appearance
 contract. Player archive support and the remaining world configuration values
 are still pending; the structural world codec is not connected to live discovery.
+
+## Player archive structure and nested boundaries, October 27
+
+server/world/player_archive.py preserves the complete outer player archive:
+two big-endian qwords, 159 presence bits with one zero padding bit, then the
+present fields in native order. The presence reader has 125 static bit-reader
+calls, but two loops expand to five and thirty-one fields: 159 actual flags.
+Counting static call instructions as field count would misalign the archive.
+The first 91 fields are scalar byte sequences; later fields include inline
+byte/wide-character buffers, five nested blocks, six qwords, thirty-one nested
+slots, additional buffers/scalars and a final 256-byte inline buffer. Nested
+bytes are retained exactly; structural decoding is not inner-schema validation.
+
+The isolated native presence reader F89950, bit reader 1D52140 and complete
+field reader F868E0 passed 165 synthetic cases: empty, all-present with empty
+nested data, all 159 individual slots, and four inline-buffer boundaries.
+The raw stream reads and memory clearing were modeled; byte consumption and
+presence destinations were checked. Nonempty nested deserialization and actual
+player initialization were not executed in this verification.
+
+server/world/player_nested.py adds bounded zlib unpacking for all 37 nested
+slots. Helper 1D4E310 delegates to 1D4E770 for nonoverlapping buffers, calls
+inflateInit2 with the observed zlib 1.2.6 ABI/version and the caller's windowBits
+argument (zero here), then runs inflate to stream end. Observed output capacities
+are 60/F50/280/1F68/2A0 hex for slots 94..98, 230 hex for slots 106..136 and
+70 hex for slot 139. These are capacity bounds, not evidence for valid field
+values. Zero-length nested fields follow the native skip path.
+
+Tests cover capacity boundaries, corrupt/truncated streams, trailing data,
+multiple streams, unsupported wrappers and expansion limits. Unlike the outer
+player reader verification, nested unpacking has not yet been run against the
+complete native inflate helper. Successful unpacking also does not validate the
+inner schemas or their identity/appearance relationships. The game has since
+closed; no new game process, live discovery response or save mutation was made
+for these components.
