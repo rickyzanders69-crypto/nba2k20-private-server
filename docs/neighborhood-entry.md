@@ -108,9 +108,36 @@ The address field 6CD5D4F9 is specifically accessed through
 VCFIELDLIST_READ_ONLY::GetVCNetworkAddress at 1CEDAA0, not the unsigned-integer
 accessor. Both it and the address-list accessor 1CEDBD0 require native field
 type 0F. The element accessor 1CEAA70 reads eight-byte address elements. This
-establishes the native type and element width, but not yet the on-wire marker,
-address byte order, or how a usable world host is selected. An integer field
+establishes the native type and element width. An integer field
 with the same apparent eight bytes is not sufficient.
+
+Further decoder inspection establishes wire marker 320B919B, with separate
+big-endian 32/16/16-bit components. The new offline address codec and metadata
+inspector support this format; the live probe response remains negative.
+CRC checks against image strings identify 6CD5D4F9 as RELAY_SERVER_ADDRESS,
+1A236EC5 as MATCHING, and ECBCCDF8 as PLAYING. The semantic role of the two
+address words and the other accepted state identifiers remains unresolved.
+
+The uncompressed successful-reply path also requires AE6EEA84 to contain exactly
+16 bytes and A2026379 to have a nonzero low dword. Omitting this blob fails with
+5E258B00; these are not optional on that path. Their exact transport semantics
+are not established, so no production keys are invented or logged.
+
+An independent Unicorn run of the copied ValidateServerReply code accepted a
+synthetic single-member model and rejected seven deliberate defects: missing
+match ID, missing/short 16-byte blob, zero relay address, own machine missing
+from the membership list, incorrect user total and zero user ID. Field getters,
+memory helpers and logging were modeled using synthetic data, so this is a
+validation-branch check, not execution of the complete wire parser, encryption,
+relay handshake, world initialization or native gameplay. The address decoder
+was separately executed with four synthetic byte-order cases. No debugger,
+remote function call or game-memory write was used for these checks.
+
+Peer connectivity Update (1F33A40) compares match component +68 and +70 and
+selects UpdateAsLeader (1F340E0) when equal, or UpdateAsClient (1F33AE0) otherwise.
+ProcessServerResult selects the lowest machine ID in its member list as leader
+at 1F2D8D4..1F2DA85. This proves a transport leader-election path, but does not
+prove that the retail client supplies an authoritative Neighborhood world host.
 
 The client contains peer-connectivity components, but that does not establish
 that Neighborhood can operate as a client-hosted world. Hosting role, endpoint
@@ -118,3 +145,6 @@ serialization, world initialization and subsequent handshake remain unresolved.
 No successful discovery reply or world handshake has been implemented. The
 negative probe remains explicit about that limitation and does not mutate VC
 or attribute upgrades.
+
+Validation after the address-codec change: 124 repository tests passed. No
+additional unchanged live entry retry was requested.

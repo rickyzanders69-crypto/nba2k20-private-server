@@ -14,6 +14,7 @@ INLINE = {
     0x1423ADD2: "identifier-dword",
     0x6314DB26: "boolean-dword",
     0xB7EA1CD0: "float-dword",
+    0x320B919B: "network-address",
 }
 REFERENCED = {
     0x36182E83: ("bytes", 1),

@@ -39,6 +39,7 @@ silently overwrites duplicates would lose data. The record loop is at 0x1d870b2.
 | 1423add2 | Byte-swap dword; setter 0x1ceed90 | identifier-dword |
 | 6314db26 | Byte-swap dword and test nonzero; setter 0x1cf12e0 | boolean-dword |
 | b7ea1cd0 | Rearrange float's four bytes; setter 0x1cef8e0 | float-dword |
+| 320b919b | Swap dword and two words independently; setter 0x1cf0e00 | network-address |
 | 36182e83 | Offset and byte count; setter 0x1cf0400 | bytes |
 | 6e46752f | Offset and byte count, bounded zero search; setter 0x1cefa70 | narrow-string |
 | 7a4d534c | Offset and character count, swapped 16-bit units; setter 0x1cf05a0 | wide-string |
@@ -46,6 +47,15 @@ silently overwrites duplicates would lose data. The record loop is at 0x1d870b2.
 Additional compound and numeric markers exist and are deliberately unsupported by
 the offline inspector. Blob contents may themselves encode another container; the
 inspector reports their locations/lengths rather than recursively interpreting them.
+
+The network-address branch at 1D86A8F..1D86AC1 reads the inline eight-byte
+value as big-endian 32/16/16-bit components, not one big-endian qword. The setter
+requires internal type 0F. The offline codec in network_address_fixture.py keeps
+the components separate and does not infer the meaning of either 16-bit word.
+Repeated records accumulate address-array elements. Four synthetic cases were
+checked against this copied decoder branch in an independent Unicorn emulator;
+no game calls or writes were made. This establishes byte order, not live endpoint
+connectivity. The inspector reports only the type and never address values.
 
 ## Tool limits versus game behavior
 
