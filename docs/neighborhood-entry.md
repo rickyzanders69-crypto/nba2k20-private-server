@@ -81,7 +81,10 @@ Health reports `neighborhood.implemented=false` and `last_search_shape`.
 This is a request-contract probe, not world hosting or matchmaking support.
 Three new tests cover opt-in catalogs, negative responses, bounded requests,
 shape-only retention and no profile upload mutation. Full suite: 122 passed.
-Native acceptance and request shape are the next test; not yet confirmed.
+Native discovery routing was confirmed on October 26: four WORLD:SEARCH requests
+reached the probe. The parsed request contains 26 records. The sanitized field
+IDs and types are retained in world-search-request-shape.json; no field values
+or player credentials are retained there. This confirms discovery routing only.
 
 The long state trace captured connection state 1 -> 9 and world states
 1 -> 3 -> 7 -> 9 -> 10 -> 11. The observed session result was zero until cleanup,
@@ -89,3 +92,29 @@ then SUCCESS. Native update 106BE8C decrements connection +94; expiration sets
 connection state 9 at 106BF3C and explicitly closes it with SUCCESS at 106BF52.
 That SUCCESS is cleanup, not successful Neighborhood connection. The original
 connection wait did not produce the connected status required at 106BE12.
+
+## Native reply validation findings
+
+Read-only inspection of ValidateServerReply (1F307B0 and its subsequent chunks)
+shows that a successful reply requires more than a match ID. The uncompressed
+path reads nonzero MATCH_ID (D4C0767A), MATCH_VERSION (1780EC1F), and MACHINE_ID
+(C56500F9), plus role/state identifiers whose semantics are still unverified.
+It validates a machine ID list (92CD7D5B), machine address list (D404BE52),
+per-machine user counts (8C9EF2CF), and user ID list (3A60FE52). Machine IDs must
+be nonzero and include the returned machine ID; user counts and list lengths
+must agree. Optional machine/user data arrays also have count checks.
+
+The address field 6CD5D4F9 is specifically accessed through
+VCFIELDLIST_READ_ONLY::GetVCNetworkAddress at 1CEDAA0, not the unsigned-integer
+accessor. Both it and the address-list accessor 1CEDBD0 require native field
+type 0F. The element accessor 1CEAA70 reads eight-byte address elements. This
+establishes the native type and element width, but not yet the on-wire marker,
+address byte order, or how a usable world host is selected. An integer field
+with the same apparent eight bytes is not sufficient.
+
+The client contains peer-connectivity components, but that does not establish
+that Neighborhood can operate as a client-hosted world. Hosting role, endpoint
+serialization, world initialization and subsequent handshake remain unresolved.
+No successful discovery reply or world handshake has been implemented. The
+negative probe remains explicit about that limitation and does not mutate VC
+or attribute upgrades.

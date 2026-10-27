@@ -1,0 +1,110 @@
+{
+  "parsed": true,
+  "fields": [
+    {
+      "field_id": "1780ec1f",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "1dee499c",
+      "kind": "identifier-dword"
+    },
+    {
+      "field_id": "27efd460",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "2e646054",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "2e6bc5cc",
+      "kind": "boolean-dword"
+    },
+    {
+      "field_id": "3a60fe52",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "4b7ad8c3",
+      "kind": "identifier-dword"
+    },
+    {
+      "field_id": "51df9d5a",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "53d8418b",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "584b0f04",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "5bb78c48",
+      "kind": "identifier-dword"
+    },
+    {
+      "field_id": "5cedb580",
+      "kind": "identifier-dword"
+    },
+    {
+      "field_id": "5f496877",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "64bb8716",
+      "kind": "narrow-string"
+    },
+    {
+      "field_id": "693578b9",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "7e496427",
+      "kind": "identifier-dword"
+    },
+    {
+      "field_id": "801f78b9",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "8f639d27",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "9844a7c6",
+      "kind": "identifier-dword"
+    },
+    {
+      "field_id": "98ad1587",
+      "kind": "identifier-dword"
+    },
+    {
+      "field_id": "9ad3e8f7",
+      "kind": "bytes"
+    },
+    {
+      "field_id": "ab31ac76",
+      "kind": "narrow-string"
+    },
+    {
+      "field_id": "cca11838",
+      "kind": "identifier-dword"
+    },
+    {
+      "field_id": "d615f1d1",
+      "kind": "unsigned-qword"
+    },
+    {
+      "field_id": "e301c3ff",
+      "kind": "bytes"
+    },
+    {
+      "field_id": "ff614c87",
+      "kind": "narrow-string"
+    }
+  ],
+  "record_count": 26
+}
