@@ -12,6 +12,11 @@ Status: not enabled. Successful attribute checkout does not implement this
 creation-time progression policy. The existing single-career checkout adapter
 must not be presented as support for every build.
 
+Cosmetic progress: the separate runtime padlock suppression tool now hides the
+Finisher's file-list picture without changing Takeover selection. Other artwork
+remains visible. See cosmetic-padlock.md; this does not enable stat or badge
+allowances and still needs other-surface checks and client-launcher integration.
+
 ## Read-only findings, October 26
 
 The supported executable contains separate tuning names

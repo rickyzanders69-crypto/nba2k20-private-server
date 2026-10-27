@@ -16,7 +16,7 @@ retain their historical observations and can describe an earlier failure.
 | Full stat upgrade allowance at creation | Build-specific cap calculation researched | Native allowance update and durable save/reload; preserve legal caps |
 | Full badge potential at creation | Build-specific budget calculation researched | Category mapping, earned-versus-allocated handling, native application and persistence |
 | Badge allocation and reallocation | Not restored or verified | Eligibility, point accounting, allocation, retry and reload |
-| Remove padlock graphic everywhere | Identified as Lockdown Defender takeover artwork | Cosmetic suppression on every surface without changing takeover behavior |
+| Remove padlock graphic everywhere | Runtime suppression implemented; builder file list visually verified; other icons preserved | Other screen/HUD visual checks and automatic reapply in client launcher; see cosmetic-padlock.md |
 | 100,000 VC per completed NBA game | Reward policy and deduplicated ledger exist | Native completed-game adapter; legitimate completion, one payout, restart/retry checks |
 | Neighborhood discovery | Negative WORLD:SEARCH route receives native requests | Actual world directory, identity/membership, expiry and usable host/relay |
 | Peer transport | Native address and decoded-envelope formats verified offline | Transport connection, keys, relay/peer handshake, liveness and disconnect |

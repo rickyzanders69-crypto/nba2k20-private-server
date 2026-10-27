@@ -71,3 +71,8 @@ reached Choose Your Takeover. After retaining Lockdown Defender, career creation
 reached the hub with successful registration responses. Thus the prior disabled
 Edit Build state is not a persistent archetype-specific restriction. The
 padlock graphic remains the Takeover badge; cosmetic removal is still pending.
+
+Later October 26: runtime cosmetic suppression is implemented and the Finisher
+file-list artwork is visually absent while other build icons remain present.
+The current selection still shows Edit Build disabled, so no permission fix is
+claimed. See cosmetic-padlock.md for guards, restoration and remaining UI checks.
