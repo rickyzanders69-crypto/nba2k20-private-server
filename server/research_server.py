@@ -119,6 +119,24 @@ class ResearchHandler(BaseHTTPRequestHandler):
         # Request URLs and headers may contain private data; don't log them.
         pass
 
+    def discard_rejected_body(self, remaining):
+        # Only called after the global one-MiB framing limit has passed.
+        # Closing with unread bytes can reset a Windows connection before its
+        # 413 reaches the client. Drain bounded chunks without retaining them.
+        # The response has already been sent: do not wait for a body that a
+        # header-only client will never send. Bound the entire drain duration.
+        import time
+        deadline = time.monotonic() + 0.25
+        try:
+            while remaining and time.monotonic() < deadline:
+                self.connection.settimeout(max(0.001, deadline - time.monotonic()))
+                chunk = self.rfile.read(min(remaining, 8192))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+        except (TimeoutError, OSError):
+            pass
+
     def respond(self, status, body, content_type, encoding=None, *, fieldlist_size=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -221,9 +239,11 @@ class ResearchHandler(BaseHTTPRequestHandler):
             admitted_length = remaining
             if name_route and remaining > 4096:
                 self.respond(413, b'{"error":"name request too large"}', "application/json")
+                self.discard_rejected_body(remaining)
                 return
             if (diagnostic_route or registration_route or quote_route or purchase_route) and remaining > 65536:
                 self.respond(413, b'{"error":"earn probe too large"}', 'application/json')
+                self.discard_rejected_body(remaining)
                 return
             prefix = b""
             upload_parts = [] if store_upload or name_route or diagnostic_route or registration_route or quote_route or purchase_route else None

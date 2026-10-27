@@ -177,3 +177,32 @@ login, profile and attribute services have not been replaced with world stubs.
 The restarted backend subsequently received a login request; the native security
 error returned to zero and its session key became present. No new Neighborhood
 success is implied by that login observation.
+
+## Request acknowledgment component
+
+server/world/request_ack.py implements the decoded REQUEST_ACK response format.
+Native handler FE33D0 reads the payload qword, calls 16CFB80, then compares its
+result with pending request +10. The import thunk resolves to
+api-ms-win-crt-utility-l1-1-0!_byteswap_uint64 at IAT RVA 2054CC8. Thus the payload
+request ID is big-endian, although the surrounding VCONLINE message header is
+little-endian. The handler marks matching request +34 as acknowledged; it does
+not initialize the world or create its player objects.
+
+An isolated execution of the native handler with two synthetic pending requests
+verified three cases: either matching ID marks only its request, and an unknown
+ID marks neither. Only the imported byte-swap helper was modeled. The code
+snapshot was read-only and all pending state existed solely inside Unicorn.
+The live negative discovery probe is not wired to send these acknowledgments.
+
+The full 128-test suite passes after adding this component and fixing a Windows
+HTTP rejection race exposed during verification. For requests already inside
+the global one-MiB limit but over a route's smaller limit, the server sends 413
+first and then discards bounded chunks for at most 250 ms. This prevents unread
+body data from routinely resetting the connection before the error is received,
+without waiting indefinitely for a body that a header-only client never sends.
+Rejected data is not interpreted, retained or allowed to update probe metadata.
+
+Next implementation boundary: recover and handle the actual HELLO request
+wrapper and its correlation ID, establish the peer transport session, then
+initialize the local player's authoritative world objects. ACK framing alone
+does not satisfy those requirements and is not a playable Neighborhood.

@@ -47,7 +47,10 @@ class NeighborhoodProbeTests(unittest.TestCase):
                     self.assertEqual(struct.unpack_from('>I',gzip.decompress(response),8)[0],0x0BADC0DE)
                     self.assertEqual(server.neighborhood_shape,{'parsed':True,'fields':[{'field_id':'12345678','kind':'unsigned-qword'}],'record_count':1})
                     self.assertNotIn('987654321',json.dumps(server.neighborhood_shape))
-                status,_=post(b'x'*65537);self.assertEqual(status,413)
+                retained_shape=server.neighborhood_shape
+                for size in (65537, 65537, 131072, 1024 * 1024):
+                    status,_=post(b'x'*size);self.assertEqual(status,413)
+                    self.assertEqual(server.neighborhood_shape,retained_shape)
                 status,_=post(b'invalid');self.assertEqual(status,200)
                 self.assertEqual(server.neighborhood_shape,{'parsed':False})
                 self.assertEqual(server.upload_commits,0)
