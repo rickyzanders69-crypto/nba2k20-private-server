@@ -23,13 +23,16 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False, attribute_purchase_probe=False, attribute_purchase=False):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False, attribute_purchase_probe=False, attribute_purchase=False, neighborhood_probe=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         if store is not None and (bundle is not None or upload_probe):
             raise ValueError("store cannot be combined with fixture/probe")
         self.store = store
         if name_validation and store is None:
             raise ValueError('name validation experiment requires profile storage')
+        self.neighborhood_probe = neighborhood_probe
+        if neighborhood_probe:
+            self.routes = self.routes | {'/research/world-search-probe'}
         self.name_validation = name_validation
         if vc_probe and store is None:
             raise ValueError('VC probe requires profile storage')
@@ -89,7 +92,7 @@ class ProfileSyncFixture:
         bundle = self.store.read() if self.store is not None else self.bundle
         records = result_records()
         payload = b''
-        if path == '/Session/login' or (path == '/Session/update' and (self.upgrade_price_probe or self.career_create_probe or self.career_registration)):
+        if path == '/Session/login' or (path == '/Session/update' and (self.upgrade_price_probe or self.career_create_probe or self.career_registration or self.neighborhood_probe)):
             entries = ((0x010A933A, '/research/account-data'),
                        (0x8C8B8BF4, '/research/userdata-enumerate'),
                        (0xCA7A1109, '/research/userdata-download'))
@@ -113,6 +116,8 @@ class ProfileSyncFixture:
                 entries += ((0x853DA8F7, '/research/attribute-purchase-probe'),)
             if self.attribute_purchase:
                 entries += ((0x853DA8F7, '/research/attribute-purchase'),)
+            if self.neighborhood_probe:
+                entries += ((0xA7CFB52A, '/research/world-search-probe'),)
             if self.career_create_probe:
                 entries += ((0xEF890E83, '/research/career-create-probe'),)
             if self.career_registration:
@@ -148,7 +153,7 @@ class ProfileSyncFixture:
                 records = result_records(0x0BADC0DE)
             records += qword(0x93B1E1E4, vc_balance)
         elif path in ('/research/upgrade-price-probe', '/research/career-create-probe',
-                      '/research/attribute-purchase-probe'):
+                      '/research/attribute-purchase-probe', '/research/world-search-probe'):
             # No invented quote and no purchase acknowledgement.
             records = result_records(0x0BADC0DE)
         metadata = gzip.compress(records + bytes(16) + payload, mtime=0)

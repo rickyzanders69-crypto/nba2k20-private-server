@@ -62,3 +62,30 @@ not be interpreted as proof that initiation never happened. The initial trace
 expired before retaining the final transition. A second trace records only the
 connection node's state and VCONLINE_SESSION result field +1D8, whose first-error
 assignment is verified at 1F0BE30. It does not capture connection credentials.
+
+## Discovery probe implemented
+
+The loaded Neighborhood service-prefix getter 1586860 retrieves a bounded string
+into world +2090 through configuration key 4DC192DE. Read-only inspection found
+`WORLD`. Native match synchronization 1F2ED00 appends `:SEARCH` for a client search
+and hashes the result in 1F2F120 before looking up the service. Thus the discovery
+service ID is CRC32(`WORLD:SEARCH`) = A7CFB52A. The native code also names
+`:CREATE`, `:UPDATE` and `:INTERLOCKED_UPDATE`; those operations are not advertised.
+
+Opt-in `--neighborhood-probe` requires `--profile-store` and adds only
+`/research/world-search-probe` to login and renewal catalogs. It deliberately
+returns 0BADC0DE, never SUCCESS or an invented match/world endpoint. It bounds
+requests to 64 KiB and retains field IDs, types and record count only (up to128
+field descriptors), with no values, headers, query strings or raw bodies.
+Health reports `neighborhood.implemented=false` and `last_search_shape`.
+This is a request-contract probe, not world hosting or matchmaking support.
+Three new tests cover opt-in catalogs, negative responses, bounded requests,
+shape-only retention and no profile upload mutation. Full suite: 122 passed.
+Native acceptance and request shape are the next test; not yet confirmed.
+
+The long state trace captured connection state 1 -> 9 and world states
+1 -> 3 -> 7 -> 9 -> 10 -> 11. The observed session result was zero until cleanup,
+then SUCCESS. Native update 106BE8C decrements connection +94; expiration sets
+connection state 9 at 106BF3C and explicitly closes it with SUCCESS at 106BF52.
+That SUCCESS is cleanup, not successful Neighborhood connection. The original
+connection wait did not produce the connected status required at 106BE12.
