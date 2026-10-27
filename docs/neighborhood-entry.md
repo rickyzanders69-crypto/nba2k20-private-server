@@ -148,3 +148,32 @@ or attribute upgrades.
 
 Validation after the address-codec change: 124 repository tests passed. No
 additional unchanged live entry retry was requested.
+
+## Post-discovery world-message boundary
+
+SendHello at 1038EB0 delegates to 1038FC0. That builds player/location metadata,
+serializes it and queues a HELLO (CRC C1446436) request. The outer queued request
+is sent as packet type 4CC2C3A9. HandleRequestAckPacket dispatches packet type
+C2FF842B and marks a matching pending request acknowledged. Object data/update
+handlers are separate dispatch branches; a transport leader does not replace
+those application-level handlers.
+
+Queued outgoing packet blobs use field A3970418. VCONLINE_SESSION send routine
+1F0D8D0 strips their first dword into a 16-byte message envelope: little-endian
+total length at +0, packet type at +4, and sender machine ID at +8. Payload
+begins at +16. The routine passes that envelope to its transport component;
+this is not evidence that raw UDP carries the envelope unencrypted. Incoming
+decoded messages accumulate under 83DB2F40 before world packet dispatch.
+The bounded world_message_fixture.py inspector reports framing metadata only.
+It must not be used to parse ciphertext or fabricate acknowledgment success.
+Three synthetic headers, including a length crossing the low 16-bit boundary,
+matched isolated execution of the native header-building instructions in
+Unicorn. Seven focused envelope/address/discovery tests passed.
+
+The October 26 discovery harness expired normally and verified restoration of
+its URL and cache pointers. A fresh 14-file save/settings backup was verified
+before restarting the tested backend. Neighborhood remains a negative probe;
+login, profile and attribute services have not been replaced with world stubs.
+The restarted backend subsequently received a login request; the native security
+error returned to zero and its session key became present. No new Neighborhood
+success is implied by that login observation.
