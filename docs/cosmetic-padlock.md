@@ -45,11 +45,13 @@ The installed executable still matches its original SHA-256.
 The game file-list screenshot after reopening MyCAREER shows the Finisher's
 image area blank, with the Slasher and 3-Level Scorer pictures still visible.
 Selecting Finisher retains the blank area. The existing Finisher—Rockets career
-is still listed at overall 85. Edit Build remains disabled in this particular
-file-list state, demonstrating again that removing the picture does not change
-that separate permission.
+is still listed at overall 85. The grey Edit Build text was initially misread as
+disabled. The user subsequently opened it and reached Choose Your Takeover;
+no permission patch was needed or applied.
 
-The builder file list is visually verified. Takeover-selection, career attribute
-and gameplay HUD surfaces still need direct visual checks; do not claim every
+The builder file list and takeover-selection screen are visually verified. The
+large and selected small padlock pictures are absent, while Lockdown Defender's
+name and description remain. Career attribute and gameplay HUD surfaces still
+need direct visual checks; do not claim every
 surface verified from the shared lookup alone. Neighborhood, full stat/badge
 allowance and game rewards are separate unfinished features.

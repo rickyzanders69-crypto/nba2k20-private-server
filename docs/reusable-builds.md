@@ -74,5 +74,7 @@ padlock graphic remains the Takeover badge; cosmetic removal is still pending.
 
 Later October 26: runtime cosmetic suppression is implemented and the Finisher
 file-list artwork is visually absent while other build icons remain present.
-The current selection still shows Edit Build disabled, so no permission fix is
-claimed. See cosmetic-padlock.md for guards, restoration and remaining UI checks.
+Edit Build subsequently opened Choose Your Takeover successfully. Its grey
+unselected text had been misread as disabled; no permission patch was applied.
+The user also confirmed the picture is blank on the takeover-selection screen.
+See cosmetic-padlock.md for guards, restoration and remaining UI checks.

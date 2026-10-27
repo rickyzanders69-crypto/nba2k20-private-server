@@ -230,3 +230,48 @@ This is not yet a semantic HELLO handler or authoritative player initializer.
 The payload remains opaque and no live discovery success, peer connection or
 world spawn is claimed. See mycareer-neighborhood-features.md for the complete
 requested-feature checklist and current acceptance boundaries.
+
+## Relay admission implementation, October 27
+
+The active non-LAN transport vtable resolves to VCONLINE_RELAY, rather than a
+direct socket carrying the decoded world envelope. Connect at RVA 1F377B0
+constructs a 32-byte admission request and waits for a 20-byte response before
+application messages can be sent. The request is big-endian: packed header,
+session word, 16-byte credential and match ID. The packed header contains a
+three-bit packet type, two flag bits, eleven-bit total size and sixteen-bit
+channel. Admission request type is zero, size 32, flags zero.
+
+The response validator at 1F37CA4..1F37FE8 checks size 20, type one, matching
+channel, zero flags and matching match ID. Its status word at offset eight must
+be zero. The second word's meaning is not established; the initial Connect
+validation does not inspect it. Do not infer that later transport packets can
+ignore it.
+
+server/world/relay_admission.py implements this exchange with exact local
+credential matching. server/world/relay_listener.py provides a loopback-only
+UDP admission listener with bounded input; it does not advertise discovery,
+forward gameplay, send HELLO acknowledgments or initialize world objects.
+Credentials and listener lifetime belong to the caller. Failed admission is
+silent and does not change any save or currency state.
+
+An isolated execution of the copied native response validation accepted the
+encoded reply and rejected seven defects: short datagram, wrong type, channel,
+embedded size, flags, match ID and nonzero status. All execution was in Unicorn,
+using synthetic data; the game process was only read. Socket tests separately
+exercise a real local UDP exchange, duplicate valid admission and rejection of
+oversized and wrong-token packets. This listener is not yet connected to the
+game's live discovery route: playable Neighborhood still requires later relay
+transport handling and authoritative world/player initialization.
+
+server/world/relay_packet.py now handles the eight-byte relay data wrapper for
+packet kinds three and four, with a maximum complete datagram size of 2047.
+The first word is big-endian: kind in bits 29..31, flags in bits 27..28, total
+size in bits 16..26 and channel in bits 0..15. The second word remains opaque.
+Native Broadcast sets flags two or three, but the receiving client's relay
+handler requires zero flags. A relay must not simply echo a client datagram
+unchanged. ReceivePacket at 1F384F9..1F38628 checks size, channel and zero flags,
+then delivers the payload after the eight-byte wrapper for kinds three/four.
+Eleven isolated native cases verified both delivery kinds, all flag values,
+short/incorrect size and wrong channel. Tests also pass a complete HELLO through
+this relay wrapper into the existing decoded world-message parser. No forwarding,
+reliable delivery or authoritative world behavior is implied by these checks.
