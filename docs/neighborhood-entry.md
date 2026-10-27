@@ -152,8 +152,9 @@ additional unchanged live entry retry was requested.
 ## Post-discovery world-message boundary
 
 SendHello at 1038EB0 delegates to 1038FC0. That builds player/location metadata,
-serializes it and queues a HELLO (CRC C1446436) request. The outer queued request
-is sent as packet type 4CC2C3A9. HandleRequestAckPacket dispatches packet type
+serializes it and queues a HELLO (CRC C1446436) request. The queue registration
+call also uses 4CC2C3A9; that bookkeeping value must not be mistaken for the
+outgoing packet type. HandleRequestAckPacket dispatches packet type
 C2FF842B and marks a matching pending request acknowledged. Object data/update
 handlers are separate dispatch branches; a transport leader does not replace
 those application-level handlers.
@@ -206,3 +207,26 @@ Next implementation boundary: recover and handle the actual HELLO request
 wrapper and its correlation ID, establish the peer transport session, then
 initialize the local player's authoritative world objects. ACK framing alone
 does not satisfy those requirements and is not a playable Neighborhood.
+
+## Hello object-request decoder
+
+server/world/hello.py decodes the plain HELLO envelope and its 26-byte
+object-request header. Native UpdateObjectSerialization at 1075CFC..1075D56
+constructs this header: big-endian request ID (8), target object ID (8), object
+type (4), object version (4), payload length (2), then the payload. The request
+ID stored in the queue is already byte-swapped by AddPendingRequest at F61B24;
+the serializer's two additional swaps cancel. Packet type comes from request
++60 (set to HELLO for SendHello), separate from target object type at header +10.
+
+Three synthetic cases, including all-zero and maximum-width fields, matched
+isolated execution of the native serializer. Only native byte-swap imports and
+two synthetic object's ID/version getters were modeled. The decoder rejects
+wrong packet types, inconsistent envelope/payload lengths, truncation and extra
+bytes. Returned objects suppress automatic field repr; explicit metadata omits
+identifiers and payload contents. Hello-to-ACK tests preserve the full request
+ID across the mixed-endian formats. All 131 repository tests pass.
+
+This is not yet a semantic HELLO handler or authoritative player initializer.
+The payload remains opaque and no live discovery success, peer connection or
+world spawn is claimed. See mycareer-neighborhood-features.md for the complete
+requested-feature checklist and current acceptance boundaries.
