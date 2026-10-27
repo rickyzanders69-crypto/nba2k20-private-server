@@ -375,3 +375,69 @@ complete native inflate helper. Successful unpacking also does not validate the
 inner schemas or their identity/appearance relationships. The game has since
 closed; no new game process, live discovery response or save mutation was made
 for these components.
+
+## Player snapshot source and integrated transport probe, October 27
+
+SendHello at 1038FC0 queues the local player object together with separately
+serialized connection metadata. UpdateObjectSerialization at 1075BB7..1075C90
+wraps the serialized player bytes in field 9B661ED7 and the separate metadata in
+214B1E0A, then serializes that container as the object-request payload. This is
+evidence that HELLO carries a client-supplied player snapshot; a server should
+not invent a replacement blank character. An actual live HELLO capture has not
+yet been obtained, so complete native container-parser interoperability remains
+an acceptance gate.
+
+server/world/player_hello.py now reads that two-byte-field container, decodes
+the outer player archive, requires consistent outer/inner object IDs and checks
+the first scalar qword against a caller-supplied authenticated user ID. That
+identity comes from server session context, not a request claim. Nested player
+blocks are unpacked within their per-slot capacities; metadata and decoded
+player values are excluded from automatic repr and diagnostic output. Tests
+reject cross-user/object identities, duplicates, unexpected fields, invalid
+references and corrupt/oversized nested data. Inner appearance semantics remain
+unverified even when the container and zlib stream are structurally valid.
+
+A new isolated execution of the complete native zlib helper 1D4E770 verified
+four valid streams and three rejection cases against the Python-generated zlib
+format. Native inflate, its stack-backed workspace allocator and stream logic
+ran in Unicorn; stack probing and memory copy/clear helpers were modeled. No
+game function was called. This supersedes the earlier missing native-inflate
+verification gate, without claiming full nested appearance conversion.
+
+server/world/player_hello_probe.py connects admission, relay framing and player
+HELLO decoding over a loopback-only UDP socket. It binds accepted packets to
+the admitted source endpoint, channel, session word, user and machine identity,
+retains at most one private snapshot in memory, counts exact duplicates, rejects
+conflicting replacement snapshots and clears private state on expiry/close.
+Its diagnostic lifetime is bounded to at most fifteen minutes. It deliberately
+sends no application ACK or world/object success and is not advertised by the
+live discovery route. A real socket test verifies admission, private snapshot
+receipt and duplicate handling; negative tests cover unauthenticated endpoints,
+header/identity defects and expiry. This is integrated synthetic transport
+verification, not a successful native game connection or Neighborhood spawn.
+
+Before reopening the client for code inspection, a fresh fourteen-file backup
+was verified (20261027-125228). The prior runtime-only padlock artwork suppression
+was reapplied to the new process with its guarded backup/readback checks; no
+disk executable or save fields were changed. The MyCAREER backend has not been
+restarted with a fabricated playable-world response.
+
+
+### Schema signature versus object revision (October 27)
+
+The HELLO request's 32-bit object version is a **schema fingerprint**, not the
+mutable object revision. Independent execution of the supported executable's
+player/world schema builders and native CRC helper yields player `6D3C11B2`
+and world `5BFCF75C`. The authenticated player-snapshot decoder now rejects
+other player schemas. These constants apply only to the pinned executable.
+
+The second 64-bit word in each native object archive is a monotonic revision.
+The native serializer increments it on changes; pending requests compare it
+separately from acknowledgment receipt. Existing `secondary_id` storage and
+`object_version` names remain compatible, with explicit `revision` and
+`schema_fingerprint` accessors to prevent conflating them. A transport ACK
+alone therefore cannot complete authoritative world initialization.
+
+No live discovery response advertises the diagnostic listener. It still needs
+validated world configuration, authoritative initialization and ongoing world
+updates before a Neighborhood entry retry can demonstrate gameplay.

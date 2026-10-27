@@ -19,6 +19,11 @@ class WorldArchive:
     secondary_id: int
     fields: tuple[bytes | None, ...]
 
+    @property
+    def revision(self):
+        """Monotonic object revision; secondary_id is the legacy wire name."""
+        return self.secondary_id
+
 
 def encode_world_archive(archive: WorldArchive) -> bytes:
     _unsigned(archive.object_id, 64)

@@ -21,6 +21,11 @@ class WorldHello:
     object_version: int
     payload: bytes
 
+    @property
+    def schema_fingerprint(self):
+        """Native layout signature, distinct from the archive revision."""
+        return self.object_version
+
     def metadata(self):
         return {'kind': 'world-hello', 'payload_bytes': len(self.payload),
                 'sender_present': self.sender_machine_id != 0,

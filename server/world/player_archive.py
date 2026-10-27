@@ -41,6 +41,11 @@ class PlayerArchive:
     secondary_id: int
     fields: tuple[bytes | None, ...]
 
+    @property
+    def revision(self):
+        """Monotonic object revision; secondary_id is the legacy wire name."""
+        return self.secondary_id
+
     def metadata(self):
         return {'kind':'player-archive',
                 'present_fields':sum(value is not None for value in self.fields),
