@@ -275,3 +275,35 @@ Eleven isolated native cases verified both delivery kinds, all flag values,
 short/incorrect size and wrong channel. Tests also pass a complete HELLO through
 this relay wrapper into the existing decoded world-message parser. No forwarding,
 reliable delivery or authoritative world behavior is implied by these checks.
+
+## Initial object delivery boundary, October 27
+
+server/world/object_packet.py now encodes/decodes the two distinct native object
+messages. OBJECT_DATA (7C24729C) has a big-endian object ID, type ID and 32-bit
+serialized-payload length (16-byte header). OBJECT_UPDATE (3F54AE01) instead has
+a 16-bit length (14-byte header). Both sit inside the existing little-endian
+16-byte VCONLINE envelope. The full-object implementation's one-MiB limit is a
+local resource policy; the update limit follows its native 16-bit field.
+
+HandleObjectDataPacket at FE2CF0 uses factory 15D71E0, while
+HandleObjectUpdatePacket at FE3120 uses factory 15D8340. Both byte-swap fields,
+pass the inner payload pointer/length and object ID to their separate callbacks,
+and reject an unknown factory type by not applying it. An isolated execution of
+these native dispatch paths matched six synthetic packets, including empty and
+257-byte payloads. Byte-swap imports, factory allocation and final callbacks
+were modeled; native object deserialization was not. The relay-to-object codec
+integration is separately tested without a game-memory write.
+
+Factory and image-string CRC inspection identify the world object as
+7594419F (TKWORLD_SERVEROBJECT_WORLD) and player as 2C5D2702
+(TKWORLD_SERVEROBJECT_PLAYER). The player's allocation is 2170 bytes and its
+constructor is F59BC0. These are native object types, not serialized field-list
+schemas and not a reason to send a zero-filled allocation as player data.
+
+Full-object callback FE36C0 queues a deserialization job under server +288. The
+application path at 10756A9 looks up the object ID through virtual +110, then
+copies a successfully deserialized object through its virtual +150 when an
+existing object is present. Consequently a packet acknowledgment cannot stand
+in for successful deserialization and correct identity/version application.
+Inner world/player archive schemas, dependencies, ownership and initialization
+callbacks still need implementation before the live directory advertises entry.
