@@ -166,3 +166,19 @@ with bytes field 970E50DF and message identifier B18F14CE = CDBD175E (USERDATA).
 The independent 68DDF2FE packet identifier resolves to UPDATE. Inner userdata
 semantics and shop operations remain unimplemented; these packets must not be
 reported as successful shop transactions merely because their framing parses.
+
+
+Live reconnect/interaction follow-up: v23 accepted one initial player snapshot
+and at least 86 movement updates with zero rejected messages and zero closed
+connections during the attempted Rec entry. This attempt did not exercise a
+second stream, so cross-stream refresh acceptance remains regression-tested,
+not yet confirmed by a deliberate reconnect test.
+
+The user attempted The Rec, which reported “unable to reach server.” The
+captured B18F14CE packet has a 20-byte body prefix (two qwords and a big-endian
+fieldlist length), followed by a valid fieldlist at envelope offset 36. Its
+68B693B2 identifier is 99B10EC2, independently resolved in the pinned native
+image to PROAM_WALKON. This is an unimplemented Rec command routed through the
+existing Neighborhood stream, not a shop request or a new failed WebSocket
+handshake. Rec lobby/matchmaking, teams, host allocation, game simulation and
+completion remain unimplemented. No fabricated successful lobby reply was sent.
