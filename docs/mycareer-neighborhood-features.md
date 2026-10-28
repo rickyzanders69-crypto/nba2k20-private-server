@@ -19,10 +19,11 @@ retain their historical observations and can describe an earlier failure.
 | Remove padlock graphic everywhere | Runtime suppression implemented; file list and takeover selection visually verified; other icons preserved | Career attribute/HUD visual checks and automatic reapply in client launcher; see cosmetic-padlock.md |
 | 100,000 VC per completed NBA game | Reward policy and deduplicated ledger exist | Native completed-game adapter; legitimate completion, one payout, restart/retry checks |
 | Neighborhood discovery | Typed diagnostic reply accepted; adding Comms endpoint field caused actual local TCP connection attempts | Actual world directory, identity/membership, expiry and usable host/relay |
-| Peer transport | Active PC Comms WebSocket handshake accepted; 30 messages / 26,160 bytes received in a native attempt; UDP path separately verified in isolation | Interpret application messages, liveness/disconnect and world hosting |
-| World hello and acknowledgment | Hello decoder and ACK encoder verified against isolated native code | Connect to verified transport and implement hello semantics |
-| Spawn into Neighborhood | Packet framing, world archive and 159-field outer player archive implemented; nested data bounded unpacking added | Inner appearance schemas, valid world configuration, authoritative ownership and live initialization |
-| Walk and see other players | Not implemented | Object creation/update/destruction, ordering, resync and two independent clients |
+| Peer transport | Active PC Comms handshake, match bootstrap and incremental sync verified; established idle reads corrected; latest attempt remained connected beyond 387 messages | Sustained liveness, disconnect recovery and production host lifecycle |
+| World hello and acknowledgment | Native player HELLO validated; client pending request cleared and connection advanced to state 2 after receipt | Multi-client ownership, resync and replay lifecycle |
+| Spawn into Neighborhood | User confirmed Neighborhood loaded on October 28 with the initial-player reply and idle-stream correction | Repeated entry/exit/reload, server authority and full world configuration |
+| Walk locally | User confirmed movement in loaded Neighborhood on October 28 | Repeated entry, normal exit and reload; authoritative movement remains unimplemented |
+| See other players | Not implemented | Object creation/update/destruction, ordering, resync and two independent clients |
 | Enter and leave courts/games | Not implemented | Court objects, slots, joining, teams, start/end lifecycle and disconnect recovery |
 | Neighborhood interactions | Not implemented | Inventory, appearance/equipment and each required interaction's native contract |
 | Save integrity and return to career | Existing profile/attribute persistence implemented | World exit, career hub return, gameplay progress and restart without loss |
@@ -54,13 +55,13 @@ Separately complete an NBA career game and verify exactly one 100,000-VC reward,
 including duplicate completion/reconnect attempts. A test grant is not a game
 reward. Do not mark every build supported from one Finisher test.
 
-Current verification: 177 repository tests pass; isolated native-code tests
+Current verification: 179 repository tests pass; isolated native-code tests
 verify address decoding, reply validation branches, envelope construction,
 object-request serialization, acknowledgment correlation, relay admission and
 relay data receive validation, object-packet dispatch, world archive structure
 outer player archive field reading, native nested inflation, schema fingerprints
-and authenticated snapshot receipt over a local diagnostic socket. Neighborhood is
-still unimplemented as a live playable world. The active session's relay wrapper
+and authenticated snapshot receipt over a local diagnostic socket. Local Neighborhood entry and walking are now user-confirmed on one client.
+Shared authoritative world simulation, courts and interactions remain unimplemented. The active session's relay wrapper
 uses Match+20's Comms stream, rather than the separately tested UDP Connect.
 Discovery string 62D10724 feeds Match+98 and Blocking_ConnectToComms. Omitting
 that string prevented stream creation. Adding the local endpoint produced TCP
@@ -98,3 +99,29 @@ player data. The live server accepted one snapshot, sent one receipt and
 rejected no messages. The client still closed the stream; client receipt
 consumption and authoritative world initialization remain unverified. No authoritative world spawn or
 playable Neighborhood follows from accepting this receipt.
+
+
+October 28 receipt-state verification: read-only observation of a native entry
+attempt showed an empty pending HELLO list, connection state 2, ACTIVE session
+and loading advancing to state 7 before disconnect. This confirms receipt
+consumption, not successful world initialization. The optional initial-player
+reply now sends the authenticated snapshot through OBJECT_DATA without changing
+its fields, object identity or revision. A live attempt sent one player object;
+application of that object by the client remains unverified.
+
+The Comms listener also retained its three-second handshake read timeout after
+upgrade, incorrectly making idle/partial established frames terminal. Established
+reads now poll through timeouts while preserving partial bytes, bounded by the
+listener lifetime and explicit shutdown. A real socket regression delays a
+partial ping beyond three seconds and verifies a correct pong. Native behavior
+with this timeout correction is the next active test.
+
+
+Latest native acceptance: after the idle-read correction and initial-player
+reply, the user confirmed “Neighborhood loaded; I can move.” The listener
+remained open through at least 387 messages with no closed connections. New
+application types 8C9E1CCE, ED71349E and 68DDF2FE are observed but not implemented;
+the diagnostic still counts these unsupported non-HELLO types as rejected.
+This establishes local entry/movement only, not multiplayer or court/gameplay
+restoration. The active harness is still a bounded 15-minute loopback test,
+not a production server lifecycle. No save was deleted or replaced.

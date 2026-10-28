@@ -14,6 +14,8 @@ from server.world.player_hello import decode_player_hello_seed
 from server.world.relay_admission import _unsigned
 from server.world.match_sync import MATCH_SYNC,MatchSyncSession
 from server.world.request_ack import encode_decoded_request_ack
+from server.world.object_packet import WorldObjectPacket,OBJECT_DATA,PLAYER_OBJECT,encode_object_packet
+from server.world.player_archive import encode_player_archive
 
 MAX_MESSAGE = 32768
 
@@ -75,10 +77,17 @@ class _Handler(socketserver.BaseRequestHandler):
         if time.monotonic() >= server.deadline:
             return
         self.request.settimeout(min(3, max(.01, server.deadline-time.monotonic())))
+        upgraded=False
         def exact(count):
             result = bytearray()
             while len(result) < count:
-                part = self.request.recv(count-len(result))
+                if server.stopping or time.monotonic()>=server.deadline:raise EOFError()
+                try:part = self.request.recv(count-len(result))
+                except TimeoutError:
+                    if not upgraded:raise
+                    # A quiet established world stream is not a disconnect.
+                    # Preserve partially received frame bytes across polls.
+                    continue
                 if not part:
                     raise EOFError()
                 result.extend(part)
@@ -95,6 +104,8 @@ class _Handler(socketserver.BaseRequestHandler):
                     server.last_key_characters=len(key)
                     server.last_key_padding=len(key)-len(key.rstrip(b'='))
             self.request.sendall(upgrade_response(bytes(header), server.path, native_key=True))
+            upgraded=True
+            self.request.settimeout(.25)
             server.upgrades += 1
             fragmented = False
             total = 0
@@ -121,7 +132,9 @@ class _Handler(socketserver.BaseRequestHandler):
                 if final:
                     server.messages += 1
                     reply=server.process_message(bytes(message))
-                    if reply is not None:
+                    replies=reply if isinstance(reply,tuple) else (() if reply is None else (reply,))
+                    if len(replies)>2:raise ValueError('too many diagnostic replies')
+                    for reply in replies:
                         length=len(reply)
                         if length>MAX_MESSAGE:raise ValueError('reply too large')
                         header=bytes((0x82,length)) if length<126 else b'\x82\x7e'+struct.pack('>H',length)
@@ -137,10 +150,11 @@ class _Handler(socketserver.BaseRequestHandler):
 class CommsProbeServer(socketserver.TCPServer):
     """One bounded local stream at a time, with an unguessable discovery path."""
     def __init__(self, *, lifetime_seconds=60, user_id=None, machine_id=None,
-                 hello_ack_sender=None):
+                 hello_ack_sender=None, initial_player_snapshot=False):
         if type(lifetime_seconds) is not int or not 1 <= lifetime_seconds <= 900:
             raise ValueError('bounded lifetime required')
         self.deadline = time.monotonic() + lifetime_seconds
+        self.stopping=False
         if (user_id is None) != (machine_id is None):
             raise ValueError('both authenticated identities required')
         for identity in (user_id,machine_id):
@@ -150,6 +164,10 @@ class CommsProbeServer(socketserver.TCPServer):
         self.user_id,self.machine_id=user_id,machine_id
         if hello_ack_sender is not None:_unsigned(hello_ack_sender,64)
         self.hello_ack_sender=hello_ack_sender
+        if type(initial_player_snapshot) is not bool:raise ValueError('explicit snapshot option required')
+        if initial_player_snapshot and hello_ack_sender is None:raise ValueError('snapshot requires receipt identity')
+        self.initial_player_snapshot=initial_player_snapshot
+        self.initial_player_objects=0
         self.hello_receipts=0
         self._seed=self._digest=None
         self.accepted_snapshots=self.duplicate_snapshots=self.rejected_messages=0
@@ -183,6 +201,7 @@ class CommsProbeServer(socketserver.TCPServer):
                     match_sync_replies=self.match_sync_replies,match_sync_error=self.match_sync_error,
                     match_sync_shape=self.match_sync_shape,
                     hello_receipts=self.hello_receipts,
+                    initial_player_objects=self.initial_player_objects,
                     application_events=list(self.application_events))
 
     def process_message(self,message):
@@ -235,7 +254,17 @@ class CommsProbeServer(socketserver.TCPServer):
                     self.match_sync_handler.machine_id==self.machine_id and
                     self.match_sync_handler.registered):
                 self.hello_receipts+=1
-                return encode_decoded_request_ack(seed.hello.request_id,self.hello_ack_sender)
+                ack=encode_decoded_request_ack(seed.hello.request_id,self.hello_ack_sender)
+                if self.initial_player_snapshot:
+                    # Return only the authenticated client's existing snapshot.
+                    # No invented world fields, progression, IDs or player data.
+                    packet=WorldObjectPacket(OBJECT_DATA,self.hello_ack_sender,
+                        seed.player.object_id,PLAYER_OBJECT,encode_player_archive(seed.player))
+                    data=encode_object_packet(packet)
+                    if len(data)>MAX_MESSAGE:raise ValueError('initial player object exceeds stream limit')
+                    self.initial_player_objects+=1
+                    return ack,data
+                return ack
         except (ValueError,TypeError) as error:
             self.rejected_messages+=1
             # Only fixed validation labels, never arbitrary payload/error text.
@@ -253,6 +282,10 @@ class CommsProbeServer(socketserver.TCPServer):
 
     def service_actions(self):
         if time.monotonic()>=self.deadline:self._seed=self._digest=None
+
+    def shutdown(self):
+        self.stopping=True
+        super().shutdown()
 
     def server_close(self):
         self._seed=self._digest=None

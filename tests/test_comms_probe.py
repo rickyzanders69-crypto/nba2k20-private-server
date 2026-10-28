@@ -4,6 +4,7 @@ import socket
 import struct
 import threading
 import unittest
+import time
 
 from server.world.comms_probe import CommsProbeServer, receive_frame, upgrade_response
 from server.world.player_archive import PlayerArchive
@@ -12,6 +13,8 @@ from server.world.match_sync import MatchSyncSession,MATCH_SYNC
 from server.world.hello import ENVELOPE
 from tools.scripts.profile_sync_fixture import qword,result_records
 from server.world.request_ack import encode_decoded_request_ack
+from server.world.object_packet import decode_object_packet,OBJECT_DATA,PLAYER_OBJECT
+from server.world.player_archive import decode_player_archive
 
 
 def request(path):
@@ -30,6 +33,40 @@ def masked(payload, opcode=2, final=True):
 
 
 class CommsTests(unittest.TestCase):
+    def test_established_stream_survives_idle_and_partial_frame_polls(self):
+        with CommsProbeServer(lifetime_seconds=10) as server:
+            worker=threading.Thread(target=server.serve_forever,kwargs={'poll_interval':.01})
+            worker.start()
+            try:
+                with socket.create_connection(server.server_address,timeout=5) as client:
+                    client.sendall(request(server.path));header=b''
+                    while not header.endswith(b'\r\n\r\n'):header+=client.recv(1)
+                    frame=masked(b'ping',opcode=9)
+                    client.sendall(frame[:1])
+                    time.sleep(3.2)
+                    client.sendall(frame[1:])
+                    self.assertEqual(client.recv(6),b'\x8a\x04ping')
+            finally:
+                server.shutdown();worker.join(2)
+            self.assertFalse(worker.is_alive())
+
+    def test_initial_player_object_preserves_authenticated_snapshot(self):
+        fields=[None]*159;fields[0]=struct.pack('<Q',42)
+        player=PlayerArchive(17,23,tuple(fields));hello=fixture(player)
+        with CommsProbeServer(user_id=42,machine_id=13,hello_ack_sender=0,
+                              initial_player_snapshot=True) as server:
+            server.match_sync_handler=MatchSyncSession(match_id=77,user_id=42,machine_id=13,
+                response_body=result_records()+bytes(16))
+            body=qword(0xd4c0767a,77)+qword(0x3a60fe52,42)+bytes(16)
+            server.process_message(ENVELOPE.pack(16+len(body),MATCH_SYNC,13)+body)
+            ack,data=server.process_message(hello)
+            self.assertEqual(ack,encode_decoded_request_ack(7,0))
+            packet=decode_object_packet(data)
+            self.assertEqual((packet.kind,packet.object_type,packet.object_id),(OBJECT_DATA,PLAYER_OBJECT,17))
+            self.assertEqual(decode_player_archive(packet.payload),player)
+            self.assertEqual(server.metadata()['initial_player_objects'],1)
+            self.assertFalse(server.metadata()['implemented_world'])
+
     def test_optional_hello_receipt_requires_registered_match_and_valid_player(self):
         fields=[None]*159;fields[0]=struct.pack('<Q',42)
         hello=fixture(PlayerArchive(17,23,tuple(fields)))
