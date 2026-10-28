@@ -55,7 +55,7 @@ Separately complete an NBA career game and verify exactly one 100,000-VC reward,
 including duplicate completion/reconnect attempts. A test grant is not a game
 reward. Do not mark every build supported from one Finisher test.
 
-Current verification: 189 repository tests pass; isolated native-code tests
+Current verification: 191 repository tests pass; isolated native-code tests
 verify address decoding, reply validation branches, envelope construction,
 object-request serialization, acknowledgment correlation, relay admission and
 relay data receive validation, object-packet dispatch, world archive structure
@@ -204,3 +204,27 @@ loading, host allocation, world objects, full matchmaking progression, game
 simulation and durable completion remain unfinished. No native lobby/session
 success fields are fabricated. Queue state is temporary and does not modify
 career saves or VC. A deliberate in-game entry test is pending.
+
+
+Rec receipt live result: the v24 attempt reserved one player and sent one
+correlated receipt with zero rejected messages and zero closed Neighborhood
+connections. The user still received “unable to connect to server” and returned
+to Neighborhood. A second attempt reserved/receipted idempotently; the read-only
+observer continued to show only the connected Neighborhood activity, not a Rec
+activity. Receipt transmission is established; native Rec room entry is not.
+The waiting reservation expired normally without claiming game start.
+
+The next native boundary is CHANGE_SERVER (D0DAFC9F), connection subtype
+B0BF29B0. server/world/rec_handoff.py implements its bounded loopback header.
+Isolated native HandleChangeServerPacket execution consumed output from the
+actual repository encoder in three synthetic full-qword match cases, confirming
+match ID, Rec activity, matchmaking/platform identifiers, region and Comms URI
+in the connection configuration. Helper imports and the final connection
+callback were modeled; no native connection was made by this verification.
+
+The handoff codec is not connected to the live receipt path: a real dedicated
+Rec endpoint, matching discovery identity, native lobby world initialization
+and host lifecycle are still required. Sending an unallocated endpoint would
+not implement those requirements. The user returned to the main menu normally;
+the v24 test was stopped, routing restoration verified and save backup verified.
+No additional unchanged Rec retry is pending. Full repository suite: 191 pass.
