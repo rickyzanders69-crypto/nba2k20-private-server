@@ -14,7 +14,7 @@ from server.mycareer.pricing import attribute_price_response, VC_PER_POINT
 from server.mycareer.native_attribute_checkout import NativeAttributeCheckout
 from server.name_validation import name_validation_response
 from server.mycareer.rewards import CareerRewardLedger, load_reward_policy
-from tools.scripts.profile_sync_fixture import ProfileSyncFixture
+from tools.scripts.profile_sync_fixture import ProfileSyncFixture, STORE_PROBE_ROUTES
 from tools.scripts.response_fixture import inspect_response_fixture
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -30,7 +30,7 @@ class ResearchServer(ThreadingHTTPServer):
                  session_update=False, upload_probe=False, profile_store=None, name_validation=False,
                  reward_ledger=None, reward_policy=None, vc_probe=False, upgrade_price_probe=False,
                  career_create_probe=False, career_registration_db=None, career_registration_operation=None,
-                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None, neighborhood_probe=False):
+                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None, neighborhood_probe=False, store_probe=False):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
@@ -70,6 +70,9 @@ class ResearchServer(ThreadingHTTPServer):
         if neighborhood_probe and self.profile_store is None:
             raise ValueError('Neighborhood probe requires profile storage')
         self.neighborhood_shape = None
+        if store_probe and self.profile_store is None:
+            raise ValueError('store probe requires profile storage')
+        self.store_shapes = {}
         self.attribute_quote_levels_match = None
         self.career_create_shape = None
         self.registration_attempts = 0
@@ -93,7 +96,8 @@ class ResearchServer(ThreadingHTTPServer):
                                                   attribute_prices=attribute_prices,
                                                   attribute_purchase_probe=attribute_purchase_probe,
                                                   attribute_purchase=self.attribute_checkout is not None,
-                                                  neighborhood_probe=neighborhood_probe)
+                                                  neighborhood_probe=neighborhood_probe,
+                                                  store_probe=store_probe)
                                 if profile_bundle is not None or self.profile_store is not None else None)
         self.upload_commits = 0
         self.profile_counts = {path: 0 for path in self.profile_fixture.routes} if self.profile_fixture else {}
@@ -174,6 +178,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                                     'last_quote_matches_stored_levels': self.server.attribute_quote_levels_match,
                                                     'last_purchase_shape': self.server.attribute_purchase_shape},
                              'neighborhood': {'implemented': False, 'last_search_shape': self.server.neighborhood_shape},
+                             'stores': {'implemented': False, 'request_shapes': self.server.store_shapes},
                                **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
                                   if self.server.profile_store is not None else {}),
@@ -214,7 +219,8 @@ class ResearchHandler(BaseHTTPRequestHandler):
         purchase_route = profile_route and profile_path == '/research/attribute-purchase'
         purchase_probe_route = profile_route and profile_path == '/research/attribute-purchase-probe'
         neighborhood_route = profile_route and profile_path == '/research/world-search-probe'
-        diagnostic_route = vc_earn_route or price_route or career_create_route or purchase_probe_route or neighborhood_route
+        store_probe_route = profile_route and profile_path in STORE_PROBE_ROUTES
+        diagnostic_route = vc_earn_route or price_route or career_create_route or purchase_probe_route or neighborhood_route or store_probe_route
         if upload_route:
             with self.server.profile_lock:
                 self.server.upload_attempts += 1
@@ -316,7 +322,9 @@ class ResearchHandler(BaseHTTPRequestHandler):
                 except ValueError:
                     shape = {'parsed': False}
                 with self.server.profile_lock:
-                    if neighborhood_route:
+                    if store_probe_route:
+                        self.server.store_shapes[profile_path] = shape
+                    elif neighborhood_route:
                         self.server.neighborhood_shape = shape
                     elif purchase_probe_route:
                         self.server.attribute_purchase_shape = shape
@@ -454,6 +462,8 @@ def main():
                         help='Negative attribute-price transport probe; no quotes or purchases')
     parser.add_argument('--neighborhood-probe', action='store_true',
                         help='Negative WORLD:SEARCH discovery probe; no world hosting')
+    parser.add_argument('--store-probe', action='store_true',
+                        help='Negative catalog/inventory request probe; no store purchases')
     parser.add_argument('--attribute-prices', action='store_true',
                         help='Experimental 100 VC per point attribute quotes; no purchases')
     parser.add_argument('--attribute-purchase-probe', action='store_true',
@@ -467,6 +477,8 @@ def main():
     parser.add_argument('--career-registration-operation',
                         help='Unique operator-issued operation for one intentionally new test save')
     args = parser.parse_args()
+    if args.store_probe and args.profile_store is None:
+        parser.error('--store-probe requires --profile-store')
     if args.neighborhood_probe and args.profile_store is None:
         parser.error('--neighborhood-probe requires --profile-store')
     if args.name_validation and args.profile_store is None:
@@ -519,7 +531,8 @@ def main():
                         attribute_prices=args.attribute_prices,
                         attribute_purchase_probe=args.attribute_purchase_probe,
                         attribute_purchase_limits=args.attribute_purchase_limits,
-                        neighborhood_probe=args.neighborhood_probe) as server:
+                        neighborhood_probe=args.neighborhood_probe,
+                        store_probe=args.store_probe) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

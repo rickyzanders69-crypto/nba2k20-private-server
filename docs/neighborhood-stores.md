@@ -1,0 +1,47 @@
+# Neighborhood store implementation status
+
+Scope: Swags and 2K Shoes, followed by owned inventory, equipment and durable
+reload. This does not claim either store is functional yet.
+
+## October 28 native entry test
+
+A clean game restart completed local login/profile staging and loaded the
+existing Finisher — Rockets career into Neighborhood. The user entered Swags;
+the interior and store interface appeared, but the catalog read `Page 1 of 0`.
+The displayed balance was 68,100 VC. The active world stream remained connected,
+with movement updates accepted and no rejected messages. Store entry alone is
+not evidence of catalog, checkout or inventory support.
+
+Read-only inspection of the pinned PC build identified these request paths:
+
+- RVA 0x496060 obtains service 0xCD58A443 and constructs a page-filtered request.
+  Field 0x952EF509 is a narrow query string, 0x6149DF8B a boolean true, and
+  0xD5E5F21D the current account identity. Exact response layout remains unknown.
+- Its public page table includes `TKWORLD_PARK_CLOTHING_STORE` for Swags and
+  `TKWORLD_FOOT_LOCKER` for the shoe store. These are native labels; do not rename
+  or invent item identifiers from the visible storefront name.
+- RVA 0x4787E0 obtains service 0xC39A9528 for the named online-store inventory job.
+  It adds the account field and a `PAGE:` filter. Inventory page labels include
+  `CLOSET_NBA_CLOTHING`, `CLOSET_PARK_CLOTHING` and `CLOSET_PROAM_CLOTHING`.
+- RVA 0x4969E0 also uses 0xC39A9528 with the public query `TYPE:STORE`.
+
+These service IDs are not present in the current local routing fixture. No live
+store request body or successful store response has been captured yet. Native
+request construction is code evidence, not a verified response contract.
+
+## Completion gates
+
+1. Route the verified catalog/inventory services to bounded local diagnostics;
+   retain private fixtures without printing identities or committing captures.
+2. Decode layout and item response contracts and use real compatible item IDs.
+3. Render a nonempty Swags catalog and a nonempty shoe catalog independently.
+4. Implement server-validated prices and atomic, retry-safe VC/ownership writes.
+5. Verify owned items, equip/unequip, career context, normal exit and restart.
+
+Do not enable checkout from a synthetic catalog or report equipped-item saving
+until an actual native purchase and reload have been checked.
+
+Opt-in catalog/inventory routing and bounded metadata-only negative HTTP handlers
+are now implemented. They advertise both services on login and renewal. The
+full 194-test suite passes. Native delivery of these new routes remains unverified;
+checkout and ownership responses remain disabled for these diagnostics.

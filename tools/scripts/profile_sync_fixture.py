@@ -12,6 +12,9 @@ from tools.scripts.service_fixture import _build_entries
 SUCCESS = 0x504521A8
 ROUTES = {'/Session/login', '/research/account-data',
           '/research/userdata-enumerate', '/research/userdata-download'}
+STORE_PROBE_SERVICES = ((0xCD58A443, '/research/store-catalog-probe'),
+                        (0xC39A9528, '/research/store-inventory-probe'))
+STORE_PROBE_ROUTES = frozenset(uri for _, uri in STORE_PROBE_SERVICES)
 
 
 def result_records(value=SUCCESS):
@@ -23,11 +26,16 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False, attribute_purchase_probe=False, attribute_purchase=False, neighborhood_probe=False):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False, attribute_purchase_probe=False, attribute_purchase=False, neighborhood_probe=False, store_probe=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         if store is not None and (bundle is not None or upload_probe):
             raise ValueError("store cannot be combined with fixture/probe")
         self.store = store
+        if store_probe and store is None:
+            raise ValueError('store probe requires profile storage')
+        self.store_probe = store_probe
+        if store_probe:
+            self.routes = self.routes | STORE_PROBE_ROUTES
         if name_validation and store is None:
             raise ValueError('name validation experiment requires profile storage')
         self.neighborhood_probe = neighborhood_probe
@@ -92,7 +100,7 @@ class ProfileSyncFixture:
         bundle = self.store.read() if self.store is not None else self.bundle
         records = result_records()
         payload = b''
-        if path == '/Session/login' or (path == '/Session/update' and (self.upgrade_price_probe or self.career_create_probe or self.career_registration or self.neighborhood_probe)):
+        if path == '/Session/login' or (path == '/Session/update' and (self.upgrade_price_probe or self.career_create_probe or self.career_registration or self.neighborhood_probe or self.store_probe)):
             entries = ((0x010A933A, '/research/account-data'),
                        (0x8C8B8BF4, '/research/userdata-enumerate'),
                        (0xCA7A1109, '/research/userdata-download'))
@@ -118,6 +126,8 @@ class ProfileSyncFixture:
                 entries += ((0x853DA8F7, '/research/attribute-purchase'),)
             if self.neighborhood_probe:
                 entries += ((0xA7CFB52A, '/research/world-search-probe'),)
+            if self.store_probe:
+                entries += STORE_PROBE_SERVICES
             if self.career_create_probe:
                 entries += ((0xEF890E83, '/research/career-create-probe'),)
             if self.career_registration:
@@ -152,6 +162,9 @@ class ProfileSyncFixture:
             if path == '/research/vc-earn-probe':
                 records = result_records(0x0BADC0DE)
             records += qword(0x93B1E1E4, vc_balance)
+        elif path in STORE_PROBE_ROUTES:
+            # Request-shape diagnostic only. Never invent items or ownership.
+            records = result_records(0x0BADC0DE)
         elif path in ('/research/upgrade-price-probe', '/research/career-create-probe',
                       '/research/attribute-purchase-probe', '/research/world-search-probe'):
             # No invented quote and no purchase acknowledgement.
