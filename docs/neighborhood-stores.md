@@ -51,3 +51,15 @@ twice. The native interface displayed 'No items were found in the store'. Both
 request bodies failed the existing response-fieldlist shape inspector. Routing
 is verified; request framing and response content remain unresolved. No native
 checkout occurred in this test.
+
+## Native string-length correction
+
+Read-only code inspection found that serializer 0x1D878B2 writes marker
+0x7A4D534C with UTF-16BE bytes and a byte length including its two-byte
+terminator. The existing inspector incorrectly multiplied this length by two.
+Isolated execution of that serializer branch verified both public store page
+queries and a synthetic non-ASCII string. String getter and length helpers were
+modeled; no game method was invoked and no live payload was used. The inspector
+now honors byte lengths, rejects odd/truncated lengths, and retains metadata
+only. This is a confirmed parser defect, but its role in the live store-body
+failures still requires another native request.

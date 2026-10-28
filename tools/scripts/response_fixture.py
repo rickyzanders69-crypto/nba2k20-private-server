@@ -19,7 +19,8 @@ INLINE = {
 REFERENCED = {
     0x36182E83: ("bytes", 1),
     0x6E46752F: ("narrow-string", 1),
-    0x7A4D534C: ("wide-string", 2),
+    # Native 1D878B2 writes UTF-16BE and a BYTE length, including the terminator.
+    0x7A4D534C: ("wide-string", 1),
 }
 
 
@@ -71,6 +72,8 @@ def inspect_response_fixture(data: bytes) -> dict:
             kind, width = REFERENCED[marker]
             relative, count = struct.unpack_from(">ii", body, offset + 8)
             size = count * width
+            if kind == "wide-string" and count % 2:
+                raise ValueError("wide string byte length must be even")
             if relative < 0 or count < 0 or relative > len(body) - payload_base:
                 raise ValueError("payload reference outside buffer")
             start = payload_base + relative

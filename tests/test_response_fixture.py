@@ -24,12 +24,25 @@ class ResponseFixtureTests(unittest.TestCase):
 
     def test_payload_base_after_whole_table_and_width(self):
         data = inline() + reference(0x6E46752F, 0, 4)
-        data += reference(0x7A4D534C, 4, 2) + bytes(16) + b"abc\0\0Z\0\0"
+        data += reference(0x7A4D534C, 4, 4) + bytes(16) + b"abc\0\0Z\0\0"
         result = inspect_response_fixture(data)
         self.assertEqual(result["payload_base"], 64)
         self.assertEqual([x.get("payload_bytes") for x in result["records"]],
                          [None, 4, 4])
         self.assertEqual(result["records"][2]["payload_offset"], 68)
+
+    def test_native_wide_string_lengths_are_bytes_including_terminator(self):
+        for text in ('PAGE:TKWORLD_PARK_CLOTHING_STORE',
+                     'PAGE:TKWORLD_FOOT_LOCKER', 'Synthetic \u03a9'):
+            payload = text.encode('utf-16be') + bytes(2)
+            raw = reference(0x7A4D534C, 0, len(payload)) + bytes(16) + payload
+            for body in (raw, gzip.compress(raw)):
+                report = inspect_response_fixture(body)
+                self.assertEqual(report['records'][0]['payload_bytes'], len(payload))
+                self.assertNotIn(text, str(report))
+            for size in (len(payload) - 1, len(payload) + 2, len(payload) * 2):
+                with self.assertRaises(ValueError):
+                    inspect_response_fixture(reference(0x7A4D534C, 0, size) + bytes(16) + payload)
 
     def test_repeated_identifiers_remain_separate(self):
         result = inspect_response_fixture(inline() * 2 + bytes(16))
