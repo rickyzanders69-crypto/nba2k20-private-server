@@ -45,3 +45,9 @@ Opt-in catalog/inventory routing and bounded metadata-only negative HTTP handler
 are now implemented. They advertise both services on login and renewal. The
 full 194-test suite passes. Native delivery of these new routes remains unverified;
 checkout and ownership responses remain disabled for these diagnostics.
+
+Live follow-up: Swags reached the opt-in catalog route once and inventory route
+twice. The native interface displayed 'No items were found in the store'. Both
+request bodies failed the existing response-fieldlist shape inspector. Routing
+is verified; request framing and response content remain unresolved. No native
+checkout occurred in this test.
