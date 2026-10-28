@@ -69,3 +69,14 @@ fix (query wide string plus account qword). Catalog parsing still fails. Store
 diagnostics now classify parser failures using fixed labels only, without exposing
 exception text, request values or payload bytes. The visible 'No items' response
 is still deliberate; no catalog or ownership success is implemented.
+
+## Paused checkpoint — October 28
+
+Paused at the user's request before the classified catalog retry. Swags opens;
+inventory request parsing is verified after the byte-length correction. The
+catalog request still fails parsing, and its new fixed-category diagnostic has
+not received a native attempt yet. Resume by starting a fresh backed-up local
+test and checking that category before changing response schemas. Do not infer
+catalog success from inventory success. Store checkout, owned-item persistence,
+equipment saving and 2K Shoes entry remain unverified. Latest full suite: 195
+tests pass. Private captures and backups remain local and excluded from Git.
