@@ -16,6 +16,7 @@ from server.world.match_sync import MATCH_SYNC,MatchSyncSession
 from server.world.request_ack import encode_decoded_request_ack
 from server.world.object_packet import WorldObjectPacket,OBJECT_DATA,PLAYER_OBJECT,encode_object_packet
 from server.world.player_archive import encode_player_archive
+from server.world.movement import MOVEMENT,decode_movement
 
 MAX_MESSAGE = 32768
 
@@ -170,6 +171,9 @@ class CommsProbeServer(socketserver.TCPServer):
         self.initial_player_objects=0
         self.hello_receipts=0
         self._seed=self._digest=None
+        self._movement=None
+        self.accepted_movements=0
+        self.unsupported_messages=0
         self.accepted_snapshots=self.duplicate_snapshots=self.rejected_messages=0
         self.envelope_kind=None
         self.match_sync_handler=None
@@ -189,7 +193,7 @@ class CommsProbeServer(socketserver.TCPServer):
         return f'ws://127.0.0.1:{self.server_address[1]}{self.path}'
 
     def metadata(self):
-        if time.monotonic()>=self.deadline:self._seed=self._digest=None
+        if time.monotonic()>=self.deadline:self._clear_player_state()
         return dict(implemented_world=False, expired=time.monotonic() >= self.deadline,
                     upgrades=self.upgrades, frames=self.frames, messages=self.messages,
                     payload_bytes=self.payload_bytes, closed_connections=self.closed_connections,
@@ -202,11 +206,14 @@ class CommsProbeServer(socketserver.TCPServer):
                     match_sync_shape=self.match_sync_shape,
                     hello_receipts=self.hello_receipts,
                     initial_player_objects=self.initial_player_objects,
+                    accepted_movements=self.accepted_movements,
+                    movement_received=self._movement is not None,
+                    unsupported_messages=self.unsupported_messages,
                     application_events=list(self.application_events))
 
     def process_message(self,message):
         if time.monotonic()>=self.deadline:
-            self._seed=self._digest=None
+            self._clear_player_state()
             return
         event={'bytes':len(message),'kind':None,'result':'rejected'}
         self.application_events.append(event)
@@ -215,6 +222,20 @@ class CommsProbeServer(socketserver.TCPServer):
             kind=struct.unpack_from('<I',message,4)[0]
             self.envelope_kind=hex(kind)
             event['kind']=hex(kind)
+            if kind==MOVEMENT:
+                try:
+                    if (self._seed is None or not isinstance(self.match_sync_handler,MatchSyncSession)
+                            or not self.match_sync_handler.registered
+                            or self.match_sync_handler.options['user_id']!=self.user_id
+                            or self.match_sync_handler.machine_id!=self.machine_id):
+                        raise ValueError('registered player required')
+                    self._movement=decode_movement(message,self.machine_id)
+                    self.accepted_movements+=1
+                    event['result']='movement'
+                except (ValueError,TypeError):
+                    self.rejected_messages+=1
+                    event['failure']='movement-validation'
+                return
             if kind==MATCH_SYNC and self.match_sync_handler is not None:
                 shape=[]
                 for offset in range(16,min(len(message)-15,16+64*16),16):
@@ -235,6 +256,10 @@ class CommsProbeServer(socketserver.TCPServer):
                     self.match_sync_error=str(error)
                     self.rejected_messages+=1
                     return
+            if kind!=0xc1446436:
+                self.unsupported_messages+=1
+                event['result']='unsupported'
+                return
         if self.user_id is None:return
         try:
             if len(message)>MAX_MESSAGE:raise ValueError('message too large')
@@ -281,12 +306,15 @@ class CommsProbeServer(socketserver.TCPServer):
             event['failure']=labels.get(str(error),'snapshot-validation')
 
     def service_actions(self):
-        if time.monotonic()>=self.deadline:self._seed=self._digest=None
+        if time.monotonic()>=self.deadline:self._clear_player_state()
+
+    def _clear_player_state(self):
+        self._seed=self._digest=self._movement=None
 
     def shutdown(self):
         self.stopping=True
         super().shutdown()
 
     def server_close(self):
-        self._seed=self._digest=None
+        self._clear_player_state()
         super().server_close()

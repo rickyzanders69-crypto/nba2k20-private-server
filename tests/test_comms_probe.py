@@ -15,6 +15,7 @@ from tools.scripts.profile_sync_fixture import qword,result_records
 from server.world.request_ack import encode_decoded_request_ack
 from server.world.object_packet import decode_object_packet,OBJECT_DATA,PLAYER_OBJECT
 from server.world.player_archive import decode_player_archive
+from server.world.movement import MOVEMENT
 
 
 def request(path):
@@ -33,6 +34,27 @@ def masked(payload, opcode=2, final=True):
 
 
 class CommsTests(unittest.TestCase):
+    def test_movement_requires_registered_snapshot_and_expires_with_private_state(self):
+        packet=ENVELOPE.pack(30,MOVEMENT,13)+struct.pack('>hhhBIHB',1,2,3,128,4,5,6)
+        with CommsProbeServer(user_id=42,machine_id=13) as server:
+            server.process_message(packet)
+            self.assertFalse(server.metadata()['movement_received'])
+            server.match_sync_handler=MatchSyncSession(match_id=77,user_id=42,machine_id=13,
+                response_body=result_records()+bytes(16))
+            body=qword(0xd4c0767a,77)+qword(0x3a60fe52,42)+bytes(16)
+            server.process_message(ENVELOPE.pack(16+len(body),MATCH_SYNC,13)+body)
+            server.process_message(packet)
+            self.assertEqual(server.metadata()['accepted_movements'],0)
+            fields=[None]*159;fields[0]=struct.pack('<Q',42)
+            server.process_message(fixture(PlayerArchive(17,23,tuple(fields))))
+            server.process_message(packet)
+            server.process_message(ENVELOPE.pack(30,MOVEMENT,14)+packet[16:])
+            self.assertEqual(server.metadata()['accepted_movements'],1)
+            self.assertTrue(server.metadata()['movement_received'])
+            server.deadline=time.monotonic()-1
+            self.assertFalse(server.metadata()['movement_received'])
+            self.assertFalse(server.metadata()['player_snapshot_received'])
+
     def test_established_stream_survives_idle_and_partial_frame_polls(self):
         with CommsProbeServer(lifetime_seconds=10) as server:
             worker=threading.Thread(target=server.serve_forever,kwargs={'poll_interval':.01})

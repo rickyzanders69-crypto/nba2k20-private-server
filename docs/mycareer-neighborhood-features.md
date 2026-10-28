@@ -55,7 +55,7 @@ Separately complete an NBA career game and verify exactly one 100,000-VC reward,
 including duplicate completion/reconnect attempts. A test grant is not a game
 reward. Do not mark every build supported from one Finisher test.
 
-Current verification: 179 repository tests pass; isolated native-code tests
+Current verification: 182 repository tests pass; isolated native-code tests
 verify address decoding, reply validation branches, envelope construction,
 object-request serialization, acknowledgment correlation, relay admission and
 relay data receive validation, object-packet dispatch, world archive structure
@@ -125,3 +125,16 @@ the diagnostic still counts these unsupported non-HELLO types as rejected.
 This establishes local entry/movement only, not multiplayer or court/gameplay
 restoration. The active harness is still a bounded 15-minute loopback test,
 not a production server lifecycle. No save was deleted or replaced.
+
+
+Neighborhood movement follow-up: packet 8C9E1CCE has a 14-byte body containing
+three signed 16-bit coordinates, a quantized heading byte, a 32-bit opaque state
+code, a 16-bit auxiliary code and packed flags. Isolated execution of native
+sender instructions reproduced three synthetic layouts, including signed
+coordinate boundaries. The server now retains one latest movement sample only
+after match registration and validated player HELLO, checks the assigned machine,
+and clears private movement state on expiry/close. It does not yet rebroadcast
+movement, validate physical simulation or synchronize independent clients.
+Other framed message types are counted as unsupported instead of being passed
+to the HELLO decoder and misclassified as corrupt player messages. Live movement
+acceptance is the next test; courts and interactions remain unfinished.
