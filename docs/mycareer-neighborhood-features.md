@@ -19,7 +19,7 @@ retain their historical observations and can describe an earlier failure.
 | Remove padlock graphic everywhere | Runtime suppression implemented; file list and takeover selection visually verified; other icons preserved | Career attribute/HUD visual checks and automatic reapply in client launcher; see cosmetic-padlock.md |
 | 100,000 VC per completed NBA game | Reward policy and deduplicated ledger exist | Native completed-game adapter; legitimate completion, one payout, restart/retry checks |
 | Neighborhood discovery | Typed diagnostic reply accepted; adding Comms endpoint field caused actual local TCP connection attempts | Actual world directory, identity/membership, expiry and usable host/relay |
-| Peer transport | UDP admission verified in isolation; active PC session instead uses Comms WebSocket mode; bounded local WebSocket listener added | Verify native upgrade, application messages, liveness/disconnect and world hosting |
+| Peer transport | Active PC Comms WebSocket handshake accepted; 30 messages / 26,160 bytes received in a native attempt; UDP path separately verified in isolation | Interpret application messages, liveness/disconnect and world hosting |
 | World hello and acknowledgment | Hello decoder and ACK encoder verified against isolated native code | Connect to verified transport and implement hello semantics |
 | Spawn into Neighborhood | Packet framing, world archive and 159-field outer player archive implemented; nested data bounded unpacking added | Inner appearance schemas, valid world configuration, authoritative ownership and live initialization |
 | Walk and see other players | Not implemented | Object creation/update/destruction, ordering, resync and two independent clients |
@@ -54,7 +54,7 @@ Separately complete an NBA career game and verify exactly one 100,000-VC reward,
 including duplicate completion/reconnect attempts. A test grant is not a game
 reward. Do not mark every build supported from one Finisher test.
 
-Current verification: 168 repository tests pass; isolated native-code tests
+Current verification: 175 repository tests pass; isolated native-code tests
 verify address decoding, reply validation branches, envelope construction,
 object-request serialization, acknowledgment correlation, relay admission and
 relay data receive validation, object-packet dispatch, world archive structure
@@ -64,8 +64,24 @@ still unimplemented as a live playable world. The active session's relay wrapper
 uses Match+20's Comms stream, rather than the separately tested UDP Connect.
 Discovery string 62D10724 feeds Match+98 and Blocking_ConnectToComms. Omitting
 that string prevented stream creation. Adding the local endpoint produced TCP
-attempts, but the first strict RFC handshake rejected the native client's
-256-byte base64url nonce. An explicitly bounded compatibility exception is now
-implemented; native acceptance remains pending. Changing MATCHING to PLAYING
+attempts, but strict RFC key decoding rejected the native handshake. Recorded
+metadata from 100 attempts measured a 31-character unpadded key. Earlier
+interpretation of the native encoder input bound as encoded output size was
+incorrect. An explicit compatibility exception for the measured size/alphabet
+is now implemented. A fresh native attempt completed one upgrade and sent 30
+messages (872 bytes each), then timed out with 727e66ac because no application
+reply/world initialization is implemented. Authenticated player-HELLO validation
+is now available on the stream path, with one private in-memory snapshot and
+no fabricated world ACK. The native first application message is B4C5329D,
+SyncMatchDataWithServerWebSocket, containing a raw fieldlist. A local match-sync
+reply adapter checks the assigned match and trusted login user. Its header's
+Match+68 context word is not treated as a verified login machine identity;
+that initial assumption rejected native requests. Live bootstrap reply acceptance is now verified: omitting the routing URI
+from the stream reply lets the client apply the assigned IDs and reach ACTIVE.
+The subsequent incremental sync omits unchanged user fields; a session-bound
+adapter now accepts that omission only after validated registration and with
+the assigned match and machine context. A live attempt received the incremental reply without the previous identity
+rejection. Another application message was rejected and the connection closed;
+bounded type/validation diagnostics are now available for that next blocker. Changing MATCHING to PLAYING
 alone was accepted but did not resolve IN_PROGRESS. No movement, court or world
 initialization claim follows from these transport tests.

@@ -9,6 +9,9 @@ import secrets
 import socketserver
 import struct
 import time
+from server.world.player_hello import decode_player_hello_seed
+from server.world.relay_admission import _unsigned
+from server.world.match_sync import MATCH_SYNC
 
 MAX_MESSAGE = 32768
 
@@ -31,11 +34,12 @@ def upgrade_response(request, path, *, native_key=False):
             or headers.get('sec-websocket-version') != '13'):
         raise ValueError('unsupported upgrade')
     key = headers.get('sec-websocket-key', '')
-    # The pinned PC client base64url-encodes 256 random bytes at 1FDFAE0,
-    # unlike RFC 6455's standard 16-byte nonce. Limit this compatibility
-    # exception to that exact size and alphabet; hash the original key text.
-    decoded = base64.b64decode(key, altchars=b'-_' if native_key else None, validate=True)
-    if len(decoded) != 16 and not (native_key and len(decoded) == 256):
+    # Actual pinned-client requests contain a 31-character unpadded key.
+    # Do not infer encoded output size from the native encoder's input bound.
+    # This explicit local compatibility path still hashes the original text.
+    native_nonce = (native_key and len(key) == 31
+                    and all(c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_/+' for c in key))
+    if not native_nonce and len(base64.b64decode(key, validate=True)) != 16:
         raise ValueError('invalid websocket key')
     accept = base64.b64encode(hashlib.sha1((key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode('ascii')).digest())
     return (b'HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n'
@@ -83,10 +87,16 @@ class _Handler(socketserver.BaseRequestHandler):
                 if len(header) >= 8192:
                     raise ValueError('upgrade too large')
                 header.extend(exact(1))
+            for line in bytes(header).split(b'\r\n'):
+                if line.lower().startswith(b'sec-websocket-key:'):
+                    key=line.split(b':',1)[1].strip()
+                    server.last_key_characters=len(key)
+                    server.last_key_padding=len(key)-len(key.rstrip(b'='))
             self.request.sendall(upgrade_response(bytes(header), server.path, native_key=True))
             server.upgrades += 1
             fragmented = False
             total = 0
+            message = bytearray()
             while time.monotonic() < server.deadline:
                 final, opcode, payload = receive_frame(exact)
                 if opcode == 8:
@@ -103,10 +113,18 @@ class _Handler(socketserver.BaseRequestHandler):
                 if total > MAX_MESSAGE:
                     raise ValueError('message exceeds diagnostic limit')
                 fragmented = not final
+                message.extend(payload)
                 server.frames += 1
                 server.payload_bytes += len(payload)
                 if final:
                     server.messages += 1
+                    reply=server.process_message(bytes(message))
+                    if reply is not None:
+                        length=len(reply)
+                        if length>MAX_MESSAGE:raise ValueError('reply too large')
+                        header=bytes((0x82,length)) if length<126 else b'\x82\x7e'+struct.pack('>H',length)
+                        self.request.sendall(header+reply)
+                    message.clear()
                     total = 0
                 # Deliberately no application ACK or fabricated world data.
         except (ValueError, UnicodeError, EOFError, OSError) as error:
@@ -116,13 +134,29 @@ class _Handler(socketserver.BaseRequestHandler):
 
 class CommsProbeServer(socketserver.TCPServer):
     """One bounded local stream at a time, with an unguessable discovery path."""
-    def __init__(self, *, lifetime_seconds=60):
+    def __init__(self, *, lifetime_seconds=60, user_id=None, machine_id=None):
         if type(lifetime_seconds) is not int or not 1 <= lifetime_seconds <= 900:
             raise ValueError('bounded lifetime required')
         self.deadline = time.monotonic() + lifetime_seconds
+        if (user_id is None) != (machine_id is None):
+            raise ValueError('both authenticated identities required')
+        for identity in (user_id,machine_id):
+            if identity is not None:
+                _unsigned(identity,64)
+                if not identity:raise ValueError('nonzero authenticated identity required')
+        self.user_id,self.machine_id=user_id,machine_id
+        self._seed=self._digest=None
+        self.accepted_snapshots=self.duplicate_snapshots=self.rejected_messages=0
+        self.envelope_kind=None
+        self.match_sync_handler=None
+        self.match_sync_replies=0
+        self.match_sync_error=None
+        self.match_sync_shape=None
+        self.application_events=[]
         self.path = '/comms/' + secrets.token_hex(24)
         self.upgrades = self.frames = self.messages = self.payload_bytes = self.closed_connections = 0
         self.last_error = None
+        self.last_key_characters = self.last_key_padding = None
         super().__init__(('127.0.0.1', 0), _Handler)
 
     def endpoint(self):
@@ -131,7 +165,81 @@ class CommsProbeServer(socketserver.TCPServer):
         return f'ws://127.0.0.1:{self.server_address[1]}{self.path}'
 
     def metadata(self):
+        if time.monotonic()>=self.deadline:self._seed=self._digest=None
         return dict(implemented_world=False, expired=time.monotonic() >= self.deadline,
                     upgrades=self.upgrades, frames=self.frames, messages=self.messages,
                     payload_bytes=self.payload_bytes, closed_connections=self.closed_connections,
-                    last_error=self.last_error)
+                    last_error=self.last_error, last_key_characters=self.last_key_characters,
+                    last_key_padding=self.last_key_padding, envelope_kind=self.envelope_kind,
+                    player_snapshot_received=self._seed is not None,
+                    accepted_snapshots=self.accepted_snapshots,
+                    duplicate_snapshots=self.duplicate_snapshots,rejected_messages=self.rejected_messages,
+                    match_sync_replies=self.match_sync_replies,match_sync_error=self.match_sync_error,
+                    match_sync_shape=self.match_sync_shape,
+                    application_events=list(self.application_events))
+
+    def process_message(self,message):
+        if time.monotonic()>=self.deadline:
+            self._seed=self._digest=None
+            return
+        event={'bytes':len(message),'kind':None,'result':'rejected'}
+        self.application_events.append(event)
+        del self.application_events[:-8]
+        if len(message)>=16 and struct.unpack_from('<I',message)[0]==len(message):
+            kind=struct.unpack_from('<I',message,4)[0]
+            self.envelope_kind=hex(kind)
+            event['kind']=hex(kind)
+            if kind==MATCH_SYNC and self.match_sync_handler is not None:
+                shape=[]
+                for offset in range(16,min(len(message)-15,16+64*16),16):
+                    field,marker=struct.unpack_from('>II',message,offset)
+                    if field==0:break
+                    shape.append((hex(field),hex(marker)))
+                    if field in (0x44ce41c4,0x5bb78c48) and marker==0x1423add2:
+                        event['native-error' if field==0x44ce41c4 else 'command']=hex(
+                            struct.unpack_from('>I',message,offset+8)[0])
+                self.match_sync_shape={'sender_matches':struct.unpack_from('<Q',message,8)[0]==self.machine_id,
+                                       'fields':shape}
+                try:
+                    reply=self.match_sync_handler(message)
+                    self.match_sync_replies+=1
+                    event['result']='match-reply'
+                    return reply
+                except (ValueError,TypeError) as error:
+                    self.match_sync_error=str(error)
+                    self.rejected_messages+=1
+                    return
+        if self.user_id is None:return
+        try:
+            if len(message)>MAX_MESSAGE:raise ValueError('message too large')
+            seed=decode_player_hello_seed(message,self.user_id)
+            if seed.hello.sender_machine_id!=self.machine_id:raise ValueError('unexpected machine')
+            digest=hashlib.sha256(message).digest()
+            if self._seed is not None:
+                if digest!=self._digest:raise ValueError('different snapshot already held')
+                self.duplicate_snapshots+=1
+            else:
+                self._seed,self._digest=seed,digest
+                self.accepted_snapshots+=1
+            event['result']='player-snapshot'
+        except (ValueError,TypeError) as error:
+            self.rejected_messages+=1
+            # Only fixed validation labels, never arbitrary payload/error text.
+            labels={'unexpected machine':'machine-mismatch',
+                    'HELLO outside native payload width':'hello-size',
+                    'not one complete decoded HELLO':'not-hello',
+                    'HELLO payload length mismatch':'hello-length',
+                    'HELLO does not contain a player object':'hello-object-type',
+                    'unsupported player schema fingerprint':'hello-schema',
+                    'unsupported player HELLO container fields':'hello-container-fields',
+                    'invalid player HELLO container':'hello-container',
+                    'player object identity mismatch':'player-object-mismatch',
+                    'player snapshot does not belong to authenticated user':'player-user-mismatch'}
+            event['failure']=labels.get(str(error),'snapshot-validation')
+
+    def service_actions(self):
+        if time.monotonic()>=self.deadline:self._seed=self._digest=None
+
+    def server_close(self):
+        self._seed=self._digest=None
+        super().server_close()

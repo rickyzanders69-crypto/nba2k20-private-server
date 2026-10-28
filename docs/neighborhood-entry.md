@@ -427,8 +427,10 @@ restarted with a fabricated playable-world response.
 
 The HELLO request's 32-bit object version is a **schema fingerprint**, not the
 mutable object revision. Independent execution of the supported executable's
-player/world schema builders and native CRC helper yields player `6D3C11B2`
-and world `5BFCF75C`. The authenticated player-snapshot decoder now rejects
+player/world schema builders and native CRC helper yields wire signatures
+player `92C3EE4D` and world `A40308A3`. The October 28 correction uses the
+function's complemented return value; the earlier `6D3C11B2` / `5BFCF75C`
+values were intermediate CRC accumulators and rejected the live player HELLO. The authenticated player-snapshot decoder now rejects
 other player schemas. These constants apply only to the pinned executable.
 
 The second 64-bit word in each native object archive is a monotonic revision.

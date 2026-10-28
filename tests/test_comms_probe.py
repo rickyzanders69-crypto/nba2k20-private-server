@@ -6,6 +6,8 @@ import threading
 import unittest
 
 from server.world.comms_probe import CommsProbeServer, receive_frame, upgrade_response
+from server.world.player_archive import PlayerArchive
+from tests.test_player_hello import fixture
 
 
 def request(path):
@@ -24,13 +26,41 @@ def masked(payload, opcode=2, final=True):
 
 
 class CommsTests(unittest.TestCase):
+    def test_authenticated_seed_duplicate_wrong_identity_and_close_cleanup(self):
+        fields=[None]*159
+        fields[0]=struct.pack('<Q',42)
+        hello=fixture(PlayerArchive(17,23,tuple(fields)))
+        with CommsProbeServer(user_id=42,machine_id=13) as server:
+            server.process_message(hello)
+            server.process_message(hello)
+            state=server.metadata()
+            self.assertTrue(state['player_snapshot_received'])
+            self.assertEqual((state['accepted_snapshots'],state['duplicate_snapshots']),(1,1))
+            self.assertEqual(state['envelope_kind'],'0xc1446436')
+        self.assertFalse(server.metadata()['player_snapshot_received'])
+        for user,machine in ((41,13),(42,12)):
+            with CommsProbeServer(user_id=user,machine_id=machine) as server:
+                server.process_message(hello)
+                self.assertFalse(server.metadata()['player_snapshot_received'])
+                self.assertEqual(server.metadata()['rejected_messages'],1)
+
+    def test_application_diagnostics_are_bounded_and_exclude_payload(self):
+        with CommsProbeServer(user_id=42,machine_id=13) as server:
+            for _ in range(12):server.process_message(b'private-player-data')
+            events=server.metadata()['application_events']
+            self.assertEqual(len(events),8)
+            self.assertEqual(events[-1]['failure'],'hello-size')
+            self.assertNotIn('private-player-data',repr(events))
+
     def test_pinned_native_nonce_compatibility_is_explicit_and_bounded(self):
-        key=base64.urlsafe_b64encode(bytes(range(256)))
+        key=base64.urlsafe_b64encode(bytes(range(23))).rstrip(b'=')
         raw=request('/x').replace(b'dGhlIHNhbXBsZSBub25jZQ==',key)
         with self.assertRaises(ValueError):upgrade_response(raw,'/x')
         self.assertTrue(upgrade_response(raw,'/x',native_key=True).startswith(b'HTTP/1.1 101'))
         with self.assertRaises(ValueError):
             upgrade_response(raw.replace(key,base64.urlsafe_b64encode(bytes(255))),'/x',native_key=True)
+        with self.assertRaises(ValueError):
+            upgrade_response(raw.replace(key,b'!'*31),'/x',native_key=True)
 
     def test_rfc_handshake_and_endpoint_rejection(self):
         self.assertIn(b's3pPLMBiTxaQ9kYGzzhZRbK+xOo=', upgrade_response(request('/x'), '/x'))

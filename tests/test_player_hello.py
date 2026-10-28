@@ -44,10 +44,10 @@ class PlayerHelloTests(unittest.TestCase):
                 'connection_metadata_bytes':23})
 
     def test_schema_is_distinct_from_revision(self):
-        seed=decode_player_hello_seed(fixture(self.player),42)
+        seed=decode_player_hello_seed(fixture(self.player,version=0x92c3ee4d),42)
         self.assertEqual(seed.player.revision,23)
         self.assertEqual(seed.hello.schema_fingerprint,PLAYER_SCHEMA_FINGERPRINT)
-        for version in (0,1,23,0xffffffff):
+        for version in (0,1,23,0xffffffff,0x6d3c11b2):
             with self.assertRaises(ValueError):
                 decode_player_hello_seed(fixture(self.player,version=version),42)
 
