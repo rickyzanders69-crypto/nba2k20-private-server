@@ -8,6 +8,7 @@ from server.world.discovery_probe import LocalDiscoveryProbe
 from server.world.relay_admission import RelayAdmission, encode_connect_request, encode_connect_reply
 from server.world.player_hello_probe import PlayerHelloProbeServer
 from server.world.relay_endpoint import LocalRelayEndpoint
+from server.world.comms_probe import CommsProbeServer
 from tools.scripts.response_fixture import inspect_response_fixture
 
 
@@ -23,6 +24,7 @@ class DiscoveryProbeTests(unittest.TestCase):
         for field in ('6cd5d4f9','d404be52'):
             r=fields[field];self.assertEqual(r['kind'],'network-address')
             self.assertEqual(struct.unpack_from('>IHH',raw,r['offset']+8),(0x7f000001,32123,17))
+        self.assertEqual(struct.unpack_from('>I',raw,fields['2a6acaad']['offset']+8)[0],0xecbccdf8)
         r=fields['ae6eea84'];at=r['payload_offset']
         self.assertEqual(raw[at:at+r['payload_bytes']],self.probe.admission.token)
         for field,value in [('d4c0767a',42),('c56500f9',13),('92cd7d5b',13),('3a60fe52',101),('8c9ef2cf',1),('a2026379',23)]:
@@ -36,6 +38,19 @@ class DiscoveryProbeTests(unittest.TestCase):
                         {'admission':RelayAdmission(17,0,bytes(16),42)},
                         {'admission':RelayAdmission(17,23,bytes(16),0)}):
             with self.assertRaises(ValueError):dataclasses.replace(self.probe,**changes)
+
+    def test_comms_string_requires_live_listener_and_preserves_token_offset(self):
+        with CommsProbeServer() as comms:
+            probe=dataclasses.replace(self.probe,comms=comms)
+            raw=gzip.decompress(probe.response())
+            fields={r['field_id']:r for r in inspect_response_fixture(raw)['records']}
+            string=fields['62d10724']
+            self.assertEqual(string['kind'],'narrow-string')
+            at=string['payload_offset']
+            self.assertEqual(raw[at:at+string['payload_bytes']],comms.endpoint().encode()+b'\0')
+            token=fields['ae6eea84'];at=token['payload_offset']
+            self.assertEqual(raw[at:at+16],self.probe.admission.token)
+        with self.assertRaises(ValueError):probe.response()
 
     def test_discovered_endpoint_reaches_real_bound_listener(self):
         admission=self.probe.admission
