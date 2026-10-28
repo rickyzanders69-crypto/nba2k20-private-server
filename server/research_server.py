@@ -319,8 +319,24 @@ class ResearchHandler(BaseHTTPRequestHandler):
                         {'field_id': r['field_id'], 'kind': r['kind']}
                         for r in report['records'][:128]],
                         'record_count': len(report['records'])}
-                except ValueError:
+                except ValueError as error:
                     shape = {'parsed': False}
+                    if store_probe_route:
+                        # Fixed categories only; exception messages can contain
+                        # request content in future decoders, so never return them.
+                        reasons = {
+                            'payload reference outside buffer': 'reference-offset',
+                            'payload reference exceeds buffer': 'reference-length',
+                            'wide string byte length must be even': 'wide-string-length',
+                            'wide string lacks bounded terminator': 'wide-string-terminator',
+                            'narrow string lacks bounded terminator': 'narrow-string-terminator',
+                            'missing or truncated record-table terminator': 'table-terminator',
+                            'noncanonical zero-identifier terminator': 'table-terminator',
+                            'unreferenced payload unsupported for inline-only fixture': 'unexpected-payload',
+                        }
+                        message = str(error)
+                        shape['failure_reason'] = ('field-type' if message.startswith('unsupported marker at offset ')
+                                                   else reasons.get(message, 'framing-or-compression'))
                 with self.server.profile_lock:
                     if store_probe_route:
                         self.server.store_shapes[profile_path] = shape

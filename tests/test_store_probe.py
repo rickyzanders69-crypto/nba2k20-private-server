@@ -52,7 +52,12 @@ class StoreProbeTests(unittest.TestCase):
                                          [{'field_id': 'd5e5f21d', 'kind': 'unsigned-qword'}])
                     self.assertEqual(post(route, b'x' * 65537)[0], 413)
                     self.assertEqual(post(route, b'invalid')[0], 200)
-                    self.assertEqual(server.store_shapes[route], {'parsed': False})
+                    self.assertEqual(server.store_shapes[route],
+                                     {'parsed': False, 'failure_reason': 'table-terminator'})
+                    unknown = struct.pack('>IIII', 0x952EF509, 0xDEADBEEF, 0, 0) + bytes(16)
+                    self.assertEqual(post(route, unknown)[0], 200)
+                    self.assertEqual(server.store_shapes[route],
+                                     {'parsed': False, 'failure_reason': 'field-type'})
                 self.assertNotIn('987654321', json.dumps(server.store_shapes))
                 self.assertNotIn('never_retain', json.dumps(server.store_shapes))
                 self.assertEqual(server.upload_commits, 0)

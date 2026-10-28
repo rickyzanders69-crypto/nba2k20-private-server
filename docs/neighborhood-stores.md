@@ -63,3 +63,9 @@ modeled; no game method was invoked and no live payload was used. The inspector
 now honors byte lengths, rejects odd/truncated lengths, and retains metadata
 only. This is a confirmed parser defect, but its role in the live store-body
 failures still requires another native request.
+
+The next native attempt confirmed inventory parsing succeeds after the wide-string
+fix (query wide string plus account qword). Catalog parsing still fails. Store
+diagnostics now classify parser failures using fixed labels only, without exposing
+exception text, request values or payload bytes. The visible 'No items' response
+is still deliberate; no catalog or ownership success is implemented.
