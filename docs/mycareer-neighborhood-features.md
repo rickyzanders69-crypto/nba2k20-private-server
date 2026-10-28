@@ -55,7 +55,7 @@ Separately complete an NBA career game and verify exactly one 100,000-VC reward,
 including duplicate completion/reconnect attempts. A test grant is not a game
 reward. Do not mark every build supported from one Finisher test.
 
-Current verification: 183 repository tests pass; isolated native-code tests
+Current verification: 184 repository tests pass; isolated native-code tests
 verify address decoding, reply validation branches, envelope construction,
 object-request serialization, acknowledgment correlation, relay admission and
 relay data receive validation, object-packet dispatch, world archive structure
@@ -151,3 +151,18 @@ object replaces only the in-memory latest snapshot. Rollbacks, different object
 IDs and conflicting archives at an equal revision are rejected. These cases
 pass regression tests; live revised-snapshot acceptance is pending. This does
 not implement generic interaction messages or persist remote world state.
+
+
+Reconnect follow-up: the captured changed HELLO used the same object, request
+and revision but arrived after a stream disconnect. It was incorrectly compared
+against the previous stream's retained archive. Successful stream upgrades and
+stream exit now clear player/movement state and reset match registration; a new
+stream must register before movement/receipts are accepted. Same-stream stale
+or conflicting revision checks remain intact. Regression tests pass; the next
+live test includes reconnect and a single shop entry without purchase.
+
+The captured ED71349E user packet contains a bounded fieldlist at payload +12,
+with bytes field 970E50DF and message identifier B18F14CE = CDBD175E (USERDATA).
+The independent 68DDF2FE packet identifier resolves to UPDATE. Inner userdata
+semantics and shop operations remain unimplemented; these packets must not be
+reported as successful shop transactions merely because their framing parses.

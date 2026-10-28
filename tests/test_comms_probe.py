@@ -34,6 +34,27 @@ def masked(payload, opcode=2, final=True):
 
 
 class CommsTests(unittest.TestCase):
+    def test_new_stream_clears_old_player_and_requires_match_registration_again(self):
+        fields=[None]*159;fields[0]=struct.pack('<Q',42)
+        old=PlayerArchive(17,23,tuple(fields))
+        with CommsProbeServer(user_id=42,machine_id=13,hello_ack_sender=0) as server:
+            server.match_sync_handler=MatchSyncSession(match_id=77,user_id=42,machine_id=13,
+                response_body=result_records()+bytes(16))
+            body=qword(0xd4c0767a,77)+qword(0x3a60fe52,42)+bytes(16)
+            registration=ENVELOPE.pack(16+len(body),MATCH_SYNC,13)+body
+            server.begin_stream();server.process_message(registration)
+            self.assertIsNotNone(server.process_message(fixture(old)))
+            server.end_stream()
+            self.assertFalse(server.metadata()['player_snapshot_received'])
+            self.assertFalse(server.match_sync_handler.registered)
+            fields[4]=b'\x01\x00\x00\x00'
+            refreshed=PlayerArchive(17,23,tuple(fields))
+            server.begin_stream()
+            server.process_message(registration)
+            self.assertIsNotNone(server.process_message(fixture(refreshed)))
+            self.assertEqual(server.metadata()['rejected_messages'],0)
+            self.assertEqual(server._seed.player,refreshed)
+
     def test_player_retry_and_newer_revision_do_not_allow_rollback_or_replacement(self):
         fields=[None]*159;fields[0]=struct.pack('<Q',42)
         original=PlayerArchive(17,23,tuple(fields))

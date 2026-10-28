@@ -106,6 +106,7 @@ class _Handler(socketserver.BaseRequestHandler):
                     server.last_key_padding=len(key)-len(key.rstrip(b'='))
             self.request.sendall(upgrade_response(bytes(header), server.path, native_key=True))
             upgraded=True
+            server.begin_stream()
             self.request.settimeout(.25)
             server.upgrades += 1
             fragmented = False
@@ -146,6 +147,8 @@ class _Handler(socketserver.BaseRequestHandler):
         except (ValueError, UnicodeError, EOFError, OSError) as error:
             server.closed_connections += 1
             server.last_error = type(error).__name__
+        finally:
+            if upgraded:server.end_stream()
 
 
 class CommsProbeServer(socketserver.TCPServer):
@@ -329,6 +332,14 @@ class CommsProbeServer(socketserver.TCPServer):
 
     def _clear_player_state(self):
         self._seed=self._digest=self._movement=None
+
+    def begin_stream(self):
+        self._clear_player_state()
+        if isinstance(self.match_sync_handler,MatchSyncSession):
+            self.match_sync_handler.registered=False
+
+    def end_stream(self):
+        self.begin_stream()
 
     def shutdown(self):
         self.stopping=True
