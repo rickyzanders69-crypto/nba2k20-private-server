@@ -137,4 +137,8 @@ and clears private movement state on expiry/close. It does not yet rebroadcast
 movement, validate physical simulation or synchronize independent clients.
 Other framed message types are counted as unsupported instead of being passed
 to the HELLO decoder and misclassified as corrupt player messages. Live movement
-acceptance is the next test; courts and interactions remain unfinished.
+acceptance is verified: the resumed test accepted at least 244 updates with
+zero closed connections and no transport error. One changed repeated HELLO
+was rejected by the single-held-snapshot rule; revision-aware updates remain
+to implement. Unsupported packets included ED71349E, 68DDF2FE and B18F14CE.
+Courts, interactions and independent-client replication remain unfinished.
