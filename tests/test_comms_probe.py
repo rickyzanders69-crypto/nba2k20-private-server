@@ -16,6 +16,8 @@ from server.world.request_ack import encode_decoded_request_ack
 from server.world.object_packet import decode_object_packet,OBJECT_DATA,PLAYER_OBJECT
 from server.world.player_archive import decode_player_archive
 from server.world.movement import MOVEMENT
+from server.world.rec_lobby import RecLobbyService
+from tests.test_rec_lobby import entry
 
 
 def request(path):
@@ -34,6 +36,25 @@ def masked(payload, opcode=2, final=True):
 
 
 class CommsTests(unittest.TestCase):
+    def test_rec_receipt_requires_registered_player_and_releases_on_disconnect(self):
+        service=RecLobbyService()
+        with CommsProbeServer(user_id=42,machine_id=13,hello_ack_sender=0,rec_lobbies=service) as server:
+            self.assertIsNone(server.process_message(entry()))
+            self.assertEqual(service.metadata()['reserved_players'],0)
+            server.match_sync_handler=MatchSyncSession(match_id=77,user_id=42,machine_id=13,
+                response_body=result_records()+bytes(16))
+            body=qword(0xd4c0767a,77)+qword(0x3a60fe52,42)+bytes(16)
+            server.process_message(ENVELOPE.pack(16+len(body),MATCH_SYNC,13)+body)
+            fields=[None]*159;fields[0]=struct.pack('<Q',42)
+            server.process_message(fixture(PlayerArchive(17,23,tuple(fields))))
+            for _ in range(2):
+                self.assertEqual(server.process_message(entry()),encode_decoded_request_ack(99,0))
+            self.assertEqual(service.metadata()['reserved_players'],1)
+            self.assertEqual(server.metadata()['rec_entries'],2)
+            server.end_stream()
+            self.assertEqual(service.metadata()['reserved_players'],0)
+            self.assertFalse(server.metadata()['rec_waiting'])
+
     def test_new_stream_clears_old_player_and_requires_match_registration_again(self):
         fields=[None]*159;fields[0]=struct.pack('<Q',42)
         old=PlayerArchive(17,23,tuple(fields))

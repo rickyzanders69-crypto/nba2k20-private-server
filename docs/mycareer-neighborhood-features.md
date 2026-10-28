@@ -55,7 +55,7 @@ Separately complete an NBA career game and verify exactly one 100,000-VC reward,
 including duplicate completion/reconnect attempts. A test grant is not a game
 reward. Do not mark every build supported from one Finisher test.
 
-Current verification: 184 repository tests pass; isolated native-code tests
+Current verification: 189 repository tests pass; isolated native-code tests
 verify address decoding, reply validation branches, envelope construction,
 object-request serialization, acknowledgment correlation, relay admission and
 relay data receive validation, object-packet dispatch, world archive structure
@@ -182,3 +182,25 @@ image to PROAM_WALKON. This is an unimplemented Rec command routed through the
 existing Neighborhood stream, not a shop request or a new failed WebSocket
 handshake. Rec lobby/matchmaking, teams, host allocation, game simulation and
 completion remain unimplemented. No fabricated successful lobby reply was sent.
+
+
+Rec backend implementation (October 28): server/world/rec_lobby.py validates the
+captured B18F14CE command envelope, exact big-endian length, zero context,
+registered machine, COMMAND subtype and PROAM_WALKON activity. The trusted login
+identity is supplied by the owning Comms session, never by request data. Offline
+replay of the captured request passed; the 24-byte receipt preserves its full
+request ID. The optional live Comms adapter requires a validated player snapshot
+and match registration, reserves an actual queue place, then sends receipt only.
+
+The in-memory queue provides unique reservations, idempotent joins, bounded
+lobby counts, balanced five-player teams, ten-player readiness, connection-owned
+leases, expiry and disconnect release. A different connection cannot release or
+refresh another connection's reservation. Ten players yield ready-for-host,
+not a game-start result. Regression coverage includes capacity, concurrency,
+ownership, expiry and native command framing; 189 tests pass.
+
+The v24 backed-up live test enables this receipt adapter. Native Rec room
+loading, host allocation, world objects, full matchmaking progression, game
+simulation and durable completion remain unfinished. No native lobby/session
+success fields are fabricated. Queue state is temporary and does not modify
+career saves or VC. A deliberate in-game entry test is pending.

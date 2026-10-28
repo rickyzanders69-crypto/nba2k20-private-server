@@ -17,6 +17,7 @@ from server.world.request_ack import encode_decoded_request_ack
 from server.world.object_packet import WorldObjectPacket,OBJECT_DATA,PLAYER_OBJECT,encode_object_packet
 from server.world.player_archive import encode_player_archive
 from server.world.movement import MOVEMENT,decode_movement
+from server.world.rec_lobby import COMMAND_PACKET,RecLobbyService,decode_rec_entry
 
 MAX_MESSAGE = 32768
 
@@ -154,7 +155,7 @@ class _Handler(socketserver.BaseRequestHandler):
 class CommsProbeServer(socketserver.TCPServer):
     """One bounded local stream at a time, with an unguessable discovery path."""
     def __init__(self, *, lifetime_seconds=60, user_id=None, machine_id=None,
-                 hello_ack_sender=None, initial_player_snapshot=False):
+                 hello_ack_sender=None, initial_player_snapshot=False,rec_lobbies=None):
         if type(lifetime_seconds) is not int or not 1 <= lifetime_seconds <= 900:
             raise ValueError('bounded lifetime required')
         self.deadline = time.monotonic() + lifetime_seconds
@@ -168,6 +169,14 @@ class CommsProbeServer(socketserver.TCPServer):
         self.user_id,self.machine_id=user_id,machine_id
         if hello_ack_sender is not None:_unsigned(hello_ack_sender,64)
         self.hello_ack_sender=hello_ack_sender
+        if rec_lobbies is not None and not isinstance(rec_lobbies,RecLobbyService):
+            raise ValueError('trusted Rec lobby service required')
+        if rec_lobbies is not None and (user_id is None or hello_ack_sender is None):
+            raise ValueError('authenticated Rec receipt identity required')
+        self.rec_lobbies=rec_lobbies
+        self._rec_ticket=None
+        self._rec_owner=object()
+        self.rec_entries=self.rec_receipts=0
         if type(initial_player_snapshot) is not bool:raise ValueError('explicit snapshot option required')
         if initial_player_snapshot and hello_ack_sender is None:raise ValueError('snapshot requires receipt identity')
         self.initial_player_snapshot=initial_player_snapshot
@@ -198,6 +207,8 @@ class CommsProbeServer(socketserver.TCPServer):
 
     def metadata(self):
         if time.monotonic()>=self.deadline:self._clear_player_state()
+        if self.rec_lobbies is not None:
+            self._rec_ticket=self.rec_lobbies.ticket(self.user_id,owner=self._rec_owner)
         return dict(implemented_world=False, expired=time.monotonic() >= self.deadline,
                     upgrades=self.upgrades, frames=self.frames, messages=self.messages,
                     payload_bytes=self.payload_bytes, closed_connections=self.closed_connections,
@@ -214,6 +225,9 @@ class CommsProbeServer(socketserver.TCPServer):
                     accepted_movements=self.accepted_movements,
                     movement_received=self._movement is not None,
                     unsupported_messages=self.unsupported_messages,
+                    rec_entries=self.rec_entries,rec_receipts=self.rec_receipts,
+                    rec_waiting=self._rec_ticket is not None,
+                    rec_service=self.rec_lobbies.metadata() if self.rec_lobbies is not None else None,
                     application_events=list(self.application_events))
 
     def process_message(self,message):
@@ -227,6 +241,25 @@ class CommsProbeServer(socketserver.TCPServer):
             kind=struct.unpack_from('<I',message,4)[0]
             self.envelope_kind=hex(kind)
             event['kind']=hex(kind)
+            if kind==COMMAND_PACKET and self.rec_lobbies is not None:
+                try:
+                    if (self._seed is None or not isinstance(self.match_sync_handler,MatchSyncSession)
+                            or not self.match_sync_handler.registered
+                            or self.match_sync_handler.options['user_id']!=self.user_id
+                            or self.match_sync_handler.machine_id!=self.machine_id):
+                        raise ValueError('registered player required')
+                    request=decode_rec_entry(message,self.machine_id)
+                    self._rec_ticket=self.rec_lobbies.join(self.user_id,owner=self._rec_owner)
+                    self.rec_entries+=1
+                    self.rec_receipts+=1
+                    event['result']='rec-entry-received'
+                    # Receipt confirms a real queue reservation only. No match
+                    # ID, successful host assignment or game start is invented.
+                    return encode_decoded_request_ack(request,self.hello_ack_sender)
+                except (ValueError,TypeError):
+                    self.rejected_messages+=1
+                    event['failure']='rec-entry-validation'
+                    return
             if kind==MOVEMENT:
                 try:
                     if (self._seed is None or not isinstance(self.match_sync_handler,MatchSyncSession)
@@ -331,10 +364,14 @@ class CommsProbeServer(socketserver.TCPServer):
         if time.monotonic()>=self.deadline:self._clear_player_state()
 
     def _clear_player_state(self):
+        if self._rec_ticket is not None and self.rec_lobbies is not None:
+            self.rec_lobbies.leave(self.user_id,owner=self._rec_owner)
+        self._rec_ticket=None
         self._seed=self._digest=self._movement=None
 
     def begin_stream(self):
         self._clear_player_state()
+        self._rec_owner=object()
         if isinstance(self.match_sync_handler,MatchSyncSession):
             self.match_sync_handler.registered=False
 
