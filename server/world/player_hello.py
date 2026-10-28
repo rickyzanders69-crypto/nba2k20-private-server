@@ -58,7 +58,7 @@ def decode_player_hello_seed(message: bytes, expected_user_id: int) -> PlayerHel
             raise ValueError('invalid player HELLO container')
         start=record['payload_offset'];size=record['payload_bytes']
         records[identifier]=bytes(body[start:start+size])
-    player=decode_player_archive(records[PLAYER_SNAPSHOT_FIELD])
+    player=decode_player_archive(records[PLAYER_SNAPSHOT_FIELD],zero_padded_capacity=2048)
     if player.object_id!=hello.object_id:
         raise ValueError('player object identity mismatch')
     user_field=player.fields[0]

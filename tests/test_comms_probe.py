@@ -8,6 +8,10 @@ import unittest
 from server.world.comms_probe import CommsProbeServer, receive_frame, upgrade_response
 from server.world.player_archive import PlayerArchive
 from tests.test_player_hello import fixture
+from server.world.match_sync import MatchSyncSession,MATCH_SYNC
+from server.world.hello import ENVELOPE
+from tools.scripts.profile_sync_fixture import qword,result_records
+from server.world.request_ack import encode_decoded_request_ack
 
 
 def request(path):
@@ -26,6 +30,20 @@ def masked(payload, opcode=2, final=True):
 
 
 class CommsTests(unittest.TestCase):
+    def test_optional_hello_receipt_requires_registered_match_and_valid_player(self):
+        fields=[None]*159;fields[0]=struct.pack('<Q',42)
+        hello=fixture(PlayerArchive(17,23,tuple(fields)))
+        with CommsProbeServer(user_id=42,machine_id=13,hello_ack_sender=0) as server:
+            server.match_sync_handler=MatchSyncSession(match_id=77,user_id=42,machine_id=13,
+                response_body=result_records()+bytes(16))
+            self.assertIsNone(server.process_message(hello))
+            body=qword(0xd4c0767a,77)+qword(0x3a60fe52,42)+bytes(16)
+            server.process_message(ENVELOPE.pack(16+len(body),MATCH_SYNC,13)+body)
+            self.assertEqual(server.process_message(hello),encode_decoded_request_ack(7,0))
+            fields[0]=struct.pack('<Q',43)
+            self.assertIsNone(server.process_message(fixture(PlayerArchive(17,23,tuple(fields)))))
+            self.assertEqual(server.metadata()['hello_receipts'],1)
+
     def test_authenticated_seed_duplicate_wrong_identity_and_close_cleanup(self):
         fields=[None]*159
         fields[0]=struct.pack('<Q',42)

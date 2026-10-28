@@ -54,7 +54,7 @@ Separately complete an NBA career game and verify exactly one 100,000-VC reward,
 including duplicate completion/reconnect attempts. A test grant is not a game
 reward. Do not mark every build supported from one Finisher test.
 
-Current verification: 175 repository tests pass; isolated native-code tests
+Current verification: 177 repository tests pass; isolated native-code tests
 verify address decoding, reply validation branches, envelope construction,
 object-request serialization, acknowledgment correlation, relay admission and
 relay data receive validation, object-packet dispatch, world archive structure
@@ -85,3 +85,16 @@ rejection. Another application message was rejected and the connection closed;
 bounded type/validation diagnostics are now available for that next blocker. Changing MATCHING to PLAYING
 alone was accepted but did not resolve IN_PROGRESS. No movement, court or world
 initialization claim follows from these transport tests.
+
+
+October 28 player-message follow-up: a live 2,234-byte HELLO carries the
+corrected player wire signature 92C3EE4D. Its player archive occupies a
+2,048-byte zero-filled capacity; 1,094 bytes contain the observed archive.
+The decoder now accepts only that explicit HELLO padding capacity and rejects
+nonzero trailing bytes. Offline replay validates the trusted user/object IDs,
+159 present fields, nine nonempty nested streams and 96 metadata bytes.
+An optional Comms receipt is gated on registered match ownership and validated
+player data. The live server accepted one snapshot, sent one receipt and
+rejected no messages. The client still closed the stream; client receipt
+consumption and authoritative world initialization remain unverified. No authoritative world spawn or
+playable Neighborhood follows from accepting this receipt.

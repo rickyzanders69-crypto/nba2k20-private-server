@@ -51,6 +51,19 @@ class PlayerHelloTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 decode_player_hello_seed(fixture(self.player,version=version),42)
 
+    def test_native_hello_zero_filled_capacity_is_explicit_and_bounded(self):
+        archive=encode_player_archive(self.player)
+        def padded_message(size,tail=0):
+            padded=archive+bytes(size-len(archive)-1)+bytes([tail])
+            records=struct.pack('>IIii',0x9b661ed7,0x36182e83,0,len(padded))
+            records+=struct.pack('>IIii',0x214b1e0a,0x36182e83,len(padded),0)
+            container=records+bytes(16)+padded
+            body=struct.pack('>QQIIH',7,self.player.object_id,PLAYER_OBJECT,0x92c3ee4d,len(container))+container
+            return struct.pack('<IIQ',16+len(body),HELLO,13)+body
+        self.assertEqual(decode_player_hello_seed(padded_message(2048),42).player,self.player)
+        for size,tail in ((2047,0),(2049,0),(2048,1)):
+            with self.assertRaises(ValueError):decode_player_hello_seed(padded_message(size,tail),42)
+
     def test_user_and_object_identity_must_match(self):
         for expected in (0,41,True,-1,2**64):
             with self.assertRaises(ValueError):decode_player_hello_seed(fixture(self.player),expected)

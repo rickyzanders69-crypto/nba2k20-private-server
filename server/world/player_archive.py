@@ -83,7 +83,7 @@ def encode_player_archive(archive: PlayerArchive) -> bytes:
     return struct.pack('>QQ',archive.object_id,archive.secondary_id)+flags.to_bytes(20,'big')+b''.join(parts)
 
 
-def decode_player_archive(data: bytes) -> PlayerArchive:
+def decode_player_archive(data: bytes, *, zero_padded_capacity=None) -> PlayerArchive:
     if not 36<=len(data)<=MAX_ARCHIVE_BYTES:
         raise ValueError('player archive outside supported size')
     object_id,secondary_id=struct.unpack_from('>QQ',data)
@@ -111,6 +111,10 @@ def decode_player_archive(data: bytes) -> PlayerArchive:
             raise ValueError('truncated player field')
         fields.append(bytes(data[offset:offset+size]))
         offset+=size
-    if offset!=len(data):
+    # The observed HELLO container sends a zero-filled 2048-byte allocation,
+    # including unused capacity. Standalone archives remain exact-length.
+    padded=(type(zero_padded_capacity) is int and
+            len(data)==zero_padded_capacity and not any(data[offset:]))
+    if offset!=len(data) and not padded:
         raise ValueError('unexpected player archive trailing bytes')
     return PlayerArchive(object_id,secondary_id,tuple(fields))

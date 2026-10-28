@@ -1,7 +1,8 @@
 """Bounded loopback WebSocket transport diagnostic; no world/gameplay ACKs.
 
 The observed Comms client uses an HTTP upgrade then RFC 6455 framing.
-Only frame metadata is retained. Application messages are not yet interpreted.
+Match synchronization and authenticated player HELLO receipt are supported.
+World initialization and gameplay remain unimplemented.
 """
 import base64
 import hashlib
@@ -11,7 +12,8 @@ import struct
 import time
 from server.world.player_hello import decode_player_hello_seed
 from server.world.relay_admission import _unsigned
-from server.world.match_sync import MATCH_SYNC
+from server.world.match_sync import MATCH_SYNC,MatchSyncSession
+from server.world.request_ack import encode_decoded_request_ack
 
 MAX_MESSAGE = 32768
 
@@ -126,7 +128,7 @@ class _Handler(socketserver.BaseRequestHandler):
                         self.request.sendall(header+reply)
                     message.clear()
                     total = 0
-                # Deliberately no application ACK or fabricated world data.
+                # Only explicitly validated receipts; no fabricated world data.
         except (ValueError, UnicodeError, EOFError, OSError) as error:
             server.closed_connections += 1
             server.last_error = type(error).__name__
@@ -134,7 +136,8 @@ class _Handler(socketserver.BaseRequestHandler):
 
 class CommsProbeServer(socketserver.TCPServer):
     """One bounded local stream at a time, with an unguessable discovery path."""
-    def __init__(self, *, lifetime_seconds=60, user_id=None, machine_id=None):
+    def __init__(self, *, lifetime_seconds=60, user_id=None, machine_id=None,
+                 hello_ack_sender=None):
         if type(lifetime_seconds) is not int or not 1 <= lifetime_seconds <= 900:
             raise ValueError('bounded lifetime required')
         self.deadline = time.monotonic() + lifetime_seconds
@@ -145,6 +148,9 @@ class CommsProbeServer(socketserver.TCPServer):
                 _unsigned(identity,64)
                 if not identity:raise ValueError('nonzero authenticated identity required')
         self.user_id,self.machine_id=user_id,machine_id
+        if hello_ack_sender is not None:_unsigned(hello_ack_sender,64)
+        self.hello_ack_sender=hello_ack_sender
+        self.hello_receipts=0
         self._seed=self._digest=None
         self.accepted_snapshots=self.duplicate_snapshots=self.rejected_messages=0
         self.envelope_kind=None
@@ -176,6 +182,7 @@ class CommsProbeServer(socketserver.TCPServer):
                     duplicate_snapshots=self.duplicate_snapshots,rejected_messages=self.rejected_messages,
                     match_sync_replies=self.match_sync_replies,match_sync_error=self.match_sync_error,
                     match_sync_shape=self.match_sync_shape,
+                    hello_receipts=self.hello_receipts,
                     application_events=list(self.application_events))
 
     def process_message(self,message):
@@ -222,6 +229,13 @@ class CommsProbeServer(socketserver.TCPServer):
                 self._seed,self._digest=seed,digest
                 self.accepted_snapshots+=1
             event['result']='player-snapshot'
+            if (self.hello_ack_sender is not None and
+                    isinstance(self.match_sync_handler,MatchSyncSession) and
+                    self.match_sync_handler.options['user_id']==self.user_id and
+                    self.match_sync_handler.machine_id==self.machine_id and
+                    self.match_sync_handler.registered):
+                self.hello_receipts+=1
+                return encode_decoded_request_ack(seed.hello.request_id,self.hello_ack_sender)
         except (ValueError,TypeError) as error:
             self.rejected_messages+=1
             # Only fixed validation labels, never arbitrary payload/error text.
