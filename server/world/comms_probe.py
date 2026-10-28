@@ -175,6 +175,7 @@ class CommsProbeServer(socketserver.TCPServer):
         self.accepted_movements=0
         self.unsupported_messages=0
         self.accepted_snapshots=self.duplicate_snapshots=self.rejected_messages=0
+        self.updated_snapshots=0
         self.envelope_kind=None
         self.match_sync_handler=None
         self.match_sync_replies=0
@@ -202,6 +203,7 @@ class CommsProbeServer(socketserver.TCPServer):
                     player_snapshot_received=self._seed is not None,
                     accepted_snapshots=self.accepted_snapshots,
                     duplicate_snapshots=self.duplicate_snapshots,rejected_messages=self.rejected_messages,
+                    updated_snapshots=self.updated_snapshots,
                     match_sync_replies=self.match_sync_replies,match_sync_error=self.match_sync_error,
                     match_sync_shape=self.match_sync_shape,
                     hello_receipts=self.hello_receipts,
@@ -265,13 +267,27 @@ class CommsProbeServer(socketserver.TCPServer):
             if len(message)>MAX_MESSAGE:raise ValueError('message too large')
             seed=decode_player_hello_seed(message,self.user_id)
             if seed.hello.sender_machine_id!=self.machine_id:raise ValueError('unexpected machine')
-            digest=hashlib.sha256(message).digest()
+            # Request IDs and connection metadata can change on a retry.
+            # Compare the validated archive itself, preserving revision order.
+            digest=hashlib.sha256(encode_player_archive(seed.player)).digest()
             if self._seed is not None:
-                if digest!=self._digest:raise ValueError('different snapshot already held')
-                self.duplicate_snapshots+=1
+                if seed.player.object_id!=self._seed.player.object_id:
+                    raise ValueError('registered player object changed')
+                if seed.player.revision<self._seed.player.revision:
+                    raise ValueError('stale player snapshot revision')
+                if seed.player.revision==self._seed.player.revision:
+                    if digest!=self._digest:raise ValueError('conflicting player snapshot revision')
+                    self.duplicate_snapshots+=1
+                    event['snapshot']='duplicate'
+                else:
+                    self._seed,self._digest=seed,digest
+                    self.updated_snapshots+=1
+                    self.accepted_snapshots+=1
+                    event['snapshot']='updated'
             else:
                 self._seed,self._digest=seed,digest
                 self.accepted_snapshots+=1
+                event['snapshot']='initial'
             event['result']='player-snapshot'
             if (self.hello_ack_sender is not None and
                     isinstance(self.match_sync_handler,MatchSyncSession) and
@@ -302,6 +318,9 @@ class CommsProbeServer(socketserver.TCPServer):
                     'unsupported player HELLO container fields':'hello-container-fields',
                     'invalid player HELLO container':'hello-container',
                     'player object identity mismatch':'player-object-mismatch',
+                    'registered player object changed':'registered-object-mismatch',
+                    'stale player snapshot revision':'stale-revision',
+                    'conflicting player snapshot revision':'conflicting-revision',
                     'player snapshot does not belong to authenticated user':'player-user-mismatch'}
             event['failure']=labels.get(str(error),'snapshot-validation')
 

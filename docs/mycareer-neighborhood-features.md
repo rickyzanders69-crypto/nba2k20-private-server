@@ -55,7 +55,7 @@ Separately complete an NBA career game and verify exactly one 100,000-VC reward,
 including duplicate completion/reconnect attempts. A test grant is not a game
 reward. Do not mark every build supported from one Finisher test.
 
-Current verification: 182 repository tests pass; isolated native-code tests
+Current verification: 183 repository tests pass; isolated native-code tests
 verify address decoding, reply validation branches, envelope construction,
 object-request serialization, acknowledgment correlation, relay admission and
 relay data receive validation, object-packet dispatch, world archive structure
@@ -142,3 +142,12 @@ zero closed connections and no transport error. One changed repeated HELLO
 was rejected by the single-held-snapshot rule; revision-aware updates remain
 to implement. Unsupported packets included ED71349E, 68DDF2FE and B18F14CE.
 Courts, interactions and independent-client replication remain unfinished.
+
+
+Repeated HELLO handling now compares the validated canonical player archive,
+not the entire request envelope. A changed request ID or connection metadata
+with an identical archive is a duplicate; a newer revision for the same owned
+object replaces only the in-memory latest snapshot. Rollbacks, different object
+IDs and conflicting archives at an equal revision are rejected. These cases
+pass regression tests; live revised-snapshot acceptance is pending. This does
+not implement generic interaction messages or persist remote world state.

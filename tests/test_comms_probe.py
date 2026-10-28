@@ -34,6 +34,25 @@ def masked(payload, opcode=2, final=True):
 
 
 class CommsTests(unittest.TestCase):
+    def test_player_retry_and_newer_revision_do_not_allow_rollback_or_replacement(self):
+        fields=[None]*159;fields[0]=struct.pack('<Q',42)
+        original=PlayerArchive(17,23,tuple(fields))
+        with CommsProbeServer(user_id=42,machine_id=13) as server:
+            server.process_message(fixture(original))
+            retry=bytearray(fixture(original,metadata=b'changed connection metadata'))
+            struct.pack_into('>Q',retry,16,99)
+            server.process_message(bytes(retry))
+            self.assertEqual(server.metadata()['duplicate_snapshots'],1)
+            fields[4]=b'\x01\x00\x00\x00'
+            updated=PlayerArchive(17,24,tuple(fields))
+            server.process_message(fixture(updated))
+            self.assertEqual(server.metadata()['updated_snapshots'],1)
+            for invalid in (original,PlayerArchive(18,25,tuple(fields)),
+                            PlayerArchive(17,24,original.fields)):
+                server.process_message(fixture(invalid))
+            self.assertEqual(server.metadata()['rejected_messages'],3)
+            self.assertEqual(server._seed.player,updated)
+
     def test_movement_requires_registered_snapshot_and_expires_with_private_state(self):
         packet=ENVELOPE.pack(30,MOVEMENT,13)+struct.pack('>hhhBIHB',1,2,3,128,4,5,6)
         with CommsProbeServer(user_id=42,machine_id=13) as server:
