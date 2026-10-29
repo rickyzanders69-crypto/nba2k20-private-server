@@ -1,0 +1,106 @@
+"""Native permanent-clothing checkout and owned-item response adapters.
+
+Single local account only. Native request builder: 1331D50 / 132D5A0.
+No consumables, coupons, custom items or save-bound equipment are supported.
+"""
+import gzip
+import json
+import struct
+import zlib
+
+from server.stores.inventory import StoreInventory
+from server.stores.catalog import ACCOUNT, QUERY
+from tools.scripts.response_fixture import _unwrap, inspect_response_fixture
+from tools.scripts.profile_sync_fixture import result_records,qword
+
+BLOB=0x3D366503
+ITEM_TYPE=0x298EC8AA
+
+
+def _inflate(data):
+    decoder=zlib.decompressobj()
+    try:raw=decoder.decompress(data,65537)
+    except zlib.error as error:raise ValueError('invalid compressed clothing cart') from error
+    if len(raw)>65536 or not decoder.eof or decoder.unconsumed_tail or decoder.unused_data:
+        raise ValueError('invalid compressed clothing cart')
+    return raw
+
+
+class NativeClothingCheckout:
+    def __init__(self,ledger,catalog_path,expected_user):
+        if type(expected_user) is not int or not 0<expected_user<2**64:
+            raise ValueError('verified local store identity required')
+        from server.stores.catalog import NativeStoreCatalog
+        catalog = catalog_path if isinstance(catalog_path,NativeStoreCatalog) else NativeStoreCatalog(catalog_path)
+        self.prices=catalog.prices
+        self.inventory=StoreInventory(ledger,{identity:(price,'unmapped') for identity,price in self.prices.items()})
+        self.ledger=ledger;self.expected_user=expected_user
+        self.account='local-research-player'
+
+    def parse(self,request):
+        if len(request)>65536:raise ValueError('clothing request exceeds bound')
+        raw,_=_unwrap(request)
+        if len(raw)>65536:raise ValueError('clothing request exceeds bound')
+        report=inspect_response_fixture(raw)
+        fields={int(record['field_id'],16):record for record in report['records']}
+        if len(fields)!=2 or len(report['records'])!=2 or set(fields)!={ACCOUNT,BLOB}:
+            raise ValueError('unexpected clothing checkout fields')
+        user=fields[ACCOUNT];blob=fields[BLOB]
+        if user['kind']!='unsigned-qword' or struct.unpack_from('>Q',raw,user['offset']+8)[0]!=self.expected_user:
+            raise ValueError('clothing account mismatch')
+        if blob['kind']!='bytes' or blob['payload_bytes']>65536:
+            raise ValueError('invalid clothing cart blob')
+        start=blob['payload_offset'];expanded=_inflate(raw[start:start+blob['payload_bytes']])
+        if expanded.endswith(b'\0'):expanded=expanded[:-1]
+        try:cart=json.loads(expanded)
+        except (ValueError,UnicodeError) as error:raise ValueError('invalid clothing cart JSON') from error
+        if not isinstance(cart,list) or not 1<=len(cart)<=24:raise ValueError('invalid clothing cart count')
+        identities=[]
+        for item in cart:
+            if not isinstance(item,dict) or set(item)!={'item_crc','item_type','savebound','count','expected_price'}:
+                raise ValueError('unsupported clothing cart item')
+            identity=item['item_crc']
+            if type(identity) is not int or identity not in self.prices or identity in identities:
+                raise ValueError('unknown or duplicate clothing item')
+            if type(item['item_type']) is not int or item['item_type']!=ITEM_TYPE or item['savebound'] is not False:
+                raise ValueError('unsupported clothing type')
+            if type(item['count']) is not int or item['count']!=1:
+                raise ValueError('invalid clothing quantity')
+            if type(item['expected_price']) is not int or item['expected_price']!=self.prices[identity]:
+                raise ValueError('clothing price mismatch')
+            identities.append(identity)
+        return identities
+
+    def purchase(self,request):
+        identities=self.parse(request)
+        receipt=self.inventory.purchase(account=self.account,item_ids=identities)
+        records=result_records()+qword(0x93B1E1E4,receipt['balance_vc'])
+        # One permanent copy per item/account. The server assigns the native
+        # instance ID deterministically from its reviewed item ID, stable on retry.
+        for identity in sorted(identities):
+            records+=struct.pack('>IIII',0xFD76CFBD,0x1423ADD2,identity,0)
+            records+=qword(0x8F1FA615,identity)
+        return gzip.compress(records+bytes(16),mtime=0)
+
+    def owned_response(self,request):
+        if len(request)>65536:raise ValueError('inventory request exceeds bound')
+        raw,_=_unwrap(request)
+        report=inspect_response_fixture(raw,allow_unterminated_wide=True)
+        if len(raw)>65536 or len(report['records'])!=2:raise ValueError('invalid inventory request')
+        fields={int(record['field_id'],16):record for record in report['records']}
+        if set(fields)!={ACCOUNT,QUERY}:raise ValueError('invalid inventory request fields')
+        user,query=fields[ACCOUNT],fields[QUERY]
+        if user['kind']!='unsigned-qword' or struct.unpack_from('>Q',raw,user['offset']+8)[0]!=self.expected_user:
+            raise ValueError('inventory account mismatch')
+        if query['kind']!='wide-string' or query['payload_bytes']<2:raise ValueError('invalid inventory filter')
+        start=query['payload_offset']
+        try:page=raw[start:start+query['payload_bytes']-2].decode('utf-16be')
+        except UnicodeError as error:raise ValueError('invalid inventory filter') from error
+        if page not in {'TYPE:STORE','PAGE:CLOSET_PARK_CLOTHING'}:
+            raise ValueError('unsupported inventory filter')
+        items=[{'item_id':identity,'instance_id':identity} for identity in self.inventory.owned(account=self.account)]
+        expanded=json.dumps(items,separators=(',',':')).encode()+b'\0'
+        blob=zlib.compress(expanded)
+        records=result_records()+qword(0x5AB6FDF4,len(expanded))
+        records+=struct.pack('>IIII',0x603BD442,0x36182E83,0,len(blob))
+        return gzip.compress(records+bytes(16)+blob,mtime=0)

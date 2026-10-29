@@ -177,3 +177,30 @@ now records only field IDs/types for a catalog-enabled attempt, while unsupporte
 clothing orders still receive a failure through the existing attribute adapter.
 This diagnostic cannot authorize a clothing purchase. Both game-save backup and
 SQLite VC-ledger backup are verified privately before the next native attempt.
+
+## Separate clothing purchase service
+
+The first jacket checkout did not reach the attribute checkout handler at all.
+Read-only tracing found the permanent-item path chooses service DCB93DA1 at
+0x1331CB0; the alternate 853DA8F7 path is for the previously observed checkout
+kind. The normal builder 0x1331D50 adds account D5E5F21D and a compressed JSON
+cart in byte field 3D366503. Builder 0x132D5A0 writes item_crc, item_type,
+savebound, count and expected_price. Permanent ITEM type is 298EC8AA. Custom
+items additionally use attribute data and are excluded from this adapter.
+
+NativeClothingCheckout now validates that narrow permanent-item contract against
+the immutable browsing catalog and an operator-verified local identity. Unknown
+items, changed prices, other types, quantities other than one, coupons and
+save-bound items are rejected. The atomic inventory transaction provides the
+receipt balance and durable ownership; the native reply pairs FD76CFBD item IDs
+with 8F1FA615 instance IDs, consumed at 0x4A2CC0 by the native completion path.
+One permanent copy per account uses a stable server-assigned instance ID equal
+to the reviewed item ID. The inventory reply returns owned item_id/instance_id
+JSON records through compressed section 603BD442 and expanded length 5AB6FDF4.
+The native owned-record parser allows an absent attribute object (0x49FD5D).
+
+These adapters remain opt-in, single-local-account compatibility tests. Clothing
+purchases are not routed through or substituted for attribute checkout. Offline
+tests verify receipt fields, account binding, retries, database reopen, malformed
+carts, wrong prices, insufficient funds and HTTP inventory retrieval. Native
+purchase success, wardrobe/equip behavior and restart still need live validation.

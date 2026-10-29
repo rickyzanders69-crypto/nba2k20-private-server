@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import struct
 import zlib
+from types import MappingProxyType
 
 from tools.scripts.profile_sync_fixture import qword, result_records
 from tools.scripts.response_fixture import inspect_response_fixture, _unwrap
@@ -63,6 +64,7 @@ class NativeStoreCatalog:
         records += struct.pack('>IIII', 0xA6B5B9F8, 0x36182E83, 0, len(compressed))
         self._response = gzip.compress(records + bytes(16) + compressed, mtime=0)
         self.item_count = len(items)
+        self.prices = MappingProxyType({item['item_id']: item['price'] for item in items})
 
     def response(self, request):
         if len(request) > 65536:

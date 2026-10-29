@@ -30,7 +30,7 @@ class ResearchServer(ThreadingHTTPServer):
                  session_update=False, upload_probe=False, profile_store=None, name_validation=False,
                  reward_ledger=None, reward_policy=None, vc_probe=False, upgrade_price_probe=False,
                  career_create_probe=False, career_registration_db=None, career_registration_operation=None,
-                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None, neighborhood_probe=False, store_probe=False, store_catalog_path=None, store_layout_path=None):
+                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None, neighborhood_probe=False, store_probe=False, store_catalog_path=None, store_layout_path=None, clothing_checkout=False, store_user_id=None):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
@@ -83,6 +83,10 @@ class ResearchServer(ThreadingHTTPServer):
             raise ValueError('store layout requires an explicit catalog')
         self.store_layout = NativeStoreLayout(store_layout_path) if store_layout_path is not None else None
         self.store_layout_responses = 0
+        self.store_inventory_responses = 0
+        self.clothing_checkout = None
+        self.clothing_purchase_successes = 0
+        self.clothing_purchase_rejection = None
         self.attribute_quote_levels_match = None
         self.career_create_shape = None
         self.registration_attempts = 0
@@ -95,6 +99,11 @@ class ResearchServer(ThreadingHTTPServer):
             raise ValueError('purchases require prices, registry, ledger and exclude negative probe')
         self.attribute_checkout = (NativeAttributeCheckout(self.reward_ledger,self.career_registration,attribute_purchase_limits)
                                    if attribute_purchase_limits is not None else None)
+        if clothing_checkout:
+            if self.store_catalog is None or self.reward_ledger is None or store_user_id is None:
+                raise ValueError('clothing checkout requires catalog, ledger and verified local user')
+            from server.stores.native_checkout import NativeClothingCheckout
+            self.clothing_checkout = NativeClothingCheckout(self.reward_ledger,self.store_catalog,store_user_id)
         if name_validation and self.profile_store is None:
             raise ValueError('name validation experiment requires profile storage')
         self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update,
@@ -194,7 +203,10 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                         'layout_pages': self.server.store_layout.page_count if self.server.store_layout else 0,
                                         'layout_responses': self.server.store_layout_responses,
                                         'checkout_shape': self.server.store_checkout_shape,
-                                        'purchases_enabled': False},
+                                        'inventory_responses': self.server.store_inventory_responses,
+                                        'purchase_successes': self.server.clothing_purchase_successes,
+                                        'purchase_rejection': self.server.clothing_purchase_rejection,
+                                        'purchases_enabled': self.server.clothing_checkout is not None},
                                **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
                                   if self.server.profile_store is not None else {}),
@@ -377,19 +389,53 @@ class ResearchHandler(BaseHTTPRequestHandler):
                         self.server.upgrade_price_shape = shape
                     else:
                         self.server.vc_request_shape = shape
-            store_content = (self.server.store_catalog if profile_path == '/research/store-catalog-probe'
-                             else self.server.store_layout if profile_path == '/research/store-layout-probe' else None)
-            if store_content is not None:
+            if profile_path == '/research/clothing-checkout' and self.server.clothing_checkout is not None:
                 try:
-                    body = store_content.response(b''.join(upload_parts))
+                    body = self.server.clothing_checkout.purchase(b''.join(upload_parts))
+                    with self.server.profile_lock:
+                        self.server.clothing_purchase_successes += 1
+                        self.server.clothing_purchase_rejection = None
+                except ValueError as error:
+                    from tools.scripts.profile_sync_fixture import result_records,qword
+                    labels = {'clothing request exceeds bound', 'unexpected clothing checkout fields',
+                              'clothing account mismatch', 'invalid clothing cart blob', 'invalid compressed clothing cart',
+                              'invalid clothing cart JSON', 'invalid clothing cart count', 'unsupported clothing cart item',
+                              'unknown or duplicate clothing item', 'unsupported clothing type', 'invalid clothing quantity',
+                              'clothing price mismatch', 'insufficient VC'}
+                    with self.server.profile_lock:
+                        self.server.clothing_purchase_rejection = str(error) if str(error) in labels else 'clothing request rejected'
+                    try:
+                        balance = self.server.reward_ledger.balance('local-research-player')
+                    except (OSError,sqlite3.Error):
+                        self.respond(503,b'{"error":"clothing storage unavailable"}','application/json')
+                        return
+                    body = gzip.compress(result_records(0x0BADC0DE)+qword(0x93B1E1E4,balance)+bytes(16),mtime=0)
+                except (OSError,sqlite3.Error):
+                    self.respond(503,b'{"error":"clothing storage unavailable"}','application/json')
+                    return
+                with self.server.profile_lock:
+                    self.server.profile_counts[profile_path] += 1
+                self.respond(200,body,'application/octet-stream',fieldlist_size=len(body))
+                return
+            store_response = (self.server.store_catalog.response if profile_path == '/research/store-catalog-probe' and self.server.store_catalog is not None
+                              else self.server.store_layout.response if profile_path == '/research/store-layout-probe' and self.server.store_layout is not None
+                              else self.server.clothing_checkout.owned_response if profile_path == '/research/store-inventory-probe' and self.server.clothing_checkout is not None else None)
+            if store_response is not None:
+                try:
+                    body = store_response(b''.join(upload_parts))
                 except ValueError:
                     # Unsupported pages or shapes retain the negative fixture.
                     # Catalog response never changes ownership, VC or profiles.
                     pass
+                except (OSError,sqlite3.Error):
+                    self.respond(503,b'{"error":"store content unavailable"}','application/json')
+                    return
                 else:
                     with self.server.profile_lock:
                         if profile_path == '/research/store-layout-probe':
                             self.server.store_layout_responses += 1
+                        elif profile_path == '/research/store-inventory-probe':
+                            self.server.store_inventory_responses += 1
                         else:
                             self.server.store_catalog_responses += 1
                         self.server.profile_counts[profile_path] += 1
@@ -529,6 +575,10 @@ def main():
                         help='Private native fallback catalog for read-only Swags compatibility test')
     parser.add_argument('--store-layout', type=Path,
                         help='Private native Swags directory layout; requires --store-catalog')
+    parser.add_argument('--clothing-checkout',action='store_true',
+                        help='Opt-in permanent clothing purchase/owned-item compatibility test')
+    parser.add_argument('--store-user-id',type=int,
+                        help='Operator-verified local identity for clothing checkout; never packet-derived')
     parser.add_argument('--attribute-prices', action='store_true',
                         help='Experimental 100 VC per point attribute quotes; no purchases')
     parser.add_argument('--attribute-purchase-probe', action='store_true',
@@ -548,6 +598,8 @@ def main():
         parser.error('--store-catalog requires --store-probe and --profile-store')
     if args.store_layout is not None and args.store_catalog is None:
         parser.error('--store-layout requires --store-catalog')
+    if args.clothing_checkout and (args.store_catalog is None or args.reward_ledger is None or args.store_user_id is None):
+        parser.error('--clothing-checkout requires --store-catalog, --reward-ledger and --store-user-id')
     if args.neighborhood_probe and args.profile_store is None:
         parser.error('--neighborhood-probe requires --profile-store')
     if args.name_validation and args.profile_store is None:
@@ -603,7 +655,9 @@ def main():
                         neighborhood_probe=args.neighborhood_probe,
                         store_probe=args.store_probe,
                         store_catalog_path=args.store_catalog,
-                        store_layout_path=args.store_layout) as server:
+                        store_layout_path=args.store_layout,
+                        clothing_checkout=args.clothing_checkout,
+                        store_user_id=args.store_user_id) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

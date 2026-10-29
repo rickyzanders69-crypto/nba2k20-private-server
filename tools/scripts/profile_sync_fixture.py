@@ -14,7 +14,8 @@ ROUTES = {'/Session/login', '/research/account-data',
           '/research/userdata-enumerate', '/research/userdata-download'}
 STORE_PROBE_SERVICES = ((0xCD58A443, '/research/store-catalog-probe'),
                         (0xC39A9528, '/research/store-inventory-probe'),
-                        (0x8F8F3E0C, '/research/store-layout-probe'))
+                        (0x8F8F3E0C, '/research/store-layout-probe'),
+                        (0xDCB93DA1, '/research/clothing-checkout'))
 STORE_PROBE_ROUTES = frozenset(uri for _, uri in STORE_PROBE_SERVICES)
 
 
