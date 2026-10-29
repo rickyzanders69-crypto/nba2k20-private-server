@@ -9,7 +9,7 @@ import struct
 import zlib
 
 from server.stores.inventory import StoreInventory
-from server.stores.catalog import ACCOUNT, QUERY
+from server.stores.catalog import SAVE_ID, QUERY
 from tools.scripts.response_fixture import _unwrap, inspect_response_fixture
 from tools.scripts.profile_sync_fixture import result_records,qword
 
@@ -27,14 +27,14 @@ def _inflate(data):
 
 
 class NativeClothingCheckout:
-    def __init__(self,ledger,catalog_path,expected_user):
-        if type(expected_user) is not int or not 0<expected_user<2**64:
-            raise ValueError('verified local store identity required')
+    def __init__(self,ledger,catalog_path,verified_career_id):
+        if type(verified_career_id) is not int or not 0<verified_career_id<2**64:
+            raise ValueError('verified store career required')
         from server.stores.catalog import NativeStoreCatalog
         catalog = catalog_path if isinstance(catalog_path,NativeStoreCatalog) else NativeStoreCatalog(catalog_path)
         self.prices=catalog.prices
         self.inventory=StoreInventory(ledger,{identity:(price,'unmapped') for identity,price in self.prices.items()})
-        self.ledger=ledger;self.expected_user=expected_user
+        self.ledger=ledger;self.verified_career_id=verified_career_id
         self.account='local-research-player'
 
     def parse(self,request):
@@ -43,11 +43,11 @@ class NativeClothingCheckout:
         if len(raw)>65536:raise ValueError('clothing request exceeds bound')
         report=inspect_response_fixture(raw)
         fields={int(record['field_id'],16):record for record in report['records']}
-        if len(fields)!=2 or len(report['records'])!=2 or set(fields)!={ACCOUNT,BLOB}:
+        if len(fields)!=2 or len(report['records'])!=2 or set(fields)!={SAVE_ID,BLOB}:
             raise ValueError('unexpected clothing checkout fields')
-        user=fields[ACCOUNT];blob=fields[BLOB]
-        if user['kind']!='unsigned-qword' or struct.unpack_from('>Q',raw,user['offset']+8)[0]!=self.expected_user:
-            raise ValueError('clothing account mismatch')
+        save=fields[SAVE_ID];blob=fields[BLOB]
+        if save['kind']!='unsigned-qword' or struct.unpack_from('>Q',raw,save['offset']+8)[0]!=self.verified_career_id:
+            raise ValueError('clothing career mismatch')
         if blob['kind']!='bytes' or blob['payload_bytes']>65536:
             raise ValueError('invalid clothing cart blob')
         start=blob['payload_offset'];expanded=_inflate(raw[start:start+blob['payload_bytes']])
@@ -88,10 +88,10 @@ class NativeClothingCheckout:
         report=inspect_response_fixture(raw,allow_unterminated_wide=True)
         if len(raw)>65536 or len(report['records'])!=2:raise ValueError('invalid inventory request')
         fields={int(record['field_id'],16):record for record in report['records']}
-        if set(fields)!={ACCOUNT,QUERY}:raise ValueError('invalid inventory request fields')
-        user,query=fields[ACCOUNT],fields[QUERY]
-        if user['kind']!='unsigned-qword' or struct.unpack_from('>Q',raw,user['offset']+8)[0]!=self.expected_user:
-            raise ValueError('inventory account mismatch')
+        if set(fields)!={SAVE_ID,QUERY}:raise ValueError('invalid inventory request fields')
+        save,query=fields[SAVE_ID],fields[QUERY]
+        if save['kind']!='unsigned-qword' or struct.unpack_from('>Q',raw,save['offset']+8)[0]!=self.verified_career_id:
+            raise ValueError('inventory career mismatch')
         if query['kind']!='wide-string' or query['payload_bytes']<2:raise ValueError('invalid inventory filter')
         start=query['payload_offset']
         try:page=raw[start:start+query['payload_bytes']-2].decode('utf-16be')

@@ -30,7 +30,7 @@ class ResearchServer(ThreadingHTTPServer):
                  session_update=False, upload_probe=False, profile_store=None, name_validation=False,
                  reward_ledger=None, reward_policy=None, vc_probe=False, upgrade_price_probe=False,
                  career_create_probe=False, career_registration_db=None, career_registration_operation=None,
-                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None, neighborhood_probe=False, store_probe=False, store_catalog_path=None, store_layout_path=None, clothing_checkout=False, store_user_id=None):
+                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None, neighborhood_probe=False, store_probe=False, store_catalog_path=None, store_layout_path=None, clothing_checkout=False, store_career_id=None):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
@@ -100,10 +100,10 @@ class ResearchServer(ThreadingHTTPServer):
         self.attribute_checkout = (NativeAttributeCheckout(self.reward_ledger,self.career_registration,attribute_purchase_limits)
                                    if attribute_purchase_limits is not None else None)
         if clothing_checkout:
-            if self.store_catalog is None or self.reward_ledger is None or store_user_id is None:
-                raise ValueError('clothing checkout requires catalog, ledger and verified local user')
+            if self.store_catalog is None or self.reward_ledger is None or store_career_id is None:
+                raise ValueError('clothing checkout requires catalog, ledger and verified career')
             from server.stores.native_checkout import NativeClothingCheckout
-            self.clothing_checkout = NativeClothingCheckout(self.reward_ledger,self.store_catalog,store_user_id)
+            self.clothing_checkout = NativeClothingCheckout(self.reward_ledger,self.store_catalog,store_career_id)
         if name_validation and self.profile_store is None:
             raise ValueError('name validation experiment requires profile storage')
         self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update,
@@ -398,7 +398,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
                 except ValueError as error:
                     from tools.scripts.profile_sync_fixture import result_records,qword
                     labels = {'clothing request exceeds bound', 'unexpected clothing checkout fields',
-                              'clothing account mismatch', 'invalid clothing cart blob', 'invalid compressed clothing cart',
+                              'clothing career mismatch', 'invalid clothing cart blob', 'invalid compressed clothing cart',
                               'invalid clothing cart JSON', 'invalid clothing cart count', 'unsupported clothing cart item',
                               'unknown or duplicate clothing item', 'unsupported clothing type', 'invalid clothing quantity',
                               'clothing price mismatch', 'insufficient VC'}
@@ -577,8 +577,8 @@ def main():
                         help='Private native Swags directory layout; requires --store-catalog')
     parser.add_argument('--clothing-checkout',action='store_true',
                         help='Opt-in permanent clothing purchase/owned-item compatibility test')
-    parser.add_argument('--store-user-id',type=int,
-                        help='Operator-verified local identity for clothing checkout; never packet-derived')
+    parser.add_argument('--store-career-id',type=int,
+                        help='Operator-verified career ID for clothing checkout; never packet-derived')
     parser.add_argument('--attribute-prices', action='store_true',
                         help='Experimental 100 VC per point attribute quotes; no purchases')
     parser.add_argument('--attribute-purchase-probe', action='store_true',
@@ -598,8 +598,8 @@ def main():
         parser.error('--store-catalog requires --store-probe and --profile-store')
     if args.store_layout is not None and args.store_catalog is None:
         parser.error('--store-layout requires --store-catalog')
-    if args.clothing_checkout and (args.store_catalog is None or args.reward_ledger is None or args.store_user_id is None):
-        parser.error('--clothing-checkout requires --store-catalog, --reward-ledger and --store-user-id')
+    if args.clothing_checkout and (args.store_catalog is None or args.reward_ledger is None or args.store_career_id is None):
+        parser.error('--clothing-checkout requires --store-catalog, --reward-ledger and --store-career-id')
     if args.neighborhood_probe and args.profile_store is None:
         parser.error('--neighborhood-probe requires --profile-store')
     if args.name_validation and args.profile_store is None:
@@ -657,7 +657,7 @@ def main():
                         store_catalog_path=args.store_catalog,
                         store_layout_path=args.store_layout,
                         clothing_checkout=args.clothing_checkout,
-                        store_user_id=args.store_user_id) as server:
+                        store_career_id=args.store_career_id) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

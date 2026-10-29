@@ -17,7 +17,7 @@ from tools.scripts.response_fixture import inspect_response_fixture, _unwrap
 MAX_CATALOG_BYTES = 262144
 MAX_ITEMS = 2048
 QUERY = 0x952EF509
-ACCOUNT = 0xD5E5F21D
+SAVE_ID = 0xD5E5F21D
 INCLUDE = 0x6149DF8B
 SWAGS_PAGE = 'PAGE:TKWORLD_PARK_CLOTHING_STORE'
 
@@ -76,10 +76,10 @@ class NativeStoreCatalog:
         fields = {}
         for record in report['records']:
             field = int(record['field_id'], 16)
-            if field in fields or field not in {QUERY, ACCOUNT, INCLUDE}:
+            if field in fields or field not in {QUERY, SAVE_ID, INCLUDE}:
                 raise ValueError('unexpected store request fields')
             fields[field] = record
-        if set(fields) != {QUERY, ACCOUNT, INCLUDE}:
+        if set(fields) != {QUERY, SAVE_ID, INCLUDE}:
             raise ValueError('missing store request fields')
         query = fields[QUERY]
         if query['kind'] != 'wide-string' or query['payload_bytes'] < 2:
@@ -95,13 +95,13 @@ class NativeStoreCatalog:
             raise ValueError('invalid store query') from error
         if page != SWAGS_PAGE:
             raise ValueError('catalog page not supported')
-        for field, kind, fmt in ((ACCOUNT, 'unsigned-qword', '>Q'),
+        for field, kind, fmt in ((SAVE_ID, 'unsigned-qword', '>Q'),
                                  (INCLUDE, 'boolean-dword', '>I')):
             record = fields[field]
             if record['kind'] != kind:
                 raise ValueError('invalid store request type')
             value = struct.unpack_from(fmt, raw, record['offset'] + 8)[0]
-            if (field == ACCOUNT and value == 0) or (field == INCLUDE and value != 1):
+            if (field == SAVE_ID and value == 0) or (field == INCLUDE and value != 1):
                 raise ValueError('invalid store request value')
         return self._response
 
@@ -163,6 +163,6 @@ class NativeStoreLayout:
             if field in fields or marker != 0x3D9E5089:
                 raise ValueError('invalid layout request fields')
             fields[field] = value
-        if set(fields) != {ACCOUNT, 0xF821A709} or fields[ACCOUNT] == 0 or fields[0xF821A709] > 0xFFFFFFFF:
+        if set(fields) != {SAVE_ID, 0xF821A709} or fields[SAVE_ID] == 0 or fields[0xF821A709] > 0xFFFFFFFF:
             raise ValueError('invalid layout request values')
         return self._response

@@ -72,7 +72,7 @@ class NativeClothingCheckoutTests(unittest.TestCase):
 
     def test_http_clothing_route_is_separate_from_attribute_checkout(self):
         server=ResearchServer(0,profile_store=self.root/'profile',reward_ledger=self.root/'ledger.sqlite3',
-                              store_probe=True,store_catalog_path=self.catalog,clothing_checkout=True,store_user_id=42)
+                              store_probe=True,store_catalog_path=self.catalog,clothing_checkout=True,store_career_id=42)
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         def post(route,body):
             connection=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=5)

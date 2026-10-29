@@ -204,3 +204,8 @@ purchases are not routed through or substituted for attribute checkout. Offline
 tests verify receipt fields, account binding, retries, database reopen, malformed
 carts, wrong prices, insufficient funds and HTTP inventory retrieval. Native
 purchase success, wardrobe/equip behavior and restart still need live validation.
+
+### Checkout career binding correction (2026-10-29)
+
+The native D5E5F21D field identifies the career save, not the Steam account. The first live checkout was safely rejected because the test configured a Steam ID. Read-only comparison matched the field to the existing verified attribute-limits career ID. Checkout and inventory now require that verified career ID through store_career_id / --store-career-id; mismatches remain rejected. No purchase receipt or ownership was created by the failed attempt. All 212 tests pass. Native purchase, equip and reload validation remains pending.
+
