@@ -314,7 +314,8 @@ class ResearchHandler(BaseHTTPRequestHandler):
                 # Retain shape only: never names, values, identifiers, tokens,
                 # request headers/query strings or raw earn bodies.
                 try:
-                    report = inspect_response_fixture(b''.join(upload_parts))
+                    report = inspect_response_fixture(b''.join(upload_parts),
+                                                      allow_unterminated_wide=store_probe_route)
                     shape = {'parsed': True, 'fields': [
                         {'field_id': r['field_id'], 'kind': r['kind']}
                         for r in report['records'][:128]],

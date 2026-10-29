@@ -80,3 +80,39 @@ test and checking that category before changing response schemas. Do not infer
 catalog success from inventory success. Store checkout, owned-item persistence,
 equipment saving and 2K Shoes entry remain unverified. Latest full suite: 195
 tests pass. Private captures and backups remain local and excluded from Git.
+
+## Catalog response investigation
+
+The classified native attempt fails specifically at wide-string termination.
+A second isolated serializer check prefilled its destination with 0xA5 and
+verified that the native wide-string branch reserves two ending bytes but does
+not write them (three synthetic cases, getter/length helpers modeled). Store
+request metadata inspection now explicitly permits that bounded reserved ending;
+other diagnostics retain strict terminator checks. Odd lengths, out-of-range
+references and unterminated narrow strings remain rejected.
+
+The CD58A443 completion callback resolves to 0x49C620 through its vtable +0x70.
+It calls SetStoreItemsCache (0x4A2650). The cache consumer checks result E3920695
+and accepts compressed structured-text sections via helper 0x497390, which
+reads the compressed byte field, obtains its declared expanded length, inflates
+through 0x1D4E310 and parses through 0x1CF5840. Token handling at 0x1CF5070
+identifies JSON containers. These observed field pairs need full validation:
+
+| Compressed data field | Expanded length field | Consumer |
+| --- | --- | --- |
+| A6B5B9F8 | BF8684DD | 0x4A1400 |
+| 603BD442 | 5AB6FDF4 | 0x4A11F0 |
+| FCF1A9F7 | 5A08D451 | 0x4A294D and following |
+| 732661A7 | E53F7A42 | 0x4A2B15 and following |
+
+Public static-name CRC matches include item_id, instance_id, attribute, title,
+description, thumbnail, name, guid, vendor, cell_type, cell_size, flag, children
+and version. A name match does not prove an entire item schema.
+
+The installed manifest provides real store thumbnail paths and
+store/store_build_metadata.iff. Extracting that 207-byte asset by its manifest
+offset produces packed/encoded data, not a usable JSON catalog. The observed
+public runtime item registry has zero buckets, so it cannot supply item
+definitions yet. No fabricated item IDs or success response have been enabled.
+Next work is to recover the layout/item JSON contracts and valid equipment
+bindings, then implement and validate a nonempty catalog response.

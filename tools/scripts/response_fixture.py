@@ -43,7 +43,7 @@ def _unwrap(data: bytes) -> tuple[bytes, str]:
     return output, "gzip"
 
 
-def inspect_response_fixture(data: bytes) -> dict:
+def inspect_response_fixture(data: bytes, *, allow_unterminated_wide=False) -> dict:
     """Return reviewed record metadata from a limited synthetic response buffer."""
     body, wrapper = _unwrap(data)
     records = []
@@ -81,7 +81,7 @@ def inspect_response_fixture(data: bytes) -> dict:
                 raise ValueError("payload reference exceeds buffer")
             if count and kind == "narrow-string" and b"\0" not in body[start:start + size]:
                 raise ValueError("narrow string lacks bounded terminator")
-            if count and kind == "wide-string":
+            if count and kind == "wide-string" and not allow_unterminated_wide:
                 if not any(body[j:j + 2] == bytes(2)
                            for j in range(start, start + size, 2)):
                     raise ValueError("wide string lacks bounded terminator")

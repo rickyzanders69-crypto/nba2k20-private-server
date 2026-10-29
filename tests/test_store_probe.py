@@ -50,6 +50,10 @@ class StoreProbeTests(unittest.TestCase):
                         self.assertEqual(struct.unpack_from('>I', gzip.decompress(response), 8)[0], 0x0BADC0DE)
                         self.assertEqual(server.store_shapes[route]['fields'],
                                          [{'field_id': 'd5e5f21d', 'kind': 'unsigned-qword'}])
+                    query = 'PAGE:TKWORLD_PARK_CLOTHING_STORE'.encode('utf-16be') + b'\xa5\xa5'
+                    wide = struct.pack('>IIII', 0x952EF509, 0x7A4D534C, 0, len(query)) + bytes(16) + query
+                    self.assertEqual(post(route, wide)[0], 200)
+                    self.assertTrue(server.store_shapes[route]['parsed'])
                     self.assertEqual(post(route, b'x' * 65537)[0], 413)
                     self.assertEqual(post(route, b'invalid')[0], 200)
                     self.assertEqual(server.store_shapes[route],

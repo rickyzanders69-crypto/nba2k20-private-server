@@ -48,6 +48,21 @@ class ResponseFixtureTests(unittest.TestCase):
         result = inspect_response_fixture(inline() * 2 + bytes(16))
         self.assertEqual(len(result["records"]), 2)
 
+    def test_native_reserved_wide_ending_is_explicit_and_still_bounded(self):
+        payload = 'PAGE:TKWORLD_PARK_CLOTHING_STORE'.encode('utf-16be') + b'\xa5\xa5'
+        raw = reference(0x7A4D534C, 0, len(payload)) + bytes(16) + payload
+        with self.assertRaises(ValueError):
+            inspect_response_fixture(raw)
+        report = inspect_response_fixture(raw, allow_unterminated_wide=True)
+        self.assertEqual(report['records'][0]['payload_bytes'], len(payload))
+        for size in (len(payload) - 1, len(payload) + 2):
+            with self.assertRaises(ValueError):
+                inspect_response_fixture(reference(0x7A4D534C, 0, size) + bytes(16) + payload,
+                                         allow_unterminated_wide=True)
+        with self.assertRaises(ValueError):
+            inspect_response_fixture(reference(0x6E46752F, 0, 3) + bytes(16) + b'abc',
+                                     allow_unterminated_wide=True)
+
     def test_all_reviewed_inline_types_exclude_values(self):
         markers = [0x3D9E5089, 0x39132C3B, 0x1423ADD2,
                    0x6314DB26, 0xB7EA1CD0]
