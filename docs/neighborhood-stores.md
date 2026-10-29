@@ -116,3 +116,25 @@ public runtime item registry has zero buckets, so it cannot supply item
 definitions yet. No fabricated item IDs or success response have been enabled.
 Next work is to recover the layout/item JSON contracts and valid equipment
 bindings, then implement and validate a nonempty catalog response.
+
+## Read-only native fallback catalog response
+
+Read-only inspection recovered an embedded 51-record fallback item JSON array.
+Twenty-eight records carry explicit clothing cnames; the initial private catalog
+uses only those entries, with their original native IDs, tag CRCs and prices.
+The payload itself stays in ignored captures and is not distributed in Git.
+The native fallback Swags directory JSON is also preserved privately. It covers
+formal tops, bottoms and shoes; this is not the complete online store inventory.
+
+server/stores/catalog.py implements an opt-in compressed A6B5B9F8 price-section
+response with declared expanded byte length BF8684DD and version 80592DD9.
+Requests are bounded, typed and restricted to the native Swags page. Unsupported
+pages retain the negative diagnostic. Inventory writes, equipment grants and
+store checkout remain disabled. No shoe-store restoration claim follows.
+
+The generated 28-entry response was inflated successfully with isolated native
+helper 0x1D4E310; stack/memory helper imports were modeled. The declared length,
+JSON entry count and ending NUL matched. This verifies compression compatibility,
+not layout/equipment bindings or native item rendering. HTTP tests check repeat
+responses without profile or VC mutation; the full 200-test suite passes. A fresh
+backed-up native browse test is required before claiming the catalog displays.
