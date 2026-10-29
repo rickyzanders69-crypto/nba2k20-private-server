@@ -21,8 +21,8 @@ def cart(items=None,user=42):
     return qword(0xD5E5F21D,user)+struct.pack('>IIII',0x3D366503,0x36182E83,0,len(blob))+bytes(16)+blob
 
 
-def inventory_request(user=42):
-    query='TYPE:STORE'.encode('utf-16be')+b'\xa5\xa5'
+def inventory_request(user=42,page='TYPE:STORE'):
+    query=page.encode('utf-16be')+b'\xa5\xa5'
     return qword(0xD5E5F21D,user)+struct.pack('>IIII',0x952EF509,0x7A4D534C,0,len(query))+bytes(16)+query
 
 
@@ -53,6 +53,15 @@ class NativeClothingCheckoutTests(unittest.TestCase):
         self.assertEqual(self.ledger.balance('local-research-player'),800)
         self.assertEqual(owned_items(again.owned_response(inventory_request())),[{'item_id':123,'instance_id':123}])
         with self.assertRaises(ValueError):again.owned_response(inventory_request(user=43))
+
+    def test_native_closet_pages_retrieve_only_owned_items(self):
+        self.adapter.purchase(cart())
+        flag=struct.pack('>IIII',0x35E1174C,0x6314DB26,1,0)
+        for page in ('PAGE:CLOSET_NBA_CLOTHING','PAGE:CLOSET_PARK_CLOTHING','PAGE:CLOSET_PROAM_CLOTHING'):
+            self.assertEqual(owned_items(self.adapter.owned_response(flag+inventory_request(page=page))),
+                             [{'item_id':123,'instance_id':123}])
+        with self.assertRaises(ValueError):
+            self.adapter.owned_response(inventory_request(page='PAGE:UNSUPPORTED'))
 
     def test_invalid_carts_never_grant_or_debit(self):
         original={'item_crc':123,'item_type':0x298EC8AA,'savebound':False,'count':1,'expected_price':200}

@@ -214,3 +214,11 @@ The native D5E5F21D field identifies the career save, not the Steam account. The
 
 The corrected career binding accepted two free jacket checkouts and persisted two ownership records with zero VC debited. The client exited the store after checkout; native receipt consumption and equipping remain unverified. Opening Clothes produced an online-inventory error. Its request adds boolean field 35E1174C, which the prior strict two-field parser rejected. The read-only inventory adapter now accepts that optional boolean (only 0/1), retains verified-career and supported-filter checks, and rejects duplicate fields. Regression coverage verifies ownership retrieval, malformed flags and wrong-career rejection without additional debit.
 
+
+### Paused checkpoint (2026-10-29)
+
+The wardrobe still failed after accepting the optional check flag; the live server recorded zero inventory success responses. Read-only native code at 0x478908 references the closet-page table at 0x220B5C0: NBA, PARK and PROAM clothing. The current unvalidated follow-up adds the NBA/PROAM filters and a static inventory rejection label in health, without logging request values. These follow-up changes are not yet tested or enabled live. The user requested a break; v36 has ended; its log reports the game had exited, so cleanup correctly skipped process-memory restoration. Resume by testing these changes offline, backing up normally from the main menu, then starting a fresh live session. Two free jacket ownership records already persist; do not repurchase them for the wardrobe test.
+
+
+Resumed: all 214 tests pass with coverage for the native NBA/PARK/PROAM closet filters, owned-only replies and unsupported-page rejection. Fresh saves and SQLite backup verified before v37. Live wardrobe retrieval/equipping remains pending; the two existing jacket records are preserved.
+

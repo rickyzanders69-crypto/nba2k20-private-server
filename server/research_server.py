@@ -84,6 +84,7 @@ class ResearchServer(ThreadingHTTPServer):
         self.store_layout = NativeStoreLayout(store_layout_path) if store_layout_path is not None else None
         self.store_layout_responses = 0
         self.store_inventory_responses = 0
+        self.store_inventory_rejection = None
         self.clothing_checkout = None
         self.clothing_purchase_successes = 0
         self.clothing_purchase_rejection = None
@@ -204,6 +205,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                         'layout_responses': self.server.store_layout_responses,
                                         'checkout_shape': self.server.store_checkout_shape,
                                         'inventory_responses': self.server.store_inventory_responses,
+                                        'inventory_rejection': self.server.store_inventory_rejection,
                                         'purchase_successes': self.server.clothing_purchase_successes,
                                         'purchase_rejection': self.server.clothing_purchase_rejection,
                                         'purchases_enabled': self.server.clothing_checkout is not None},
@@ -423,9 +425,15 @@ class ResearchHandler(BaseHTTPRequestHandler):
             if store_response is not None:
                 try:
                     body = store_response(b''.join(upload_parts))
-                except ValueError:
+                except ValueError as error:
                     # Unsupported pages or shapes retain the negative fixture.
                     # Catalog response never changes ownership, VC or profiles.
+                    if profile_path == '/research/store-inventory-probe':
+                        labels = {'inventory request exceeds bound','invalid inventory request',
+                                  'invalid inventory request fields','invalid inventory check flag',
+                                  'inventory career mismatch','invalid inventory filter','unsupported inventory filter'}
+                        with self.server.profile_lock:
+                            self.server.store_inventory_rejection = str(error) if str(error) in labels else 'inventory framing rejected'
                     pass
                 except (OSError,sqlite3.Error):
                     self.respond(503,b'{"error":"store content unavailable"}','application/json')
@@ -436,6 +444,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
                             self.server.store_layout_responses += 1
                         elif profile_path == '/research/store-inventory-probe':
                             self.server.store_inventory_responses += 1
+                            self.server.store_inventory_rejection = None
                         else:
                             self.server.store_catalog_responses += 1
                         self.server.profile_counts[profile_path] += 1

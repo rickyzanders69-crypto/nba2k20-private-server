@@ -103,7 +103,8 @@ class NativeClothingCheckout:
         start=query['payload_offset']
         try:page=raw[start:start+query['payload_bytes']-2].decode('utf-16be')
         except UnicodeError as error:raise ValueError('invalid inventory filter') from error
-        if page not in {'TYPE:STORE','PAGE:CLOSET_PARK_CLOTHING'}:
+        if page not in {'TYPE:STORE','PAGE:CLOSET_PARK_CLOTHING',
+                        'PAGE:CLOSET_NBA_CLOTHING','PAGE:CLOSET_PROAM_CLOTHING'}:
             raise ValueError('unsupported inventory filter')
         items=[{'item_id':identity,'instance_id':identity} for identity in self.inventory.owned(account=self.account)]
         expanded=json.dumps(items,separators=(',',':')).encode()+b'\0'
