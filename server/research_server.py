@@ -206,6 +206,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                         'checkout_shape': self.server.store_checkout_shape,
                                         'inventory_responses': self.server.store_inventory_responses,
                                         'inventory_rejection': self.server.store_inventory_rejection,
+                                        'inventory_filter_shape': self.server.clothing_checkout.inventory_filter_shape if self.server.clothing_checkout else None,
                                         'purchase_successes': self.server.clothing_purchase_successes,
                                         'purchase_rejection': self.server.clothing_purchase_rejection,
                                         'purchases_enabled': self.server.clothing_checkout is not None},

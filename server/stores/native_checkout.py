@@ -36,6 +36,7 @@ class NativeClothingCheckout:
         self.inventory=StoreInventory(ledger,{identity:(price,'unmapped') for identity,price in self.prices.items()})
         self.ledger=ledger;self.verified_career_id=verified_career_id
         self.account='local-research-player'
+        self.inventory_filter_shape=None
 
     def parse(self,request):
         if len(request)>65536:raise ValueError('clothing request exceeds bound')
@@ -103,8 +104,18 @@ class NativeClothingCheckout:
         start=query['payload_offset']
         try:page=raw[start:start+query['payload_bytes']-2].decode('utf-16be')
         except UnicodeError as error:raise ValueError('invalid inventory filter') from error
+        # Only fixed vocabulary and structural facts are exposed, never the
+        # request string, save identity or other player data.
+        self.inventory_filter_shape={
+            'characters':len(page),
+            'leading_nul':page.startswith('\0'),'trailing_nul':page.endswith('\0'),
+            'tokens':[token for token in ('PAGE:','TYPE:','STORE','CLOSET','NBA','PARK','PROAM','CLOTHING','LOOK_CATEGORY:','CUTSCENE') if token in page],
+            'ascii_only':page.isascii(),
+            'checksum':f'{zlib.crc32(page.encode("utf-16be")):08x}',
+        }
         if page not in {'TYPE:STORE','PAGE:CLOSET_PARK_CLOTHING',
-                        'PAGE:CLOSET_NBA_CLOTHING','PAGE:CLOSET_PROAM_CLOTHING'}:
+                        'PAGE:CLOSET_NBA_CLOTHING','PAGE:CLOSET_PROAM_CLOTHING',
+                        'LOOK_CATEGORY:CUTSCENE'}:
             raise ValueError('unsupported inventory filter')
         items=[{'item_id':identity,'instance_id':identity} for identity in self.inventory.owned(account=self.account)]
         expanded=json.dumps(items,separators=(',',':')).encode()+b'\0'

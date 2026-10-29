@@ -57,7 +57,8 @@ class NativeClothingCheckoutTests(unittest.TestCase):
     def test_native_closet_pages_retrieve_only_owned_items(self):
         self.adapter.purchase(cart())
         flag=struct.pack('>IIII',0x35E1174C,0x6314DB26,1,0)
-        for page in ('PAGE:CLOSET_NBA_CLOTHING','PAGE:CLOSET_PARK_CLOTHING','PAGE:CLOSET_PROAM_CLOTHING'):
+        for page in ('PAGE:CLOSET_NBA_CLOTHING','PAGE:CLOSET_PARK_CLOTHING','PAGE:CLOSET_PROAM_CLOTHING',
+                     'LOOK_CATEGORY:CUTSCENE'):
             self.assertEqual(owned_items(self.adapter.owned_response(flag+inventory_request(page=page))),
                              [{'item_id':123,'instance_id':123}])
         with self.assertRaises(ValueError):

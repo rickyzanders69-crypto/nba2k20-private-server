@@ -222,3 +222,11 @@ The wardrobe still failed after accepting the optional check flag; the live serv
 
 Resumed: all 214 tests pass with coverage for the native NBA/PARK/PROAM closet filters, owned-only replies and unsupported-page rejection. Fresh saves and SQLite backup verified before v37. Live wardrobe retrieval/equipping remains pending; the two existing jacket records are preserved.
 
+
+The next live result rejected an unsupported inventory filter even with the three known closet pages. v38 adds only privacy-safe filter structure: length, fixed vocabulary matches, NUL-boundary flags, ASCII status and checksum. It does not expose the request string or career identity and does not broaden grants. All 214 tests pass; the next wardrobe request is needed to identify this remaining format difference.
+
+
+### Exact wardrobe bootstrap filter identified (2026-10-29)
+
+v38 reports 22 ASCII characters, only LOOK_CATEGORY:/CUTSCENE vocabulary, CRC32 6c19864b. This exactly matches LOOK_CATEGORY:CUTSCENE, the native literal at RVA 0x220B770 selected by 0x478958. The adapter now accepts this exact filter alongside the three closet pages. It only retrieves existing ownership, retaining the verified save and optional boolean checks. Focused native clothing tests pass; live wardrobe response acceptance and equipping remain pending.
+
