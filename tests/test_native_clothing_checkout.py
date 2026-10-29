@@ -65,6 +65,16 @@ class NativeClothingCheckoutTests(unittest.TestCase):
         self.assertEqual(self.ledger.balance('local-research-player'),1000)
         self.assertEqual(self.adapter.inventory.owned(account='local-research-player'),[])
 
+    def test_wardrobe_check_flag_preserves_ownership_and_binding(self):
+        self.adapter.purchase(cart())
+        flag=struct.pack('>IIII',0x35E1174C,0x6314DB26,1,0)
+        self.assertEqual(owned_items(self.adapter.owned_response(flag+inventory_request())),
+                         [{'item_id':123,'instance_id':123}])
+        for body in (flag+inventory_request(user=43),flag+flag+inventory_request(),
+                     struct.pack('>IIII',0x35E1174C,0x6314DB26,2,0)+inventory_request()):
+            with self.assertRaises(ValueError):self.adapter.owned_response(body)
+        self.assertEqual(self.ledger.balance('local-research-player'),800)
+
     def test_insufficient_funds_no_native_success_or_ownership(self):
         other=NativeClothingCheckout(CareerRewardLedger(self.root/'empty.sqlite3',game_reward_vc=100000),self.catalog,42)
         with self.assertRaises(ValueError):other.purchase(cart())

@@ -209,3 +209,8 @@ purchase success, wardrobe/equip behavior and restart still need live validation
 
 The native D5E5F21D field identifies the career save, not the Steam account. The first live checkout was safely rejected because the test configured a Steam ID. Read-only comparison matched the field to the existing verified attribute-limits career ID. Checkout and inventory now require that verified career ID through store_career_id / --store-career-id; mismatches remain rejected. No purchase receipt or ownership was created by the failed attempt. All 212 tests pass. Native purchase, equip and reload validation remains pending.
 
+
+### Live ownership and wardrobe check (2026-10-29)
+
+The corrected career binding accepted two free jacket checkouts and persisted two ownership records with zero VC debited. The client exited the store after checkout; native receipt consumption and equipping remain unverified. Opening Clothes produced an online-inventory error. Its request adds boolean field 35E1174C, which the prior strict two-field parser rejected. The read-only inventory adapter now accepts that optional boolean (only 0/1), retains verified-career and supported-filter checks, and rejects duplicate fields. Regression coverage verifies ownership retrieval, malformed flags and wrong-career rejection without additional debit.
+

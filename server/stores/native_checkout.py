@@ -86,9 +86,16 @@ class NativeClothingCheckout:
         if len(request)>65536:raise ValueError('inventory request exceeds bound')
         raw,_=_unwrap(request)
         report=inspect_response_fixture(raw,allow_unterminated_wide=True)
-        if len(raw)>65536 or len(report['records'])!=2:raise ValueError('invalid inventory request')
+        if len(raw)>65536 or len(report['records']) not in (2,3):raise ValueError('invalid inventory request')
         fields={int(record['field_id'],16):record for record in report['records']}
-        if set(fields)!={SAVE_ID,QUERY}:raise ValueError('invalid inventory request fields')
+        if len(fields)!=len(report['records']) or set(fields) not in ({SAVE_ID,QUERY},{SAVE_ID,QUERY,0x35E1174C}):
+            raise ValueError('invalid inventory request fields')
+        # The wardrobe adds a native check-inventory flag. It never authorizes
+        # grants: this endpoint only reads durable ownership for the bound save.
+        if 0x35E1174C in fields:
+            flag=fields[0x35E1174C]
+            if flag['kind']!='boolean-dword' or struct.unpack_from('>I',raw,flag['offset']+8)[0] not in (0,1):
+                raise ValueError('invalid inventory check flag')
         save,query=fields[SAVE_ID],fields[QUERY]
         if save['kind']!='unsigned-qword' or struct.unpack_from('>Q',raw,save['offset']+8)[0]!=self.verified_career_id:
             raise ValueError('inventory career mismatch')
