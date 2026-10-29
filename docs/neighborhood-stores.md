@@ -154,3 +154,26 @@ Swags directory, privately extracted and assigned version 1. It defines one
 page with Top, Bottom and Shoes cells. Bounds and read-only HTTP tests pass.
 Native page rendering, selecting a category, equipment definitions and store
 purchases still require separate verification.
+
+## Swags browsing verified and checkout storage preparation
+
+The native directory displayed Top/Bottom/Shoes, Page 1 of 1. Selecting Top
+showed suit jackets with names, color descriptions, thumbnails and 0-VC prices.
+Directory tile artwork still shows missing-image placeholders. This verifies
+limited native clothing browsing, not a complete Swags or 2K Shoes inventory.
+
+StoreInventory now supplies transaction-safe internal ownership and per-career
+equipment storage on the same SQLite database as the VC ledger. Store debits
+participate in the common balance calculation. Catalog prices are authoritative;
+permanent clothing ownership prevents repeat charging. Receipt insertion, debit
+and ownership grant are one transaction. Equipment requires ownership and a
+reviewed item/slot binding; unmapped items cannot be equipped. Tests cover database
+reopen, free items, partial carts with owned items, concurrent duplicates, invalid
+items, incorrect slots, unequip and insufficient-funds rollback.
+
+This storage is not yet connected to native clothing checkout/inventory/equip
+messages. Those native contracts need separate verification. The checkout handler
+now records only field IDs/types for a catalog-enabled attempt, while unsupported
+clothing orders still receive a failure through the existing attribute adapter.
+This diagnostic cannot authorize a clothing purchase. Both game-save backup and
+SQLite VC-ledger backup are verified privately before the next native attempt.

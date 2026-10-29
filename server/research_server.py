@@ -78,6 +78,7 @@ class ResearchServer(ThreadingHTTPServer):
         from server.stores.catalog import NativeStoreCatalog, NativeStoreLayout
         self.store_catalog = NativeStoreCatalog(store_catalog_path) if store_catalog_path is not None else None
         self.store_catalog_responses = 0
+        self.store_checkout_shape = None
         if store_layout_path is not None and self.store_catalog is None:
             raise ValueError('store layout requires an explicit catalog')
         self.store_layout = NativeStoreLayout(store_layout_path) if store_layout_path is not None else None
@@ -192,6 +193,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                         'catalog_responses': self.server.store_catalog_responses,
                                         'layout_pages': self.server.store_layout.page_count if self.server.store_layout else 0,
                                         'layout_responses': self.server.store_layout_responses,
+                                        'checkout_shape': self.server.store_checkout_shape,
                                         'purchases_enabled': False},
                                **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
@@ -280,6 +282,16 @@ class ResearchHandler(BaseHTTPRequestHandler):
                 remaining -= consumed
             upload_committed = False
             if purchase_route:
+                if self.server.store_catalog is not None:
+                    try:
+                        report = inspect_response_fixture(b''.join(upload_parts))
+                        checkout_shape = {'parsed': True, 'record_count': len(report['records']),
+                                          'fields': [{'field_id': record['field_id'], 'kind': record['kind']}
+                                                     for record in report['records'][:128]]}
+                    except ValueError:
+                        checkout_shape = {'parsed': False}
+                    with self.server.profile_lock:
+                        self.server.store_checkout_shape = checkout_shape
                 try:
                     body = self.server.attribute_checkout.purchase(b''.join(upload_parts))
                     with self.server.profile_lock:
