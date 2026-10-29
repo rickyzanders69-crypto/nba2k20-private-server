@@ -138,3 +138,19 @@ JSON entry count and ending NUL matched. This verifies compression compatibility
 not layout/equipment bindings or native item rendering. HTTP tests check repeat
 responses without profile or VC mutation; the full 200-test suite passes. A fresh
 backed-up native browse test is required before claiming the catalog displays.
+
+Live catalog follow-up: one nonnegative catalog response was delivered, both
+request shapes parsed, and the native cache contains all 28 price records.
+The user saw no error but Page 1 of 0. Read-only native state confirmed nine
+layout stores with zero pages. This is catalog-section acceptance, not browsing.
+
+A separate layout service 8F8F3E0C is requested at 0x1311D7F and completed at
+0x1311AA0. The response supplies zlib-compressed JSON in E1E79306 and its
+expanded length in 6CB1BD26. The callback parses it and invokes SetStoreLayoutCache
+(0x4A2C10). Requests include account D5E5F21D and context F821A709 qwords.
+A positive root version is necessary: 0x4A0810 skips a version equal to the
+cache's initial zero. The opt-in layout response now uses the native built-in
+Swags directory, privately extracted and assigned version 1. It defines one
+page with Top, Bottom and Shoes cells. Bounds and read-only HTTP tests pass.
+Native page rendering, selecting a category, equipment definitions and store
+purchases still require separate verification.

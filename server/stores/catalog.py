@@ -102,3 +102,65 @@ class NativeStoreCatalog:
             if (field == ACCOUNT and value == 0) or (field == INCLUDE and value != 1):
                 raise ValueError('invalid store request value')
         return self._response
+
+
+class NativeStoreLayout:
+    """Native directory pages only; no equipment or ownership mutations."""
+    def __init__(self, path):
+        with Path(path).open('rb') as source:
+            content = source.read(MAX_CATALOG_BYTES + 1)
+        if len(content) > MAX_CATALOG_BYTES:
+            raise ValueError('layout exceeds bound')
+        layout = json.loads(content)
+        if not isinstance(layout, dict) or set(layout) != {'version', 'SWAGS'}:
+            raise ValueError('unsupported layout roots')
+        version = layout['version']
+        if type(version) is not int or not 1 <= version <= 0x7FFFFFFF:
+            raise ValueError('invalid layout version')
+        pages = layout['SWAGS']
+        if not isinstance(pages, list) or not 1 <= len(pages) <= 16:
+            raise ValueError('invalid layout pages')
+        for rows in pages:
+            if not isinstance(rows, list) or not 1 <= len(rows) <= 16:
+                raise ValueError('invalid layout rows')
+            for cells in rows:
+                if not isinstance(cells, list) or not 1 <= len(cells) <= 8:
+                    raise ValueError('invalid layout cells')
+                for cell in cells:
+                    if not isinstance(cell, dict) or set(cell) != {
+                            'cell_size', 'store_type', 'description', 'title', 'flag', 'tag', 'logo_guid'}:
+                        raise ValueError('invalid layout cell fields')
+                    if any(not isinstance(value, str) or len(value) > 256 or '\0' in value
+                           for value in cell.values()):
+                        raise ValueError('invalid layout cell text')
+                    if cell['cell_size'] != 'TWO_BY_ONE' or cell['flag'] != 'NONE':
+                        raise ValueError('unsupported native layout cell')
+                    if cell['store_type'] not in {'SWAG_PREMIUM_SHIRTS', 'SWAG_PANTS_AND_SHORTS', 'SWAG_2KCOLLECTION'}:
+                        raise ValueError('unsupported layout store type')
+                    if not cell['tag'].startswith('STORE_CATEGORY:') or not cell['logo_guid'].startswith('store/image/'):
+                        raise ValueError('invalid layout binding')
+        raw = json.dumps(layout, separators=(',', ':'), ensure_ascii=True).encode() + b'\0'
+        if len(raw) > MAX_CATALOG_BYTES:
+            raise ValueError('layout exceeds bound')
+        blob = zlib.compress(raw)
+        records = result_records() + qword(0x6CB1BD26, len(raw))
+        records += struct.pack('>IIII', 0xE1E79306, 0x36182E83, 0, len(blob))
+        self._response = gzip.compress(records + bytes(16) + blob, mtime=0)
+        self.page_count = len(pages)
+        self.version = version
+
+    def response(self, request):
+        if len(request) > 65536:
+            raise ValueError('layout request exceeds bound')
+        raw, _ = _unwrap(request)
+        if len(raw) != 48 or raw[-16:] != bytes(16):
+            raise ValueError('invalid layout request framing')
+        fields = {}
+        for offset in (0, 16):
+            field, marker, value = struct.unpack_from('>IIQ', raw, offset)
+            if field in fields or marker != 0x3D9E5089:
+                raise ValueError('invalid layout request fields')
+            fields[field] = value
+        if set(fields) != {ACCOUNT, 0xF821A709} or fields[ACCOUNT] == 0 or fields[0xF821A709] > 0xFFFFFFFF:
+            raise ValueError('invalid layout request values')
+        return self._response

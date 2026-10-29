@@ -30,7 +30,7 @@ class ResearchServer(ThreadingHTTPServer):
                  session_update=False, upload_probe=False, profile_store=None, name_validation=False,
                  reward_ledger=None, reward_policy=None, vc_probe=False, upgrade_price_probe=False,
                  career_create_probe=False, career_registration_db=None, career_registration_operation=None,
-                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None, neighborhood_probe=False, store_probe=False, store_catalog_path=None):
+                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None, neighborhood_probe=False, store_probe=False, store_catalog_path=None, store_layout_path=None):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
@@ -75,9 +75,13 @@ class ResearchServer(ThreadingHTTPServer):
         self.store_shapes = {}
         if store_catalog_path is not None and (not store_probe or self.profile_store is None):
             raise ValueError('store catalog requires store routing and profile storage')
-        from server.stores.catalog import NativeStoreCatalog
+        from server.stores.catalog import NativeStoreCatalog, NativeStoreLayout
         self.store_catalog = NativeStoreCatalog(store_catalog_path) if store_catalog_path is not None else None
         self.store_catalog_responses = 0
+        if store_layout_path is not None and self.store_catalog is None:
+            raise ValueError('store layout requires an explicit catalog')
+        self.store_layout = NativeStoreLayout(store_layout_path) if store_layout_path is not None else None
+        self.store_layout_responses = 0
         self.attribute_quote_levels_match = None
         self.career_create_shape = None
         self.registration_attempts = 0
@@ -186,6 +190,8 @@ class ResearchHandler(BaseHTTPRequestHandler):
                              'stores': {'implemented': False, 'request_shapes': self.server.store_shapes,
                                         'catalog_items': self.server.store_catalog.item_count if self.server.store_catalog else 0,
                                         'catalog_responses': self.server.store_catalog_responses,
+                                        'layout_pages': self.server.store_layout.page_count if self.server.store_layout else 0,
+                                        'layout_responses': self.server.store_layout_responses,
                                         'purchases_enabled': False},
                                **({"negative_upload_probe": upload_stats} if upload_stats is not None else {}),
                                **({"upload_commits": self.server.upload_commits, "single_profile": True}
@@ -359,16 +365,21 @@ class ResearchHandler(BaseHTTPRequestHandler):
                         self.server.upgrade_price_shape = shape
                     else:
                         self.server.vc_request_shape = shape
-            if profile_path == '/research/store-catalog-probe' and self.server.store_catalog is not None:
+            store_content = (self.server.store_catalog if profile_path == '/research/store-catalog-probe'
+                             else self.server.store_layout if profile_path == '/research/store-layout-probe' else None)
+            if store_content is not None:
                 try:
-                    body = self.server.store_catalog.response(b''.join(upload_parts))
+                    body = store_content.response(b''.join(upload_parts))
                 except ValueError:
                     # Unsupported pages or shapes retain the negative fixture.
                     # Catalog response never changes ownership, VC or profiles.
                     pass
                 else:
                     with self.server.profile_lock:
-                        self.server.store_catalog_responses += 1
+                        if profile_path == '/research/store-layout-probe':
+                            self.server.store_layout_responses += 1
+                        else:
+                            self.server.store_catalog_responses += 1
                         self.server.profile_counts[profile_path] += 1
                     self.respond(200, body, 'application/octet-stream', fieldlist_size=len(body))
                     return
@@ -504,6 +515,8 @@ def main():
                         help='Negative catalog/inventory request probe; no store purchases')
     parser.add_argument('--store-catalog', type=Path,
                         help='Private native fallback catalog for read-only Swags compatibility test')
+    parser.add_argument('--store-layout', type=Path,
+                        help='Private native Swags directory layout; requires --store-catalog')
     parser.add_argument('--attribute-prices', action='store_true',
                         help='Experimental 100 VC per point attribute quotes; no purchases')
     parser.add_argument('--attribute-purchase-probe', action='store_true',
@@ -521,6 +534,8 @@ def main():
         parser.error('--store-probe requires --profile-store')
     if args.store_catalog is not None and (not args.store_probe or args.profile_store is None):
         parser.error('--store-catalog requires --store-probe and --profile-store')
+    if args.store_layout is not None and args.store_catalog is None:
+        parser.error('--store-layout requires --store-catalog')
     if args.neighborhood_probe and args.profile_store is None:
         parser.error('--neighborhood-probe requires --profile-store')
     if args.name_validation and args.profile_store is None:
@@ -575,7 +590,8 @@ def main():
                         attribute_purchase_limits=args.attribute_purchase_limits,
                         neighborhood_probe=args.neighborhood_probe,
                         store_probe=args.store_probe,
-                        store_catalog_path=args.store_catalog) as server:
+                        store_catalog_path=args.store_catalog,
+                        store_layout_path=args.store_layout) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:
