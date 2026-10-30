@@ -235,3 +235,11 @@ v38 reports 22 ASCII characters, only LOOK_CATEGORY:/CUTSCENE vocabulary, CRC32 
 
 v39 returned one successful inventory response for the verified LOOK_CATEGORY:CUTSCENE filter with no rejection. The user screenshot shows the Top/Bottom/Shoe wardrobe and a clothed player. This verifies native acceptance of the inventory response and removes the initial inventory error. It does not yet prove the two purchased jackets are selectable, that the displayed outfit is a purchase rather than a default look, or that equipment persists after reload. Requested an explicit purchased-jacket selection and normal save/reload check; no additional purchase needed.
 
+
+### Equip persistence remains unresolved (2026-10-30)
+
+User reports the equipped jacket did not survive a normal main-menu/reload cycle. v39 health records four committed online profile uploads, three successful inventory replies, and zero new purchases. This proves profile uploads occurred but does not prove their payload contains or restores the selected outfit. Native EquipDefaultClothesForCloset at 0x1104350 references USERDATA_MYPLAYER and iterates per-closet equipment; WORLD EQUIPMENT EquipItem at 0x17D26C7 is a different path and must not be assumed to be the wardrobe save endpoint. Existing durable StoreInventory.equip is not yet connected to a verified native wardrobe operation; no fabricated binding or auto-equip is enabled. Next investigation: identify wardrobe change serialization/restore in MYPLAYER_EQUIP_DATA and compare immutable local profile revisions without exposing player contents. User asked to return to main menu before any test switch.
+
+
+Session stopped normally after the user reached the main menu; URL/cache restoration verified. New 14-file save backup and SQLite integrity-checked backup: captures/backups/20261030-050009. Five recent immutable profile revisions pass bundle checksum validation and differ in compressed content; this alone does not identify outfit fields. No persistence patch applied. Both owned jacket records remain present.
+
