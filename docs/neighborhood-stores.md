@@ -264,3 +264,16 @@ Read-only native equipment registry traversal (lookup helpers F69AC0/F69BE0 and 
 
 The first regular-top live test displayed the new directory but locked it and reported no items. Server health confirms 31 catalog entries were returned; native acceptance/filtering of the three new products is not yet proven. The new top metadata used a minimal five-tag list, while installed tops have additional eligibility/slot tags. The builder now requires a verified native TOP template in the existing catalog, preserves its other tags, replaces its old store-category tag and adds STREET/PARK bindings. The custom group/title are shortened to SERVER_TOPS/NEIGHBORHOOD. Unit coverage verifies native template tags are preserved and old category membership removed. This is a pending compatibility correction, not yet a verified fix for the empty directory.
 
+
+### Paused checkpoint: missing product definitions confirmed (2026-10-30)
+
+The second regular-top test still reported no items. Read-only native inspection confirms the cache contains 31 price records, including ten tags on each new top. The parsed Neighborhood directory has the expected category CRC 74A5C973. Crucially, each new price record's product-definition pointer at +0x170 is null, while original items have non-null definitions. Native 4A1400/4A1563 reads prices/tags through 49FD90 and resolves product IDs through the separate registry at 5A8BAA0 using 12DC0F0. The cname embedded in the price JSON does not register a product definition. Therefore changing more tags is not sufficient; server-assigned SKUs require a verified native product-definition loading path before these regular tops can display. Do not claim the new catalog works or repeat unchanged item retries. Next: trace native registry population and its legitimate metadata service/resource response. The userdata apply probe remains disabled and the outfit-category correction still stands. User requested a break; v45 stopped and normal routing/cache restoration checked.
+
+
+### Existing native product IDs recovered (2026-10-30)
+
+After login, the product registry contains 31663 nodes. The product definition stores its native ID at +0x54 and cname at +0x108 (the earlier +0x58 interpretation was incorrect). Read-only export matched 5963 products to the separate verified clothing-name registry. Thus no new native product-definition injection is needed for existing products. Selected three unambiguous matching native products: a gray tee, white Staple tee and hood-up black Staple hoodie. The builder now requires an exact single product match with consistent embedded ID and name CRC, rejects missing/ambiguous/mismatched definitions, and uses that native ID instead of an invented server SKU. New private catalog remains 31 entries and two pages; metadata/layout version raised for the test. The original white/black solid tee IDs were not present as unique native product definitions and are not claimed restored. Fresh save/SQLite backup verified before v47; userdata loopback remains off. One full-suite run had an unrelated local socket-abort failure; the focused profile/catalog tests then passed, and a clean full-suite rerun follows.
+
+
+Clean full-suite rerun: all 220 tests pass. Native regular-top browsing/purchasing/equipping still requires live validation.
+

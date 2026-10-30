@@ -1,14 +1,14 @@
 """Build private Swags test content from reviewed, installed clothing metadata.
 
-No game definitions are bundled. Product IDs are stable server SKUs, not claims
-about the original online catalog. The native STREET tag also occurs on the
+No game definitions are bundled. Product IDs must resolve in the installed
+product registry as well as the clothing registry. The native STREET tag occurs on the
 installed fallback's casual clothing. Outputs still require native validation.
 """
 import copy
 import zlib
 
 
-def extend_neighborhood_tops(catalog, layout, definitions, selected_names):
+def extend_neighborhood_tops(catalog, layout, definitions, selected_names, products):
     if not isinstance(selected_names,list) or not 1<=len(selected_names)<=32 or len(set(selected_names))!=len(selected_names):
         raise ValueError('select unique reviewed clothing names')
     lookup={item['cname']:item for item in definitions}
@@ -31,7 +31,12 @@ def extend_neighborhood_tops(catalog, layout, definitions, selected_names):
         if (definition is None or definition['name_crc']!=zlib.crc32(name.encode())
                 or definition['slot_crc']!=zlib.crc32(b'TOP')):
             raise ValueError('unverified top definition')
-        identity=zlib.crc32(('private-server:clothing:'+name).encode())
+        candidates=[item for item in products if item.get('cname')==name]
+        if len(candidates)!=1:raise ValueError('unique native product definition required')
+        product=candidates[0];identity=product.get('item_id')
+        if (type(identity) is not int or not 0<identity<=0xffffffff
+                or product.get('embedded_item_id')!=identity or product.get('name_crc')!=definition['name_crc']):
+            raise ValueError('native product identity mismatch')
         if not identity or identity in ids or name in names:raise ValueError('clothing catalog collision')
         ids.add(identity);names.add(name)
         result.append({'_item_id':identity,'item_id':identity,'_type':'STORE','price':0,
