@@ -230,3 +230,8 @@ The next live result rejected an unsupported inventory filter even with the thre
 
 v38 reports 22 ASCII characters, only LOOK_CATEGORY:/CUTSCENE vocabulary, CRC32 6c19864b. This exactly matches LOOK_CATEGORY:CUTSCENE, the native literal at RVA 0x220B770 selected by 0x478958. The adapter now accepts this exact filter alongside the three closet pages. It only retrieves existing ownership, retaining the verified save and optional boolean checks. Focused native clothing tests pass; live wardrobe response acceptance and equipping remain pending.
 
+
+### Native wardrobe opens (2026-10-30)
+
+v39 returned one successful inventory response for the verified LOOK_CATEGORY:CUTSCENE filter with no rejection. The user screenshot shows the Top/Bottom/Shoe wardrobe and a clothed player. This verifies native acceptance of the inventory response and removes the initial inventory error. It does not yet prove the two purchased jackets are selectable, that the displayed outfit is a purchase rather than a default look, or that equipment persists after reload. Requested an explicit purchased-jacket selection and normal save/reload check; no additional purchase needed.
+
