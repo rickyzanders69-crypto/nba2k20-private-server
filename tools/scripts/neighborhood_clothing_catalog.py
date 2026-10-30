@@ -8,13 +8,21 @@ import copy
 import zlib
 
 
-def extend_neighborhood_tops(catalog, layout, definitions, selected_names, products):
+def extend_neighborhood_tops(catalog, layout, definitions, selected_names, products, *,
+                             category='STORE_CATEGORY:SERVER_TOPS', title='NEIGHBORHOOD'):
     if not isinstance(selected_names,list) or not 1<=len(selected_names)<=32 or len(set(selected_names))!=len(selected_names):
         raise ValueError('select unique reviewed clothing names')
     lookup={item['cname']:item for item in definitions}
     result=copy.deepcopy(catalog);directory=copy.deepcopy(layout)
     ids={item['item_id'] for item in result};names={item['cname'] for item in result}
-    category='STORE_CATEGORY:SERVER_TOPS'
+    if (not isinstance(category,str) or not category.startswith('STORE_CATEGORY:')
+            or not category[15:] or len(category)>63
+            or not all(c.isascii() and (c.isalnum() or c in '_:') for c in category)):
+        raise ValueError('invalid clothing category')
+    if not isinstance(title,str) or not 1<=len(title)<=63 or not title.isascii():
+        raise ValueError('invalid clothing category title')
+    if any(cell.get('tag')==category for page in directory['SWAGS'] for row in page for cell in row):
+        raise ValueError('clothing category already exists')
     original_category=zlib.crc32(layout['SWAGS'][0][0][0]['tag'].encode())
     template=next((item for item in catalog if lookup.get(item['cname'],{}).get('slot_crc')==zlib.crc32(b'TOP')
                    and original_category in item.get('tag_crcs',[])),None)
@@ -42,7 +50,7 @@ def extend_neighborhood_tops(catalog, layout, definitions, selected_names, produ
         result.append({'_item_id':identity,'item_id':identity,'_type':'STORE','price':0,
                        'cname':name,'tag_crcs':tags[:]})
     cell=copy.deepcopy(directory['SWAGS'][0][0][0])
-    cell.update(title='NEIGHBORHOOD',store_type='SWAG_PREMIUM_SHIRTS',tag=category,
+    cell.update(title=title,store_type='SWAG_PREMIUM_SHIRTS',tag=category,
                 description='Regular clothing')
     directory['SWAGS'].insert(0,[[cell]])
     directory['version']+=1

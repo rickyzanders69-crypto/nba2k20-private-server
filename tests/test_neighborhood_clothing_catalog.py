@@ -36,3 +36,27 @@ class NeighborhoodClothingCatalogTests(unittest.TestCase):
                          [dict(self.products[0],name_crc=1)]):
             with self.assertRaises(ValueError):
                 extend_neighborhood_tops(self.items,self.layout,self.definitions,['synthetic_top'],products)
+
+    def test_separate_groups_keep_items_in_their_own_category(self):
+        first,layout=extend_neighborhood_tops(self.items,self.layout,self.definitions,
+            ['synthetic_top'],self.products,category='STORE_CATEGORY:HOODIES',title='HOODIES')
+        name='another_top'
+        definitions=self.definitions+[{'cname':name,'name_crc':zlib.crc32(name.encode()),'slot_crc':zlib.crc32(b'TOP')}]
+        products=self.products+[{'cname':name,'name_crc':zlib.crc32(name.encode()),'item_id':456,'embedded_item_id':456}]
+        second,directory=extend_neighborhood_tops(first,layout,definitions,[name],products,
+            category='STORE_CATEGORY:TEES',title='T-SHIRTS')
+        self.assertEqual(second[:2],first)
+        self.assertIn(zlib.crc32(b'STORE_CATEGORY:TEES'),second[-1]['tag_crcs'])
+        self.assertNotIn(zlib.crc32(b'STORE_CATEGORY:HOODIES'),second[-1]['tag_crcs'])
+        self.assertEqual(directory['SWAGS'][0][0][0]['title'],'T-SHIRTS')
+        self.assertEqual(len(directory['SWAGS']),3)
+        with self.assertRaises(ValueError):
+            extend_neighborhood_tops(first,layout,definitions,[name],products,
+                category='STORE_CATEGORY:HOODIES',title='HOODIES')
+
+    def test_invalid_group_metadata_rejected(self):
+        for category,title in [('unscoped','TOPS'),('STORE_CATEGORY:','TOPS'),
+                               ('STORE_CATEGORY:TOPS',''),('STORE_CATEGORY:TOPS','x'*64)]:
+            with self.assertRaises(ValueError):
+                extend_neighborhood_tops(self.items,self.layout,self.definitions,
+                    ['synthetic_top'],self.products,category=category,title=title)
