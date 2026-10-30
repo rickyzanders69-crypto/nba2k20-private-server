@@ -254,3 +254,10 @@ The controlled v40 selection changed the preview but not the live brown-shirt Ne
 
 Fresh v41 USERDATA captures inflate to 287176 bytes. The selection update differs by 38 bytes from the prior update, including a localized range beginning at 0x1530B. This proves the message changes around selection, not its field meanings. Added an opt-in single-client loopback adapter: registered stream identity, zero native context, exact two fields and USERDATA subtype, bounded complete zlib stream with fixed native expanded extent, and byte-preserved payload. Only the outgoing transport sender changes to the configured server identity. No grant, profile write, broadcast to other players, or fabricated outfit is performed. Default remains disabled. Offline replay of all three fresh private captures passed; all 217 tests pass. Native application and persistence remain unverified until the backed-up live test.
 
+
+### Category correction and regular Neighborhood test catalog (2026-10-30)
+
+Screenshots confirmed the earlier jacket edits were in Suits, while Neighborhood → Look 1 → Top lists only the brown starter tee. Thus the unchanged Neighborhood character did not establish an equip/persistence failure: the earlier conclusion was premature. The userdata loopback returned three validated replies without changing the character and remains disabled; it is not a verified fix.
+
+Read-only native equipment registry traversal (lookup helpers F69AC0/F69BE0 and F6AE70) recovered 23151 local definition names, each matching its registered name CRC. Existing casual fallback items independently establish LOOK_CATEGORY:STREET and PAGE:CLOSET_PARK_CLOTHING tag hashes. The new builder adds only selected, hash-verified TOP definitions with stable server-assigned product SKUs, zero test prices, STREET tags and a separate Neighborhood Tops directory page. Private native content remains outside Git. Three verified regular tops are added to the preserved 28-item catalog (31 items, two directory pages); Suits is labeled separately. All 219 tests pass. Native browse/purchase/equip/reload of regular clothing is pending. Fresh save/SQLite backup verified before v44.
+

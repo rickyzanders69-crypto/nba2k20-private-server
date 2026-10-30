@@ -1,0 +1,27 @@
+import unittest
+import zlib
+from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops
+
+
+class NeighborhoodClothingCatalogTests(unittest.TestCase):
+    def setUp(self):
+        self.items=[{'item_id':1,'cname':'old'}]
+        self.layout={'version':1,'SWAGS':[[[{'title':'old','tag':'STORE_CATEGORY:OLD',
+                       'store_type':'SWAG_PREMIUM_SHIRTS','description':'','cell_size':'TWO_BY_ONE',
+                       'flag':'NONE','logo_guid':'store/image/synthetic'}]]]}
+        self.definitions=[{'cname':'synthetic_top','name_crc':zlib.crc32(b'synthetic_top'),'slot_crc':zlib.crc32(b'TOP')}]
+
+    def test_stable_server_sku_street_binding_and_originals_preserved(self):
+        result,layout=extend_neighborhood_tops(self.items,self.layout,self.definitions,['synthetic_top'])
+        self.assertEqual(result[0],self.items[0]);self.assertEqual(len(self.items),1)
+        self.assertEqual(result[1]['price'],0)
+        self.assertIn(zlib.crc32(b'LOOK_CATEGORY:STREET'),result[1]['tag_crcs'])
+        self.assertEqual(layout['version'],2);self.assertEqual(len(layout['SWAGS']),2)
+        self.assertEqual(extend_neighborhood_tops(self.items,self.layout,self.definitions,['synthetic_top']),(result,layout))
+
+    def test_unverified_wrong_slot_and_duplicate_definitions_rejected(self):
+        for definitions,names in ((self.definitions,['unknown']),
+                                 ([dict(self.definitions[0],slot_crc=1)],['synthetic_top']),
+                                 ([dict(self.definitions[0],name_crc=1)],['synthetic_top']),
+                                 (self.definitions,['synthetic_top','synthetic_top'])):
+            with self.assertRaises(ValueError):extend_neighborhood_tops(self.items,self.layout,definitions,names)
