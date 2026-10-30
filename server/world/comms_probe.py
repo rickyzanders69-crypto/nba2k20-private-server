@@ -157,7 +157,7 @@ class CommsProbeServer(socketserver.TCPServer):
     """One bounded local stream at a time, with an unguessable discovery path."""
     def __init__(self, *, lifetime_seconds=60, user_id=None, machine_id=None,
                  hello_ack_sender=None, initial_player_snapshot=False,rec_lobbies=None,userdata_apply_probe=False):
-        if type(lifetime_seconds) is not int or not 1 <= lifetime_seconds <= 900:
+        if type(lifetime_seconds) is not int or not 1 <= lifetime_seconds <= 3600:
             raise ValueError('bounded lifetime required')
         self.deadline = time.monotonic() + lifetime_seconds
         self.stopping=False

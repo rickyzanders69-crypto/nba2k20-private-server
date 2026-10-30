@@ -34,7 +34,7 @@ class PlayerHelloProbeServer(socketserver.UDPServer):
                 raise ValueError('authenticated identities required')
         if type(port) is not int or not 0<=port<=65535:
             raise ValueError('invalid local UDP port')
-        if type(lifetime_seconds) is not int or not 1<=lifetime_seconds<=900:
+        if type(lifetime_seconds) is not int or not 1<=lifetime_seconds<=3600:
             raise ValueError('probe lifetime must be bounded')
         self.admission=admission
         self.user_id=user_id

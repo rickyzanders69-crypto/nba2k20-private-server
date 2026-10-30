@@ -36,6 +36,12 @@ def masked(payload, opcode=2, final=True):
 
 
 class CommsTests(unittest.TestCase):
+    def test_extended_window_still_rejects_unbounded_lifetimes(self):
+        with CommsProbeServer(lifetime_seconds=3600) as server:
+            self.assertFalse(server.metadata()['expired'])
+        for duration in (0,3601,True):
+            with self.assertRaises(ValueError):CommsProbeServer(lifetime_seconds=duration)
+
     def test_rec_receipt_requires_registered_player_and_releases_on_disconnect(self):
         service=RecLobbyService()
         with CommsProbeServer(user_id=42,machine_id=13,hello_ack_sender=0,rec_lobbies=service) as server:

@@ -23,6 +23,18 @@ class PlayerHelloProbeTests(unittest.TestCase):
     def packet(self,*,channel=17,session_word=23,flags=2):
         return encode_relay_packet(RelayPacket(3,flags,channel,session_word,self.hello))
 
+    def test_extended_window_is_bounded_and_expires_at_configured_deadline(self):
+        now=[10.0]
+        with PlayerHelloProbeServer(self.admission,user_id=42,machine_id=13,
+                                   lifetime_seconds=3600,clock=lambda:now[0]) as server:
+            now[0]=910.0
+            self.assertFalse(server.metadata()['expired'])
+            now[0]=3611.0
+            self.assertTrue(server.metadata()['expired'])
+        for duration in (0,3601,True):
+            with self.assertRaises(ValueError):
+                PlayerHelloProbeServer(self.admission,user_id=42,machine_id=13,lifetime_seconds=duration)
+
     def test_authenticated_socket_path_reaches_seed_without_gameplay_ack(self):
         with PlayerHelloProbeServer(self.admission,user_id=42,machine_id=13) as server:
             thread=threading.Thread(target=server.serve_forever,
