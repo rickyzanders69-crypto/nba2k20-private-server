@@ -243,3 +243,14 @@ User reports the equipped jacket did not survive a normal main-menu/reload cycle
 
 Session stopped normally after the user reached the main menu; URL/cache restoration verified. New 14-file save backup and SQLite integrity-checked backup: captures/backups/20261030-050009. Five recent immutable profile revisions pass bundle checksum validation and differ in compressed content; this alone does not identify outfit fields. No persistence patch applied. Both owned jacket records remain present.
 
+
+Outfit investigation: the online bundle primary payload is zlib-compressed; recent decoded revisions have a stable 276378-byte extent with small differences. Raw item IDs and cname CRCs were not found in the last revisions, but the serialized schema may encode them differently, so absence does not prove the selection was omitted. No speculative outfit mutation applied. Prepared v40 with a private initial revision reference and verified save/SQLite backup for a controlled before-equip/after-equip/after-reload comparison. A new selection test must be staged before changing the outfit.
+
+
+The controlled v40 selection changed the preview but not the live brown-shirt Neighborhood character. Profile uploads increased from zero to two; 65 decoded profile bytes and four local files changed. This narrows the immediate failure to applying the look, without proving persistence. Neighborhood traffic includes ignored ED71349E/USERDATA messages; native 0x1038268 handles USERDATA and 0x107A1C3 sends a 0x461C8-byte userdata block. Existing old captures inflate to exactly that extent, but are not current selection evidence. v41 retains fresh bounded private interaction captures with unique names so the prior captures cannot suppress the new before/after pair. No speculative echo or equipment mutation enabled.
+
+
+### Restricted userdata loopback test (2026-10-30)
+
+Fresh v41 USERDATA captures inflate to 287176 bytes. The selection update differs by 38 bytes from the prior update, including a localized range beginning at 0x1530B. This proves the message changes around selection, not its field meanings. Added an opt-in single-client loopback adapter: registered stream identity, zero native context, exact two fields and USERDATA subtype, bounded complete zlib stream with fixed native expanded extent, and byte-preserved payload. Only the outgoing transport sender changes to the configured server identity. No grant, profile write, broadcast to other players, or fabricated outfit is performed. Default remains disabled. Offline replay of all three fresh private captures passed; all 217 tests pass. Native application and persistence remain unverified until the backed-up live test.
+

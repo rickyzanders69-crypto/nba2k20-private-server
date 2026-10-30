@@ -18,6 +18,7 @@ from server.world.object_packet import WorldObjectPacket,OBJECT_DATA,PLAYER_OBJE
 from server.world.player_archive import encode_player_archive
 from server.world.movement import MOVEMENT,decode_movement
 from server.world.rec_lobby import COMMAND_PACKET,RecLobbyService,decode_rec_entry
+from server.world.userdata_update import USERDATA_PACKET,userdata_loopback
 
 MAX_MESSAGE = 32768
 
@@ -155,7 +156,7 @@ class _Handler(socketserver.BaseRequestHandler):
 class CommsProbeServer(socketserver.TCPServer):
     """One bounded local stream at a time, with an unguessable discovery path."""
     def __init__(self, *, lifetime_seconds=60, user_id=None, machine_id=None,
-                 hello_ack_sender=None, initial_player_snapshot=False,rec_lobbies=None):
+                 hello_ack_sender=None, initial_player_snapshot=False,rec_lobbies=None,userdata_apply_probe=False):
         if type(lifetime_seconds) is not int or not 1 <= lifetime_seconds <= 900:
             raise ValueError('bounded lifetime required')
         self.deadline = time.monotonic() + lifetime_seconds
@@ -169,6 +170,10 @@ class CommsProbeServer(socketserver.TCPServer):
         self.user_id,self.machine_id=user_id,machine_id
         if hello_ack_sender is not None:_unsigned(hello_ack_sender,64)
         self.hello_ack_sender=hello_ack_sender
+        if type(userdata_apply_probe) is not bool or (userdata_apply_probe and (user_id is None or hello_ack_sender is None)):
+            raise ValueError('authenticated userdata probe identity required')
+        self.userdata_apply_probe=userdata_apply_probe
+        self.userdata_replies=0
         if rec_lobbies is not None and not isinstance(rec_lobbies,RecLobbyService):
             raise ValueError('trusted Rec lobby service required')
         if rec_lobbies is not None and (user_id is None or hello_ack_sender is None):
@@ -222,6 +227,7 @@ class CommsProbeServer(socketserver.TCPServer):
                     match_sync_shape=self.match_sync_shape,
                     hello_receipts=self.hello_receipts,
                     initial_player_objects=self.initial_player_objects,
+                    userdata_replies=self.userdata_replies,
                     accepted_movements=self.accepted_movements,
                     movement_received=self._movement is not None,
                     unsupported_messages=self.unsupported_messages,
@@ -241,6 +247,21 @@ class CommsProbeServer(socketserver.TCPServer):
             kind=struct.unpack_from('<I',message,4)[0]
             self.envelope_kind=hex(kind)
             event['kind']=hex(kind)
+            if kind==USERDATA_PACKET and self.userdata_apply_probe:
+                try:
+                    if (self._seed is None or not isinstance(self.match_sync_handler,MatchSyncSession)
+                            or not self.match_sync_handler.registered
+                            or self.match_sync_handler.options['user_id']!=self.user_id
+                            or self.match_sync_handler.machine_id!=self.machine_id):
+                        raise ValueError('registered player required')
+                    reply=userdata_loopback(message,machine_id=self.machine_id,server_machine_id=self.hello_ack_sender)
+                    self.userdata_replies+=1
+                    event['result']='userdata-loopback'
+                    return reply
+                except (ValueError,TypeError):
+                    self.rejected_messages+=1
+                    event['failure']='userdata-validation'
+                    return
             if kind==COMMAND_PACKET and self.rec_lobbies is not None:
                 try:
                     if (self._seed is None or not isinstance(self.match_sync_handler,MatchSyncSession)
