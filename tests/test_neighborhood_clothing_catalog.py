@@ -5,17 +5,20 @@ from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops
 
 class NeighborhoodClothingCatalogTests(unittest.TestCase):
     def setUp(self):
-        self.items=[{'item_id':1,'cname':'old'}]
+        self.items=[{'item_id':1,'cname':'old','tag_crcs':[12345,zlib.crc32(b'STORE_CATEGORY:OLD')]}]
         self.layout={'version':1,'SWAGS':[[[{'title':'old','tag':'STORE_CATEGORY:OLD',
                        'store_type':'SWAG_PREMIUM_SHIRTS','description':'','cell_size':'TWO_BY_ONE',
                        'flag':'NONE','logo_guid':'store/image/synthetic'}]]]}
-        self.definitions=[{'cname':'synthetic_top','name_crc':zlib.crc32(b'synthetic_top'),'slot_crc':zlib.crc32(b'TOP')}]
+        self.definitions=[{'cname':'synthetic_top','name_crc':zlib.crc32(b'synthetic_top'),'slot_crc':zlib.crc32(b'TOP')},
+                          {'cname':'old','name_crc':zlib.crc32(b'old'),'slot_crc':zlib.crc32(b'TOP')}]
 
     def test_stable_server_sku_street_binding_and_originals_preserved(self):
         result,layout=extend_neighborhood_tops(self.items,self.layout,self.definitions,['synthetic_top'])
         self.assertEqual(result[0],self.items[0]);self.assertEqual(len(self.items),1)
         self.assertEqual(result[1]['price'],0)
         self.assertIn(zlib.crc32(b'LOOK_CATEGORY:STREET'),result[1]['tag_crcs'])
+        self.assertIn(12345,result[1]['tag_crcs'])
+        self.assertNotIn(zlib.crc32(b'STORE_CATEGORY:OLD'),result[1]['tag_crcs'])
         self.assertEqual(layout['version'],2);self.assertEqual(len(layout['SWAGS']),2)
         self.assertEqual(extend_neighborhood_tops(self.items,self.layout,self.definitions,['synthetic_top']),(result,layout))
 

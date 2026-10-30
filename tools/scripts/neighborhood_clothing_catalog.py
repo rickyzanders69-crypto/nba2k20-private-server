@@ -14,9 +14,16 @@ def extend_neighborhood_tops(catalog, layout, definitions, selected_names):
     lookup={item['cname']:item for item in definitions}
     result=copy.deepcopy(catalog);directory=copy.deepcopy(layout)
     ids={item['item_id'] for item in result};names={item['cname'] for item in result}
-    category='STORE_CATEGORY:SERVER_NEIGHBORHOOD_TOPS'
-    tags=[zlib.crc32(tag.encode()) for tag in ('TYPE:STORE','PAGE:TKWORLD_PARK_CLOTHING_STORE',
-           'PAGE:CLOSET_PARK_CLOTHING','LOOK_CATEGORY:STREET',category)]
+    category='STORE_CATEGORY:SERVER_TOPS'
+    original_category=zlib.crc32(layout['SWAGS'][0][0][0]['tag'].encode())
+    template=next((item for item in catalog if lookup.get(item['cname'],{}).get('slot_crc')==zlib.crc32(b'TOP')
+                   and original_category in item.get('tag_crcs',[])),None)
+    if template is None:raise ValueError('reviewed native top tag template required')
+    # Retain the installed top's native eligibility/slot tags. A minimal tag
+    # list parsed but produced an empty, locked native directory in live testing.
+    tags=[tag for tag in template['tag_crcs'] if tag!=original_category]
+    tags=list(dict.fromkeys(tags+[zlib.crc32(tag.encode()) for tag in
+        ('TYPE:STORE','PAGE:TKWORLD_PARK_CLOTHING_STORE','PAGE:CLOSET_PARK_CLOTHING','LOOK_CATEGORY:STREET',category)]))
     for name in selected_names:
         if not isinstance(name,str) or not 1<=len(name)<=127 or not all(c.isascii() and (c.isalnum() or c=='_') for c in name):
             raise ValueError('invalid clothing name')
@@ -30,7 +37,7 @@ def extend_neighborhood_tops(catalog, layout, definitions, selected_names):
         result.append({'_item_id':identity,'item_id':identity,'_type':'STORE','price':0,
                        'cname':name,'tag_crcs':tags[:]})
     cell=copy.deepcopy(directory['SWAGS'][0][0][0])
-    cell.update(title='NEIGHBORHOOD TOPS',store_type='SWAG_PREMIUM_SHIRTS',tag=category,
+    cell.update(title='NEIGHBORHOOD',store_type='SWAG_PREMIUM_SHIRTS',tag=category,
                 description='Regular clothing')
     directory['SWAGS'].insert(0,[[cell]])
     directory['version']+=1
