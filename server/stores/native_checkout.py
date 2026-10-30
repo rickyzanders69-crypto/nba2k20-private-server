@@ -8,7 +8,7 @@ import json
 import struct
 import zlib
 
-from server.stores.inventory import StoreInventory
+from server.stores.inventory import StoreInventory, MAX_CART_ITEMS
 from server.stores.catalog import SAVE_ID, QUERY
 from tools.scripts.response_fixture import _unwrap, inspect_response_fixture
 from tools.scripts.profile_sync_fixture import result_records,qword
@@ -55,7 +55,7 @@ class NativeClothingCheckout:
         if expanded.endswith(b'\0'):expanded=expanded[:-1]
         try:cart=json.loads(expanded)
         except (ValueError,UnicodeError) as error:raise ValueError('invalid clothing cart JSON') from error
-        if not isinstance(cart,list) or not 1<=len(cart)<=24:raise ValueError('invalid clothing cart count')
+        if not isinstance(cart,list) or not 1<=len(cart)<=MAX_CART_ITEMS:raise ValueError('invalid clothing cart count')
         identities=[]
         for item in cart:
             if not isinstance(item,dict) or set(item)!={'item_crc','item_type','savebound','count','expected_price'}:

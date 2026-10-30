@@ -5,6 +5,10 @@ import json
 from types import MappingProxyType
 
 
+# Native cart storage: 100 entries, stride 0x2D8; completion receipt: 100 x 0x20.
+MAX_CART_ITEMS = 100
+
+
 class StoreInventory:
     def __init__(self, ledger, items):
         # Bind prices and slots to reviewed server definitions, never cart values.
@@ -33,7 +37,7 @@ class StoreInventory:
 
     def purchase(self, *, account, item_ids):
         account = self.ledger._identifier(account)
-        if not isinstance(item_ids, (list,tuple)) or not 1 <= len(item_ids) <= 24:
+        if not isinstance(item_ids, (list,tuple)) or not 1 <= len(item_ids) <= MAX_CART_ITEMS:
             raise ValueError('invalid store cart')
         if any(type(identity) is not int or identity not in self.items for identity in item_ids) or len(set(item_ids)) != len(item_ids):
             raise ValueError('invalid store cart item')

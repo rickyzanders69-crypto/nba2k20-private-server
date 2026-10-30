@@ -54,6 +54,24 @@ class NativeClothingCheckoutTests(unittest.TestCase):
         self.assertEqual(owned_items(again.owned_response(inventory_request())),[{'item_id':123,'instance_id':123}])
         with self.assertRaises(ValueError):again.owned_response(inventory_request(user=43))
 
+    def test_full_catalog_cart_receipts_retry_and_native_limit(self):
+        catalog=[dict(item(),item_id=i,_item_id=i,cname=f'synthetic_{i}',price=0) for i in range(1,102)]
+        self.catalog.write_text(json.dumps(catalog))
+        adapter=NativeClothingCheckout(self.ledger,self.catalog,42)
+        entries=[{'item_crc':i,'item_type':0x298EC8AA,'savebound':False,'count':1,'expected_price':0}
+                 for i in range(1,102)]
+        with self.assertRaises(ValueError):adapter.purchase(cart(entries))
+        self.assertEqual(adapter.inventory.owned(account=adapter.account),[])
+        response=adapter.purchase(cart(entries[:95]))
+        records=inspect_response_fixture(response)['records']
+        self.assertEqual(sum(r['field_id']=='8f1fa615' for r in records),95)
+        self.assertEqual(len(owned_items(adapter.owned_response(inventory_request()))),95)
+        self.assertEqual(adapter.purchase(cart(entries[:95])),response)
+        adapter.purchase(cart(entries[:100]))
+        reloaded=NativeClothingCheckout(self.ledger,self.catalog,42)
+        self.assertEqual(len(owned_items(reloaded.owned_response(inventory_request()))),100)
+        self.assertEqual(self.ledger.balance(adapter.account),1000)
+
     def test_native_closet_pages_retrieve_only_owned_items(self):
         self.adapter.purchase(cart())
         flag=struct.pack('>IIII',0x35E1174C,0x6314DB26,1,0)
