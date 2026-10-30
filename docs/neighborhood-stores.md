@@ -277,3 +277,9 @@ After login, the product registry contains 31663 nodes. The product definition s
 
 Clean full-suite rerun: all 220 tests pass. Native regular-top browsing/purchasing/equipping still requires live validation.
 
+
+### Regular Neighborhood clothing verified live (2026-10-30)
+
+The v47 catalog displays all three selected native regular tops with their names and thumbnails. One free hoodie checkout succeeded; durable ownership now contains the two earlier suit jackets plus the hoodie, with zero clothing VC deducted. The user equipped the black hood-up Staple hoodie and provided a screenshot showing it on the live Neighborhood character. After the requested normal main-menu/reload check, the user supplied another Neighborhood screenshot with the same hoodie still equipped. This verifies purchase, ownership retrieval, live application and reload persistence for this tested item, with the userdata loopback disabled. It does not establish coverage of every catalog item or every clothing slot.
+
+Checkout also exited the store to Neighborhood. That behavior remains unresolved and must be investigated separately; successful ownership and equipment do not establish that the store transition is correct. No further purchase is required to prove the current hoodie result. Offline suite remains at 220 passing tests from the unchanged implementation.
