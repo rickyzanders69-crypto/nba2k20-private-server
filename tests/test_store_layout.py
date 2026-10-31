@@ -41,6 +41,19 @@ class NativeStoreLayoutTests(unittest.TestCase):
                             gzip.compress(bytes(65537)),b'invalid'):
                 with self.assertRaises(ValueError):content.response(invalid)
 
+    def test_installed_thumbnail_paths_and_invalid_image_bindings(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'layout.json'
+            for image in ('store/thumbnails/synthetic_top.iff',
+                          'shoes/win64/thumbnail/shoe_1234_default.synthetic-guid.iff'):
+                value=layout();value['SWAGS'][0][0][0]['logo_guid']=image
+                path.write_text(json.dumps(value));NativeStoreLayout(path)
+            for image in ('https://example.com/image.iff','store/thumbnails/../secret.iff',
+                          'store/thumbnails/sub/file.iff','store/thumbnails/file.png','store/image/../bad'):
+                value=layout();value['SWAGS'][0][0][0]['logo_guid']=image
+                path.write_text(json.dumps(value))
+                with self.assertRaises(ValueError):NativeStoreLayout(path)
+
     def test_invalid_layouts_never_served(self):
         values=[{},dict(layout(),version=0),dict(layout(),version=True),dict(layout(),SWAGS=[]),
                 dict(layout(),SWAGS=[[]]),dict(layout(),SWAGS=[[[{'title':'bad'}]]])]

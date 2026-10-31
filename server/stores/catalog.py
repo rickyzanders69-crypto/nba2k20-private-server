@@ -5,6 +5,7 @@ The native cache consumer reads A6B5B9F8 and BF8684DD, then parses inflated JSON
 Layout and equipment-definition bindings have separate compatibility gates.
 """
 import gzip
+import re
 import json
 from pathlib import Path
 import struct
@@ -20,6 +21,13 @@ QUERY = 0x952EF509
 SAVE_ID = 0xD5E5F21D
 INCLUDE = 0x6149DF8B
 SWAGS_PAGE = 'PAGE:TKWORLD_PARK_CLOTHING_STORE'
+
+
+def valid_layout_image(path):
+    if not isinstance(path,str):return False
+    if path.startswith('store/image/'):
+        return bool(re.fullmatch(r'store/image/[A-Za-z0-9_.-]+',path)) and '..' not in path
+    return bool(re.fullmatch(r'(?:store/thumbnails|shoes/win64/thumbnail)/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.iff',path))
 
 
 class NativeStoreCatalog:
@@ -139,7 +147,7 @@ class NativeStoreLayout:
                         raise ValueError('unsupported native layout cell')
                     if cell['store_type'] not in {'SWAG_PREMIUM_SHIRTS', 'SWAG_PANTS_AND_SHORTS', 'SWAG_2KCOLLECTION'}:
                         raise ValueError('unsupported layout store type')
-                    if not cell['tag'].startswith('STORE_CATEGORY:') or not cell['logo_guid'].startswith('store/image/'):
+                    if not cell['tag'].startswith('STORE_CATEGORY:') or not valid_layout_image(cell['logo_guid']):
                         raise ValueError('invalid layout binding')
         raw = json.dumps(layout, separators=(',', ':'), ensure_ascii=True).encode() + b'\0'
         if len(raw) > MAX_CATALOG_BYTES:

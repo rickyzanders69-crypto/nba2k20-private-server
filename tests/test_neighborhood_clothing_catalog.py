@@ -1,6 +1,6 @@
 import unittest
 import zlib
-from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops, extend_neighborhood_clothing, extend_native_sneakers, organize_sneaker_brands
+from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops, extend_neighborhood_clothing, extend_native_sneakers, organize_sneaker_brands, bind_installed_category_images
 
 
 class NeighborhoodClothingCatalogTests(unittest.TestCase):
@@ -108,3 +108,12 @@ class NeighborhoodClothingCatalogTests(unittest.TestCase):
         self.assertNotEqual(result[0]['tag_crcs'],result[1]['tag_crcs'])
         for groups in ([('BRAND A',[10])],[('BRAND A',[10,20]),('BRAND B',[20])],[('BRAND A',[99])]):
             with self.assertRaises(ValueError):organize_sneaker_brands(items,layout,groups)
+
+    def test_category_art_requires_complete_installed_mapping(self):
+        tag=self.layout['SWAGS'][0][0][0]['tag'];asset='store/thumbnails/synthetic.iff'
+        result=bind_installed_category_images(self.layout,{tag:asset},{asset})
+        self.assertEqual(result['SWAGS'][0][0][0]['logo_guid'],asset)
+        self.assertEqual(result['version'],2)
+        self.assertEqual(self.layout['version'],1)
+        for mapping,assets in (({},set()),({tag:asset},set()),({tag:'store/image/missing'},{'store/image/missing'})):
+            with self.assertRaises(ValueError):bind_installed_category_images(self.layout,mapping,assets)

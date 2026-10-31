@@ -143,3 +143,22 @@ def organize_sneaker_brands(catalog, layout, groups):
     if seen!=set(sneakers):raise ValueError('every sneaker must have one brand group')
     directory['SWAGS'][pages[0]]=[cells];directory['version']+=1
     return result,directory
+
+
+def bind_installed_category_images(layout, bindings, installed_assets):
+    """Require one installed local thumbnail for every directory category."""
+    from server.stores.catalog import valid_layout_image
+    result=copy.deepcopy(layout)
+    cells=[cell for page in result['SWAGS'] for row in page for cell in row]
+    tags={cell['tag'] for cell in cells}
+    if not isinstance(bindings,dict) or set(bindings)!=tags:
+        raise ValueError('complete category image mapping required')
+    installed={asset.casefold() for asset in installed_assets}
+    for cell in cells:
+        path=bindings[cell['tag']]
+        if (not valid_layout_image(path) or path.startswith('store/image/')
+                or path.casefold() not in installed):
+            raise ValueError('installed category thumbnail required')
+        cell['logo_guid']=path
+    result['version']+=1
+    return result
