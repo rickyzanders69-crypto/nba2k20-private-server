@@ -75,3 +75,40 @@ def extend_neighborhood_clothing(catalog, layout, definitions, selected_names, p
     directory['SWAGS'].insert(0,[[cell]])
     directory['version']+=1
     return result,directory
+
+
+def extend_native_sneakers(catalog, layout, fallback_items, products):
+    """Preserve native sneaker colorway IDs/tags; do not synthesize shoe models."""
+    category='STORE_CATEGORY:SERVER_SNEAKERS'
+    result=copy.deepcopy(catalog);directory=copy.deepcopy(layout)
+    if any(cell.get('tag')==category for page in directory['SWAGS'] for row in page for cell in row):
+        raise ValueError('sneaker category already exists')
+    ids={item['item_id'] for item in result};selected=[]
+    for product in products:
+        identity=product.get('item_id');flags=product.get('flags')
+        # Native shoe products use equipment kind 1 and shoe-category bits A000.
+        # Dress shoes are kind 3 and must not enter this adapter.
+        if type(flags) is not int or flags&0x7f!=1 or flags&0x1e000!=0xa000:
+            continue
+        if type(identity) is not int or not 0<identity<=0xffffffff or product.get('embedded_item_id')!=identity:
+            raise ValueError('native sneaker identity mismatch')
+        matches=[item for item in fallback_items if item.get('item_id')==identity]
+        if len(matches)!=1:raise ValueError('unique native sneaker price template required')
+        item=copy.deepcopy(matches[0]);name=product.get('cname')
+        if not isinstance(name,str) or not name or not all(c.isascii() and (c.isalnum() or c=='_') for c in name):
+            raise ValueError('invalid native sneaker name')
+        if item.get('_item_id')!=identity or item.get('_type')!='STORE' or identity in ids:
+            raise ValueError('native sneaker catalog collision')
+        tags=item.get('tag_crcs')
+        if not isinstance(tags,list) or not tags or any(type(tag) is not int or not 0<=tag<=0xffffffff for tag in tags):
+            raise ValueError('native sneaker tags required')
+        item.update(cname=name,price=0)
+        item['tag_crcs']=list(dict.fromkeys(tags+[zlib.crc32(tag.encode()) for tag in
+            ('TYPE:STORE','PAGE:TKWORLD_PARK_CLOTHING_STORE',category)]))
+        ids.add(identity);selected.append(item)
+    if not 1<=len(selected)<=32:raise ValueError('bounded native sneaker selection required')
+    result.extend(selected)
+    cell=copy.deepcopy(directory['SWAGS'][0][0][0])
+    cell.update(title='SNEAKERS',description='Neighborhood sneakers',store_type='SWAG_2KCOLLECTION',tag=category)
+    directory['SWAGS'].insert(0,[[cell]]);directory['version']+=1
+    return result,directory

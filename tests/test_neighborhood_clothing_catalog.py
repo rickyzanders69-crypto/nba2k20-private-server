@@ -1,6 +1,6 @@
 import unittest
 import zlib
-from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops, extend_neighborhood_clothing
+from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops, extend_neighborhood_clothing, extend_native_sneakers
 
 
 class NeighborhoodClothingCatalogTests(unittest.TestCase):
@@ -83,3 +83,15 @@ class NeighborhoodClothingCatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             extend_neighborhood_clothing(self.items,layout,definitions,['new_bottom'],products,
                 slot='SOCKS',category='STORE_CATEGORY:SOCKS',title='SOCKS')
+
+    def test_native_sneakers_preserve_colorway_ids_and_exclude_dress_shoes(self):
+        fallback=[{'_item_id':987,'item_id':987,'_type':'STORE','price':50,'tag_crcs':[98765]}]
+        product={'item_id':987,'embedded_item_id':987,'cname':'synthetic_shoe','flags':0x4a001}
+        result,layout=extend_native_sneakers(self.items,self.layout,fallback,[product])
+        self.assertEqual(result[-1]['item_id'],987)
+        self.assertIn(98765,result[-1]['tag_crcs'])
+        self.assertEqual(result[-1]['price'],0)
+        self.assertEqual(layout['SWAGS'][0][0][0]['title'],'SNEAKERS')
+        self.assertEqual(fallback[0]['price'],50)
+        for products in ([dict(product,flags=0x4003)],[dict(product,embedded_item_id=988)],[product,product]):
+            with self.assertRaises(ValueError):extend_native_sneakers(self.items,self.layout,fallback,products)
