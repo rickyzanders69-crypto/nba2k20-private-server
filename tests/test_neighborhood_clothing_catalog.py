@@ -1,6 +1,6 @@
 import unittest
 import zlib
-from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops, extend_neighborhood_clothing, extend_native_sneakers
+from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops, extend_neighborhood_clothing, extend_native_sneakers, organize_sneaker_brands
 
 
 class NeighborhoodClothingCatalogTests(unittest.TestCase):
@@ -95,3 +95,16 @@ class NeighborhoodClothingCatalogTests(unittest.TestCase):
         self.assertEqual(fallback[0]['price'],50)
         for products in ([dict(product,flags=0x4003)],[dict(product,embedded_item_id=988)],[product,product]):
             with self.assertRaises(ValueError):extend_native_sneakers(self.items,self.layout,fallback,products)
+
+    def test_brand_sections_preserve_purchase_ids_and_require_complete_partition(self):
+        tag='STORE_CATEGORY:SERVER_SNEAKERS'
+        items=[{'item_id':i,'price':0,'tag_crcs':[123,zlib.crc32(tag.encode())]} for i in (10,20)]
+        layout={'version':1,'SWAGS':[[[dict(self.layout['SWAGS'][0][0][0],tag=tag)]]]}
+        result,directory=organize_sneaker_brands(items,layout,[('BRAND A',[10]),('BRAND B',[20])])
+        self.assertEqual([x['item_id'] for x in result],[10,20])
+        self.assertEqual([x['price'] for x in result],[0,0])
+        self.assertIn(123,result[0]['tag_crcs'])
+        self.assertEqual([x['title'] for x in directory['SWAGS'][0][0]],['BRAND A SNEAKERS','BRAND B SNEAKERS'])
+        self.assertNotEqual(result[0]['tag_crcs'],result[1]['tag_crcs'])
+        for groups in ([('BRAND A',[10])],[('BRAND A',[10,20]),('BRAND B',[20])],[('BRAND A',[99])]):
+            with self.assertRaises(ValueError):organize_sneaker_brands(items,layout,groups)

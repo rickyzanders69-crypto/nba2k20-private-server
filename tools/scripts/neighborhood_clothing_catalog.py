@@ -112,3 +112,34 @@ def extend_native_sneakers(catalog, layout, fallback_items, products):
     cell.update(title='SNEAKERS',description='Neighborhood sneakers',store_type='SWAG_2KCOLLECTION',tag=category)
     directory['SWAGS'].insert(0,[[cell]]);directory['version']+=1
     return result,directory
+
+
+def organize_sneaker_brands(catalog, layout, groups):
+    """Reorganize reviewed sneaker IDs without changing prices or ownership IDs."""
+    result=copy.deepcopy(catalog);directory=copy.deepcopy(layout)
+    source='STORE_CATEGORY:SERVER_SNEAKERS';source_crc=zlib.crc32(source.encode())
+    sneakers={item['item_id']:item for item in result if source_crc in item['tag_crcs']}
+    pages=[index for index,page in enumerate(directory['SWAGS'])
+           if any(cell['tag']==source for row in page for cell in row)]
+    if len(pages)!=1 or not sneakers or not isinstance(groups,list) or not 1<=len(groups)<=8:
+        raise ValueError('one reviewed sneaker directory required')
+    source_page=directory['SWAGS'][pages[0]]
+    if len(source_page)!=1 or len(source_page[0])!=1:
+        raise ValueError('standalone sneaker directory required')
+    cells=[];seen=set();titles=set()
+    for title,identities in groups:
+        if (not isinstance(title,str) or not title or len(title)>32
+                or not all(c.isascii() and (c.isupper() or c.isdigit() or c==' ') for c in title)
+                or title in titles or not isinstance(identities,list) or not identities):
+            raise ValueError('invalid sneaker brand group')
+        titles.add(title);category='STORE_CATEGORY:SHOES_'+title.replace(' ','_')
+        for identity in identities:
+            if type(identity) is not int or identity not in sneakers or identity in seen:
+                raise ValueError('unknown or repeated sneaker identity')
+            seen.add(identity);tags=sneakers[identity]['tag_crcs']
+            sneakers[identity]['tag_crcs']=[tag for tag in tags if tag!=source_crc]+[zlib.crc32(category.encode())]
+        cell=copy.deepcopy(source_page[0][0]);cell.update(title=title+' SNEAKERS',tag=category)
+        cells.append(cell)
+    if seen!=set(sneakers):raise ValueError('every sneaker must have one brand group')
+    directory['SWAGS'][pages[0]]=[cells];directory['version']+=1
+    return result,directory
