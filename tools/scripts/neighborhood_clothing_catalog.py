@@ -10,6 +10,16 @@ import zlib
 
 def extend_neighborhood_tops(catalog, layout, definitions, selected_names, products, *,
                              category='STORE_CATEGORY:SERVER_TOPS', title='NEIGHBORHOOD'):
+    return extend_neighborhood_clothing(catalog,layout,definitions,selected_names,products,
+                                       slot='TOP',category=category,title=title)
+
+
+def extend_neighborhood_clothing(catalog, layout, definitions, selected_names, products, *,
+                                 slot, category, title):
+    store_types={'TOP':'SWAG_PREMIUM_SHIRTS','BOTTOMS':'SWAG_PANTS_AND_SHORTS',
+                 'SHOES':'SWAG_2KCOLLECTION'}
+    if slot not in store_types:
+        raise ValueError('reviewed clothing slot template required')
     if not isinstance(selected_names,list) or not 1<=len(selected_names)<=32 or len(set(selected_names))!=len(selected_names):
         raise ValueError('select unique reviewed clothing names')
     lookup={item['cname']:item for item in definitions}
@@ -23,10 +33,20 @@ def extend_neighborhood_tops(catalog, layout, definitions, selected_names, produ
         raise ValueError('invalid clothing category title')
     if any(cell.get('tag')==category for page in directory['SWAGS'] for row in page for cell in row):
         raise ValueError('clothing category already exists')
-    original_category=zlib.crc32(layout['SWAGS'][0][0][0]['tag'].encode())
-    template=next((item for item in catalog if lookup.get(item['cname'],{}).get('slot_crc')==zlib.crc32(b'TOP')
-                   and original_category in item.get('tag_crcs',[])),None)
-    if template is None:raise ValueError('reviewed native top tag template required')
+    template=None;source_cell=None
+    for page in layout['SWAGS']:
+        for row in page:
+            for cell in row:
+                source_tag=zlib.crc32(cell['tag'].encode())
+                template=next((item for item in catalog
+                    if lookup.get(item['cname'],{}).get('slot_crc')==zlib.crc32(slot.encode())
+                    and source_tag in item.get('tag_crcs',[])),None)
+                if template is not None:
+                    source_cell=cell;break
+            if template is not None:break
+        if template is not None:break
+    if template is None:raise ValueError('reviewed native slot tag template required')
+    original_category=zlib.crc32(source_cell['tag'].encode())
     # Retain the installed top's native eligibility/slot tags. A minimal tag
     # list parsed but produced an empty, locked native directory in live testing.
     tags=[tag for tag in template['tag_crcs'] if tag!=original_category]
@@ -37,8 +57,8 @@ def extend_neighborhood_tops(catalog, layout, definitions, selected_names, produ
             raise ValueError('invalid clothing name')
         definition=lookup.get(name)
         if (definition is None or definition['name_crc']!=zlib.crc32(name.encode())
-                or definition['slot_crc']!=zlib.crc32(b'TOP')):
-            raise ValueError('unverified top definition')
+                or definition['slot_crc']!=zlib.crc32(slot.encode())):
+            raise ValueError('unverified clothing slot definition')
         candidates=[item for item in products if item.get('cname')==name]
         if len(candidates)!=1:raise ValueError('unique native product definition required')
         product=candidates[0];identity=product.get('item_id')
@@ -49,8 +69,8 @@ def extend_neighborhood_tops(catalog, layout, definitions, selected_names, produ
         ids.add(identity);names.add(name)
         result.append({'_item_id':identity,'item_id':identity,'_type':'STORE','price':0,
                        'cname':name,'tag_crcs':tags[:]})
-    cell=copy.deepcopy(directory['SWAGS'][0][0][0])
-    cell.update(title=title,store_type='SWAG_PREMIUM_SHIRTS',tag=category,
+    cell=copy.deepcopy(source_cell)
+    cell.update(title=title,store_type=store_types[slot],tag=category,
                 description='Regular clothing')
     directory['SWAGS'].insert(0,[[cell]])
     directory['version']+=1

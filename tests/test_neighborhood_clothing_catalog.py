@@ -1,6 +1,6 @@
 import unittest
 import zlib
-from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops
+from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops, extend_neighborhood_clothing
 
 
 class NeighborhoodClothingCatalogTests(unittest.TestCase):
@@ -60,3 +60,26 @@ class NeighborhoodClothingCatalogTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 extend_neighborhood_tops(self.items,self.layout,self.definitions,
                     ['synthetic_top'],self.products,category=category,title=title)
+
+    def test_bottoms_use_bottom_template_and_preserve_slot_tags(self):
+        old_category='STORE_CATEGORY:OLD_BOTTOMS'
+        bottom={'item_id':2,'cname':'old_bottom','tag_crcs':[54321,zlib.crc32(old_category.encode())]}
+        layout={'version':1,'SWAGS':self.layout['SWAGS']+[[[dict(self.layout['SWAGS'][0][0][0],
+            tag=old_category,store_type='SWAG_PANTS_AND_SHORTS',title='BOTTOMS')]]]}
+        definitions=self.definitions+[
+            {'cname':name,'name_crc':zlib.crc32(name.encode()),'slot_crc':zlib.crc32(b'BOTTOMS')}
+            for name in ('old_bottom','new_bottom')]
+        products=[{'cname':'new_bottom','name_crc':zlib.crc32(b'new_bottom'),
+                   'item_id':789,'embedded_item_id':789}]
+        result,directory=extend_neighborhood_clothing(self.items+[bottom],layout,definitions,
+            ['new_bottom'],products,slot='BOTTOMS',category='STORE_CATEGORY:SHORTS',title='SHORTS')
+        self.assertIn(54321,result[-1]['tag_crcs'])
+        self.assertNotIn(12345,result[-1]['tag_crcs'])
+        self.assertNotIn(zlib.crc32(old_category.encode()),result[-1]['tag_crcs'])
+        self.assertEqual(directory['SWAGS'][0][0][0]['store_type'],'SWAG_PANTS_AND_SHORTS')
+        with self.assertRaises(ValueError):
+            extend_neighborhood_clothing(self.items,layout,definitions,['new_bottom'],products,
+                slot='SHOES',category='STORE_CATEGORY:SHOES',title='SHOES')
+        with self.assertRaises(ValueError):
+            extend_neighborhood_clothing(self.items,layout,definitions,['new_bottom'],products,
+                slot='SOCKS',category='STORE_CATEGORY:SOCKS',title='SOCKS')
