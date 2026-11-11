@@ -1,0 +1,101 @@
+{
+  "version": 2,
+  "categories": [
+    {
+      "title": "NIKE SNEAKERS",
+      "file": "nike-v2.png",
+      "logo_guid": "store/image/private_swags_nike_v2.png",
+      "sha256": "d016a06d9c2bc862c879b318953fa66511c4ff75608053a94c32566c1035ac34",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "ADIDAS SNEAKERS",
+      "file": "adidas-v2.png",
+      "logo_guid": "store/image/private_swags_adidas_v2.png",
+      "sha256": "baef3777d51c63faa17055f489254380824019ac8d6ce2d85453eb9497c9e119",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "JORDAN SNEAKERS",
+      "file": "jordan-v2.png",
+      "logo_guid": "store/image/private_swags_jordan_v2.png",
+      "sha256": "b49964efaf6c077474ac65c98e98d7b666715916bd8c3579fa2dff27fcf2ae6b",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "DRESS SHOES",
+      "file": "dress-shoes-v2.png",
+      "logo_guid": "store/image/private_swags_dress_shoes_v2.png",
+      "sha256": "cbfd41feaf086152e0228976e35c8d9b091837da9e429b0a0a3a02a97696517a",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "PANTS AND JOGGERS",
+      "file": "joggers-v2.png",
+      "logo_guid": "store/image/private_swags_joggers_v2.png",
+      "sha256": "c258e501d80b4996830c9d3f148d93f961ee7bbbbcf00e47d34274f72b2cc324",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "SHORTS",
+      "file": "shorts-v2.png",
+      "logo_guid": "store/image/private_swags_shorts_v2.png",
+      "sha256": "24b7d9ff7a9235cdf131f6e0265225f8e577eed142d349f46e22beb556dff3f0",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "T-SHIRTS",
+      "file": "tees-v2.png",
+      "logo_guid": "store/image/private_swags_tees_v2.png",
+      "sha256": "15b3461d28095065224810c0f48cb1ce5836e436906f8acff2b782d30cb2d3a0",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "HOODIES",
+      "file": "hoodies-v2.png",
+      "logo_guid": "store/image/private_swags_hoodies_v2.png",
+      "sha256": "7a2da57610a912de540d0fd072ed8c163785659157e5305d4baa42f41af71906",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "FEATURED",
+      "file": "featured-v2.png",
+      "logo_guid": "store/image/private_swags_featured_v2.png",
+      "sha256": "9eb872cc4e14dcc9110bd849a402b61b1e46aad0521fc61bb1d6874ea6fb0828",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "SUITS",
+      "file": "suits-v2.png",
+      "logo_guid": "store/image/private_swags_suits_v2.png",
+      "sha256": "63b2dedc4f81aeaee936133eb0df4520c43c06b10413a72d2b55d7cdc42a1881",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "BOTTOM",
+      "file": "suit-pants-v2.png",
+      "logo_guid": "store/image/private_swags_suit_pants_v2.png",
+      "sha256": "916d65404562ed8c8b515e50b4f9dc91f0e5799ed77a517c377c2f96fb85aa13",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "SHOES",
+      "file": "formal-shoes-v2.png",
+      "logo_guid": "store/image/private_swags_formal_shoes_v2.png",
+      "sha256": "7acfd17e3840debcc344eb0285a46fba043a97c8f0914121d869c8eda7b067d3",
+      "width": 1774,
+      "height": 887
+    }
+  ]
+}

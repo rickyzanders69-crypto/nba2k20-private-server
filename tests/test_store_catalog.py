@@ -9,7 +9,7 @@ import unittest
 import zlib
 
 from server.research_server import ResearchServer
-from server.stores.catalog import NativeStoreCatalog, SWAGS_PAGE
+from server.stores.catalog import NativeStoreCatalog, SWAGS_PAGE, SHOES_PAGE
 from tools.scripts.profile_sync_fixture import qword
 from tools.scripts.response_fixture import inspect_response_fixture
 
@@ -26,6 +26,40 @@ def item(identity=123):
 
 
 class NativeCatalogTests(unittest.TestCase):
+    def test_opt_in_shoe_page_only_returns_explicitly_tagged_items(self):
+        def decoded(response):
+            raw = gzip.decompress(response)
+            records = inspect_response_fixture(response)['records']
+            blob = next(r for r in records if r['field_id'] == 'a6b5b9f8')
+            start = blob['payload_offset']
+            return json.loads(zlib.decompress(raw[start:start+blob['payload_bytes']])[:-1])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'catalog.json'
+            shoe = dict(item(124), cname='synthetic_sneaker',
+                        tag_crcs=[zlib.crc32(SHOES_PAGE.encode('ascii'))])
+            path.write_text(json.dumps([item(), shoe]))
+            catalog = NativeStoreCatalog(path, shoe_store=True)
+            self.assertEqual(decoded(catalog.response(request(SHOES_PAGE))), [shoe])
+            self.assertEqual(decoded(catalog.response(request(SWAGS_PAGE))), [item(), shoe])
+            self.assertEqual(dict(catalog.prices), {123: 0, 124: 0})
+            with self.assertRaises(ValueError):
+                catalog.response(request('PAGE:UNKNOWN_STORE'))
+            path.write_text(json.dumps([item()]))
+            with self.assertRaises(ValueError):
+                NativeStoreCatalog(path, shoe_store=True)
+
+    def test_shoe_catalog_is_explicit_and_isolated_from_swags(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'shoes.json'
+            path.write_text(json.dumps([dict(item(), cname='synthetic_sneaker')]))
+            shoes = NativeStoreCatalog(path, page=SHOES_PAGE)
+            self.assertEqual(shoes.response(request(SHOES_PAGE)),
+                             shoes.response(gzip.compress(request(SHOES_PAGE))))
+            with self.assertRaises(ValueError):
+                shoes.response(request(SWAGS_PAGE))
+            with self.assertRaises(ValueError):
+                NativeStoreCatalog(path, page='PAGE:UNKNOWN_STORE')
+
     def test_native_section_has_exact_expanded_length_and_zlib_json(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'catalog.json';path.write_text(json.dumps([item()]))
@@ -82,3 +116,17 @@ class NativeCatalogTests(unittest.TestCase):
 
     def test_catalog_requires_explicit_routing_and_storage(self):
         with self.assertRaises(ValueError):ResearchServer(0,store_catalog_path='unused')
+
+
+class NBACatalogTests(unittest.TestCase):
+    def test_nba_page_is_opt_in_and_filters_other_store_items(self):
+        from server.stores.catalog import NBA_PAGE
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'catalog.json'
+            nba=dict(item(125),cname='synthetic_team_hoodie',tag_crcs=[zlib.crc32(NBA_PAGE.encode())])
+            path.write_text(json.dumps([item(),nba]))
+            with self.assertRaises(ValueError):NativeStoreCatalog(path).response(request(NBA_PAGE))
+            response=NativeStoreCatalog(path,nba_store=True).response(request(NBA_PAGE))
+            raw=gzip.decompress(response);report=inspect_response_fixture(response)
+            blob=next(r for r in report['records'] if r['field_id']=='a6b5b9f8')
+            self.assertEqual(json.loads(zlib.decompress(raw[blob['payload_offset']:])[:-1]),[nba])

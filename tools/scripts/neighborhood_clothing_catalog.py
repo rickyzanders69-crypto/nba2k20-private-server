@@ -8,6 +8,77 @@ import copy
 import zlib
 
 
+def extend_native_socks(catalog, layout, definitions, selected_names, products, *, logo_guid):
+    return extend_native_accessories(catalog, layout, definitions, selected_names, products,
+                                     group="SOCKS", logo_guid=logo_guid)
+
+
+def extend_native_accessories(catalog, layout, definitions, selected_names, products, *, group, logo_guid):
+    """Prepare a bounded accessory candidate; each new group needs native testing.
+
+    Ordinary products use the measured 0x4004 flags. The leg-sleeve candidate
+    additionally accepts the measured Park After Dark flags for that group only.
+    No top, shoe, or suit eligibility tags are copied onto accessories.
+    """
+    from server.stores.catalog import valid_layout_image
+    if not valid_layout_image(logo_guid):
+        raise ValueError('invalid socks category image')
+    if (not isinstance(selected_names, list) or not 1 <= len(selected_names) <= 32
+            or any(not isinstance(name, str) for name in selected_names)
+            or len(set(selected_names)) != len(selected_names)):
+        raise ValueError('select unique reviewed socks')
+    groups = {'SOCKS': {'acc_sock_': 'SOCKS'},
+              'HEADBANDS': {'acc_headband_': 'HEAD'},
+              'ARM SLEEVES': {'acc_armsleeve_full_': ('ARM_LEFT', 'ARM_RIGHT')},
+              'WRISTBANDS': {'acc_wristband_short_': ('WRIST_LEFT', 'WRIST_RIGHT')},
+              'LEG SLEEVES': {'acc_legsleeve_': ('LEG_LEFT', 'LEG_RIGHT'),
+                              'acc_leglseeve_': ('LEG_LEFT', 'LEG_RIGHT')}}
+    if group not in groups:
+        raise ValueError('unreviewed accessory group')
+    category = 'STORE_CATEGORY:SERVER_' + group.replace(' ', '_')
+    if any(cell.get('tag') == category for page in layout['SWAGS'] for row in page for cell in row):
+        raise ValueError('socks category already exists')
+    result, directory = copy.deepcopy(catalog), copy.deepcopy(layout)
+    ids = {item['item_id'] for item in catalog}
+    names = {item['cname'] for item in catalog}
+    tags = [zlib.crc32(tag.encode()) for tag in (
+        'TYPE:STORE', 'PAGE:TKWORLD_PARK_CLOTHING_STORE',
+        'PAGE:CLOSET_PARK_CLOTHING', 'LOOK_CATEGORY:STREET', category)]
+    for name in selected_names:
+        prefix = next((key for key in groups[group] if name.startswith(key)), None)
+        if prefix is None:
+            raise ValueError('accessory name does not match group')
+        slot = groups[group][prefix]
+        if isinstance(slot, tuple):
+            slot = slot[0] if name.endswith('_left') else slot[1] if name.endswith('_right') else ''
+        if (not name.startswith(prefix) or not slot or len(name) > 127
+                or not all(c.isascii() and (c.isalnum() or c == '_') for c in name)):
+            raise ValueError('invalid sock name')
+        matches = [item for item in definitions if item.get('cname') == name]
+        candidates = [item for item in products if item.get('cname') == name]
+        if len(matches) != 1 or len(candidates) != 1:
+            raise ValueError('unique native sock definitions required')
+        definition, product = matches[0], candidates[0]
+        identity = product.get('item_id')
+        if (definition.get('name_crc') != zlib.crc32(name.encode())
+                or definition.get('slot_crc') != zlib.crc32(slot.encode())
+                or type(identity) is not int or not 0 < identity <= 0xffffffff
+                or product.get('embedded_item_id') != identity
+                or product.get('flags') not in ({0x4004, 0x544004} if group == 'LEG SLEEVES' else {0x4004})):
+            raise ValueError('unverified native sock product')
+        if identity in ids or name in names:
+            raise ValueError('sock catalog collision')
+        ids.add(identity); names.add(name)
+        result.append({'_item_id': identity, 'item_id': identity, '_type': 'STORE',
+                       'price': 0, 'cname': name, 'tag_crcs': tags[:]})
+    directory['SWAGS'].insert(0, [[{
+        'cell_size': 'TWO_BY_ONE', 'store_type': 'SWAG_2KCOLLECTION',
+        'description': 'Neighborhood accessories', 'title': group, 'flag': 'NONE',
+        'tag': category, 'logo_guid': logo_guid}]])
+    directory['version'] += 1
+    return result, directory
+
+
 def extend_neighborhood_tops(catalog, layout, definitions, selected_names, products, *,
                              category='STORE_CATEGORY:SERVER_TOPS', title='NEIGHBORHOOD'):
     return extend_neighborhood_clothing(catalog,layout,definitions,selected_names,products,
@@ -161,4 +232,23 @@ def bind_installed_category_images(layout, bindings, installed_assets):
             raise ValueError('installed category thumbnail required')
         cell['logo_guid']=path
     result['version']+=1
+    return result
+
+
+def add_shoe_store_layout(layout):
+    """Reuse the reviewed sneaker brand categories in native FOOTLOCKER pages."""
+    result = copy.deepcopy(layout)
+    if 'FOOTLOCKER' in result:
+        raise ValueError('shoe store layout already exists')
+    tags = ['STORE_CATEGORY:SHOES_NIKE', 'STORE_CATEGORY:SHOES_ADIDAS',
+            'STORE_CATEGORY:SHOES_JORDAN']
+    cells = [c for page in result['SWAGS'] for row in page for c in row]
+    selected = []
+    for tag in tags:
+        matches = [c for c in cells if c['tag'] == tag]
+        if len(matches) != 1:
+            raise ValueError('one reviewed directory per sneaker brand required')
+        selected.append(copy.deepcopy(matches[0]))
+    result['FOOTLOCKER'] = [[selected]]
+    result['version'] += 1
     return result

@@ -56,6 +56,12 @@ def build_download_probe_routing_fixture() -> bytes:
 
 
 def _build_entries(entries) -> bytes:
+    entries = tuple(entries)
+    identifiers = [identifier for identifier, _ in entries]
+    # The native loader removes an existing entry and then dereferences it
+    # when a service ID appears twice. Reject duplicates before sending login.
+    if len(set(identifiers)) != len(identifiers):
+        raise ValueError("duplicate service identifier")
     records = []
     payload = bytearray()
     for service_id, uri in entries:

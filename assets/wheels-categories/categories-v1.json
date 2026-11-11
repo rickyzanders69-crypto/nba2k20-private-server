@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "title": "SKATEBOARD",
+      "file": "skateboard-v1.png",
+      "logo_guid": "store/image/private_wheels_skateboard_v1.png",
+      "sha256": "120f0e388d8571a90802a5f93a4f664a84648eabe6db02694ba785d3351908f0"
+    },
+    {
+      "title": "SCOOTER",
+      "file": "scooter-v1.png",
+      "logo_guid": "store/image/private_wheels_scooter_v1.png",
+      "sha256": "198b0a7f33fc54b6be85c94a16dbd42790c1e96d6dba8342c29481e12d19f6bb"
+    },
+    {
+      "title": "CRUISER",
+      "file": "cruiser-v1.png",
+      "logo_guid": "store/image/private_wheels_cruiser_v1.png",
+      "sha256": "ac7c9e22135c311bed98ee79fb112999d63ee0eb4ca80e4a278c81aa3012820f"
+    },
+    {
+      "title": "BMX BIKE",
+      "file": "bmx-v1.png",
+      "logo_guid": "store/image/private_wheels_bmx_v1.png",
+      "sha256": "92edcc5e1ea0740c30382cab56598d2d419bc6b866b2ce1380c9fb04ea407238"
+    },
+    {
+      "title": "LOW RIDER",
+      "file": "lowrider-v1.png",
+      "logo_guid": "store/image/private_wheels_lowrider_v1.png",
+      "sha256": "d7ddbd3761c218d6f2a3cc32a27f87919c835b494d48554238b813fdd1e4ef88"
+    },
+    {
+      "title": "HOVERBOARD",
+      "file": "hoverboard-v1.png",
+      "logo_guid": "store/image/private_wheels_hoverboard_v1.png",
+      "sha256": "530eac5eab625806554c09303b4ce9e350e58466793607bae07cd8767100216d"
+    }
+  ]
+}

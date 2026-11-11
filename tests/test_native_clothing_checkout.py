@@ -41,6 +41,23 @@ class NativeClothingCheckoutTests(unittest.TestCase):
         self.adapter=NativeClothingCheckout(self.ledger,self.catalog,42)
     def tearDown(self):self.folder.cleanup()
 
+    def test_registry_authorizes_each_career_for_checkout_and_inventory(self):
+        owned={42,43}
+        def verify(identity):
+            if identity not in owned:raise ValueError('unknown owned career identity')
+        adapter=NativeClothingCheckout(self.ledger,self.catalog,verify_career=verify)
+        adapter.purchase(cart(user=43))
+        self.assertEqual(len(owned_items(adapter.owned_response(inventory_request(user=42)))),1)
+        # New registered builds work without rebuilding the adapter.
+        owned.add(44)
+        adapter.purchase(cart(user=44))
+        for identity in (0,45):
+            with self.assertRaises(ValueError):adapter.purchase(cart(user=identity))
+            with self.assertRaises(ValueError):adapter.owned_response(inventory_request(user=identity))
+        self.assertEqual(self.ledger.balance(adapter.account),800)
+        reloaded=NativeClothingCheckout(self.ledger,self.catalog,verify_career=verify)
+        self.assertEqual(len(owned_items(reloaded.owned_response(inventory_request(user=44)))),1)
+
     def test_native_receipt_owned_records_retry_and_reload(self):
         self.assertEqual(owned_items(self.adapter.owned_response(inventory_request())),[])
         response=self.adapter.purchase(cart());raw=gzip.decompress(response)

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "title": "TEAM HOODIES",
+      "file": "nba-team-hoodies-v1.png",
+      "logo_guid": "store/image/private_swags_nba_team_hoodies_v1.png",
+      "sha256": "b89a9a43dfab4aa4e181b9c2969942116a88e2bec6de2003830e5735387cc214",
+      "width": 1774,
+      "height": 887
+    },
+    {
+      "title": "TEAM SHORTS",
+      "file": "nba-team-shorts-v1.png",
+      "logo_guid": "store/image/private_swags_nba_team_shorts_v1.png",
+      "sha256": "adde0f726c29b1a1d27267baf56b41e0d59949ab9005fd0bbdf8382f424cb925",
+      "width": 1774,
+      "height": 887
+    }
+  ]
+}

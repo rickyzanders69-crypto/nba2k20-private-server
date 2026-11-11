@@ -21,6 +21,10 @@ QUERY = 0x952EF509
 SAVE_ID = 0xD5E5F21D
 INCLUDE = 0x6149DF8B
 SWAGS_PAGE = 'PAGE:TKWORLD_PARK_CLOTHING_STORE'
+SHOES_PAGE = 'PAGE:TKWORLD_FOOT_LOCKER'
+NBA_PAGE = 'PAGE:TKWORLD_NBA_STORE'
+TATTOOS_PAGE = 'PAGE:TKWORLD_TATTOO_PARLOR'
+WHEELS_PAGE = 'PAGE:TKWORLD_WHEELZ_STORE'
 
 
 def valid_layout_image(path):
@@ -31,7 +35,12 @@ def valid_layout_image(path):
 
 
 class NativeStoreCatalog:
-    def __init__(self, path):
+    def __init__(self, path, *, page=SWAGS_PAGE, shoe_store=False, nba_store=False, tattoo_store=False, wheels_store=False):
+        if page not in (SWAGS_PAGE, SHOES_PAGE, NBA_PAGE, TATTOOS_PAGE, WHEELS_PAGE):
+            raise ValueError('catalog page not supported')
+        self.page = page
+        if type(shoe_store) is not bool or (shoe_store and page != SWAGS_PAGE):
+            raise ValueError('invalid shoe store configuration')
         path = Path(path)
         with path.open('rb') as source:
             content = source.read(MAX_CATALOG_BYTES + 1)
@@ -72,7 +81,23 @@ class NativeStoreCatalog:
         records += struct.pack('>IIII', 0xA6B5B9F8, 0x36182E83, 0, len(compressed))
         self._response = gzip.compress(records + bytes(16) + compressed, mtime=0)
         self.item_count = len(items)
+        self.tattoo_ids = frozenset(item['item_id'] for item in items if zlib.crc32(TATTOOS_PAGE.encode()) in item['tag_crcs'])
+        self.wheels_ids = frozenset(item['item_id'] for item in items if zlib.crc32(WHEELS_PAGE.encode()) in item['tag_crcs'])
         self.prices = MappingProxyType({item['item_id']: item['price'] for item in items})
+        self._responses = {page: self._response}
+        if type(nba_store) is not bool or type(tattoo_store) is not bool or type(wheels_store) is not bool:
+            raise ValueError('invalid NBA store configuration')
+        for enabled,store_page in ((shoe_store,SHOES_PAGE),(nba_store,NBA_PAGE),(tattoo_store,TATTOOS_PAGE),(wheels_store,WHEELS_PAGE)):
+            if not enabled:continue
+            shoe_tag = zlib.crc32(store_page.encode('ascii'))
+            shoes = [item for item in items if shoe_tag in item['tag_crcs']]
+            if not shoes:
+                raise ValueError('shoe store requires reviewed shoe items')
+            expanded = json.dumps(shoes, separators=(',', ':'), ensure_ascii=True).encode() + b'\0'
+            compressed = zlib.compress(expanded)
+            records = result_records() + qword(0x80592DD9, 1) + qword(0xBF8684DD, len(expanded))
+            records += struct.pack('>IIII', 0xA6B5B9F8, 0x36182E83, 0, len(compressed))
+            self._responses[store_page] = gzip.compress(records + bytes(16) + compressed, mtime=0)
 
     def response(self, request):
         if len(request) > 65536:
@@ -101,7 +126,7 @@ class NativeStoreCatalog:
             page = raw[at:at + query['payload_bytes'] - 2].decode('utf-16be')
         except UnicodeError as error:
             raise ValueError('invalid store query') from error
-        if page != SWAGS_PAGE:
+        if page not in self._responses:
             raise ValueError('catalog page not supported')
         for field, kind, fmt in ((SAVE_ID, 'unsigned-qword', '>Q'),
                                  (INCLUDE, 'boolean-dword', '>I')):
@@ -111,7 +136,7 @@ class NativeStoreCatalog:
             value = struct.unpack_from(fmt, raw, record['offset'] + 8)[0]
             if (field == SAVE_ID and value == 0) or (field == INCLUDE and value != 1):
                 raise ValueError('invalid store request value')
-        return self._response
+        return self._responses[page]
 
 
 class NativeStoreLayout:
@@ -122,14 +147,23 @@ class NativeStoreLayout:
         if len(content) > MAX_CATALOG_BYTES:
             raise ValueError('layout exceeds bound')
         layout = json.loads(content)
-        if not isinstance(layout, dict) or set(layout) != {'version', 'SWAGS'}:
+        if (not isinstance(layout, dict) or not {'version', 'SWAGS'} <= set(layout)
+                or set(layout) - {'version', 'SWAGS', 'FOOTLOCKER', 'NBASTORE', 'TATTOOS', 'WHEELZ'}):
             raise ValueError('unsupported layout roots')
         version = layout['version']
         if type(version) is not int or not 1 <= version <= 0x7FFFFFFF:
             raise ValueError('invalid layout version')
         pages = layout['SWAGS']
+        if 'WHEELZ' in layout:
+            validate_wheels_layout(layout['WHEELZ'])
         if not isinstance(pages, list) or not 1 <= len(pages) <= 16:
             raise ValueError('invalid layout pages')
+        for store_root in ('FOOTLOCKER','NBASTORE','TATTOOS'):
+            if store_root not in layout:continue
+            extra=layout[store_root]
+            if not isinstance(extra,list) or not 1<=len(extra)<=16:
+                raise ValueError('invalid store layout pages')
+            pages=pages+extra
         for rows in pages:
             if not isinstance(rows, list) or not 1 <= len(rows) <= 16:
                 raise ValueError('invalid layout rows')
@@ -145,7 +179,7 @@ class NativeStoreLayout:
                         raise ValueError('invalid layout cell text')
                     if cell['cell_size'] != 'TWO_BY_ONE' or cell['flag'] != 'NONE':
                         raise ValueError('unsupported native layout cell')
-                    if cell['store_type'] not in {'SWAG_PREMIUM_SHIRTS', 'SWAG_PANTS_AND_SHORTS', 'SWAG_2KCOLLECTION'}:
+                    if cell['store_type'] not in {'SWAG_PREMIUM_SHIRTS', 'SWAG_PANTS_AND_SHORTS', 'SWAG_2KCOLLECTION', 'TATTOOS'}:
                         raise ValueError('unsupported layout store type')
                     if not cell['tag'].startswith('STORE_CATEGORY:') or not valid_layout_image(cell['logo_guid']):
                         raise ValueError('invalid layout binding')
@@ -174,3 +208,76 @@ class NativeStoreLayout:
         if set(fields) != {SAVE_ID, 0xF821A709} or fields[SAVE_ID] == 0 or fields[0xF821A709] > 0xFFFFFFFF:
             raise ValueError('invalid layout request values')
         return self._response
+
+
+def validate_wheels_layout(pages):
+    """Keep the native Wheels hierarchy nonempty before client selection."""
+    if not isinstance(pages, list) or not 1 <= len(pages) <= 16:
+        raise ValueError('invalid Wheels pages')
+    def cell(value, depth=0):
+        required = {'cell_size','cell_type','store_type','description','title','flag','tag','logo_guid'}
+        if not isinstance(value, dict) or set(value) not in (required, required | {'children'}):
+            raise ValueError('invalid Wheels cell')
+        if any(not isinstance(value[k], str) or len(value[k]) > 256 or '\0' in value[k] for k in required):
+            raise ValueError('invalid Wheels text')
+        if (value['cell_size'] != 'ONE_BY_ONE' or value['cell_type'] != 'TAG'
+                or value['store_type'] != 'WHEELZ' or value['flag'] != 'NONE'
+                or not value['tag'].startswith(('PAGE:', 'STORE_CATEGORY:'))
+                or not (re.fullmatch(r'[A-Za-z0-9_]+', value['logo_guid']) or valid_layout_image(value['logo_guid']))):
+            raise ValueError('invalid Wheels binding')
+        if 'children' in value:
+            children = value['children']
+            if depth >= 2 or not isinstance(children, list) or not 1 <= len(children) <= 16:
+                raise ValueError('invalid Wheels children')
+            for child in children: cell(child, depth + 1)
+    for rows in pages:
+        if not isinstance(rows, list) or not 1 <= len(rows) <= 16:
+            raise ValueError('invalid Wheels rows')
+        for cells in rows:
+            if not isinstance(cells, list) or not 1 <= len(cells) <= 8:
+                raise ValueError('invalid Wheels cells')
+            for value in cells: cell(value)
+
+
+def validate_wheels_catalog_binding(catalog_path, layout_path):
+    """Do not expose vehicle tabs whose native category has no products."""
+    with Path(catalog_path).open('rb') as source: raw = source.read(MAX_CATALOG_BYTES + 1)
+    with Path(layout_path).open('rb') as source: layout_raw = source.read(MAX_CATALOG_BYTES + 1)
+    if max(len(raw), len(layout_raw)) > MAX_CATALOG_BYTES:
+        raise ValueError('Wheels binding exceeds bound')
+    items = json.loads(raw)
+    pages = json.loads(layout_raw).get('WHEELZ')
+    validate_wheels_layout(pages)
+    page_tag = zlib.crc32(WHEELS_PAGE.encode())
+    wheels = [item for item in items if page_tag in item['tag_crcs']]
+    def check(cell):
+        tag = zlib.crc32(cell['tag'].encode())
+        if not any(tag in item['tag_crcs'] for item in wheels):
+            raise ValueError('empty Wheels category')
+        for child in cell.get('children', []): check(child)
+    for rows in pages:
+        for cells in rows:
+            for cell in cells: check(cell)
+
+
+def validate_tattoo_layout_binding(catalog_path,layout_path):
+    """Reject the missing-active-cell configuration seen in the native crash."""
+    with Path(layout_path).open('rb') as source:layout_raw=source.read(MAX_CATALOG_BYTES+1)
+    with Path(catalog_path).open('rb') as source:catalog_raw=source.read(MAX_CATALOG_BYTES+1)
+    if max(len(layout_raw),len(catalog_raw))>MAX_CATALOG_BYTES:raise ValueError('tattoo binding exceeds bound')
+    layout=json.loads(layout_raw);items=json.loads(catalog_raw)
+    pages=layout.get('TATTOOS')
+    if not isinstance(pages,list) or not pages:raise ValueError('tattoo browsing requires native tattoo layout')
+    page_tag=zlib.crc32(TATTOOS_PAGE.encode())
+    tattoos=[item for item in items if page_tag in item['tag_crcs']]
+    bound=set()
+    for rows in pages:
+        for cells in rows:
+            for cell in cells:
+                if cell['store_type']!='TATTOOS':raise ValueError('invalid tattoo cell type')
+                category=zlib.crc32(cell['tag'].encode())
+                members=[item['item_id'] for item in tattoos if category in item['tag_crcs']]
+                if not members:raise ValueError('empty tattoo category')
+                bound.update(members)
+    if not tattoos or bound!={item['item_id'] for item in tattoos}:
+        raise ValueError('unbound tattoo catalog items')

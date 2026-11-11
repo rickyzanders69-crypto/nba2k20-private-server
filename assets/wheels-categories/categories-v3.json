@@ -1,0 +1,169 @@
+{
+  "version": 3,
+  "categories": [
+    {
+      "title": "SKATEBOARD",
+      "file": "skateboard-v1.png",
+      "logo_guid": "store/image/private_wheels_skateboard_v1.png",
+      "sha256": "120f0e388d8571a90802a5f93a4f664a84648eabe6db02694ba785d3351908f0"
+    },
+    {
+      "title": "SCOOTER",
+      "file": "scooter-v1.png",
+      "logo_guid": "store/image/private_wheels_scooter_v1.png",
+      "sha256": "198b0a7f33fc54b6be85c94a16dbd42790c1e96d6dba8342c29481e12d19f6bb"
+    },
+    {
+      "title": "CRUISER",
+      "file": "cruiser-v1.png",
+      "logo_guid": "store/image/private_wheels_cruiser_v1.png",
+      "sha256": "ac7c9e22135c311bed98ee79fb112999d63ee0eb4ca80e4a278c81aa3012820f"
+    },
+    {
+      "title": "BMX BIKE",
+      "file": "bmx-v1.png",
+      "logo_guid": "store/image/private_wheels_bmx_v1.png",
+      "sha256": "92edcc5e1ea0740c30382cab56598d2d419bc6b866b2ce1380c9fb04ea407238"
+    },
+    {
+      "title": "LOW RIDER",
+      "file": "lowrider-v1.png",
+      "logo_guid": "store/image/private_wheels_lowrider_v1.png",
+      "sha256": "d7ddbd3761c218d6f2a3cc32a27f87919c835b494d48554238b813fdd1e4ef88"
+    },
+    {
+      "title": "HOVERBOARD",
+      "file": "hoverboard-v1.png",
+      "logo_guid": "store/image/private_wheels_hoverboard_v1.png",
+      "sha256": "530eac5eab625806554c09303b4ce9e350e58466793607bae07cd8767100216d"
+    }
+  ],
+  "parts": [
+    {
+      "tag": "STORE_CATEGORY:SKATEBOARD_WHEEL",
+      "file": "skateboard-wheels-v1.png",
+      "logo_guid": "store/image/private_wheels_skateboard_wheels_v1.png",
+      "sha256": "64388c89bde1d37bcc9be2637afd0be2e585bacf5c9eca786f7873e7163485e6"
+    },
+    {
+      "tag": "STORE_CATEGORY:BC_FRAMES",
+      "file": "bike-frames-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_frames_v1.png",
+      "sha256": "32d4d21598bbbe0d80d13234e9eab3e1887a79857cd1c7abd01ae6ea59e3373d"
+    },
+    {
+      "tag": "STORE_CATEGORY:BC_PARTS",
+      "file": "bike-accessories-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_accessories_v1.png",
+      "sha256": "95d621ab9d89e09f959e987be6ddc93e4b91834548891e8ff4074a25355ed797"
+    },
+    {
+      "tag": "STORE_CATEGORY:BC_WHEELS",
+      "file": "bike-wheels-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_wheels_v1.png",
+      "sha256": "148b24628b685f99ca4c3184189f392dc96c08f87a638f5813a990e89f306a28"
+    },
+    {
+      "tag": "STORE_CATEGORY:BC_SEATS",
+      "file": "bike-seats-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_seats_v1.png",
+      "sha256": "e142a284d637eef42e46df51dec06f8054f9ca3eaa86b2599d3a581614fdcff7"
+    },
+    {
+      "tag": "STORE_CATEGORY:BC_HANDLE_BARS",
+      "file": "handlebars-v1.png",
+      "logo_guid": "store/image/private_wheels_handlebars_v1.png",
+      "sha256": "b8320a6e850fa67837eb23c3f3d739921d71174e362c61ddd4bae3206defbc05"
+    },
+    {
+      "tag": "STORE_CATEGORY:BC_ACCESSORIES",
+      "file": "bike-accessories-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_accessories_v1.png",
+      "sha256": "95d621ab9d89e09f959e987be6ddc93e4b91834548891e8ff4074a25355ed797"
+    },
+    {
+      "tag": "STORE_CATEGORY:BMX_FRAMES",
+      "file": "bike-frames-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_frames_v1.png",
+      "sha256": "32d4d21598bbbe0d80d13234e9eab3e1887a79857cd1c7abd01ae6ea59e3373d"
+    },
+    {
+      "tag": "STORE_CATEGORY:BMX_PARTS",
+      "file": "bike-accessories-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_accessories_v1.png",
+      "sha256": "95d621ab9d89e09f959e987be6ddc93e4b91834548891e8ff4074a25355ed797"
+    },
+    {
+      "tag": "STORE_CATEGORY:BMX_WHEELS",
+      "file": "bike-wheels-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_wheels_v1.png",
+      "sha256": "148b24628b685f99ca4c3184189f392dc96c08f87a638f5813a990e89f306a28"
+    },
+    {
+      "tag": "STORE_CATEGORY:BMX_SEATS",
+      "file": "bike-seats-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_seats_v1.png",
+      "sha256": "e142a284d637eef42e46df51dec06f8054f9ca3eaa86b2599d3a581614fdcff7"
+    },
+    {
+      "tag": "STORE_CATEGORY:BMX_HANDLE_BARS",
+      "file": "handlebars-v1.png",
+      "logo_guid": "store/image/private_wheels_handlebars_v1.png",
+      "sha256": "b8320a6e850fa67837eb23c3f3d739921d71174e362c61ddd4bae3206defbc05"
+    },
+    {
+      "tag": "STORE_CATEGORY:BMX_ACCESSORIES",
+      "file": "bike-accessories-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_accessories_v1.png",
+      "sha256": "95d621ab9d89e09f959e987be6ddc93e4b91834548891e8ff4074a25355ed797"
+    },
+    {
+      "tag": "STORE_CATEGORY:LR_FRAMES",
+      "file": "bike-frames-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_frames_v1.png",
+      "sha256": "32d4d21598bbbe0d80d13234e9eab3e1887a79857cd1c7abd01ae6ea59e3373d"
+    },
+    {
+      "tag": "STORE_CATEGORY:LR_PARTS",
+      "file": "bike-accessories-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_accessories_v1.png",
+      "sha256": "95d621ab9d89e09f959e987be6ddc93e4b91834548891e8ff4074a25355ed797"
+    },
+    {
+      "tag": "STORE_CATEGORY:LR_WHEELS",
+      "file": "bike-wheels-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_wheels_v1.png",
+      "sha256": "148b24628b685f99ca4c3184189f392dc96c08f87a638f5813a990e89f306a28"
+    },
+    {
+      "tag": "STORE_CATEGORY:LR_SEATS",
+      "file": "bike-seats-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_seats_v1.png",
+      "sha256": "e142a284d637eef42e46df51dec06f8054f9ca3eaa86b2599d3a581614fdcff7"
+    },
+    {
+      "tag": "STORE_CATEGORY:LR_HANDLE_BARS",
+      "file": "handlebars-v1.png",
+      "logo_guid": "store/image/private_wheels_handlebars_v1.png",
+      "sha256": "b8320a6e850fa67837eb23c3f3d739921d71174e362c61ddd4bae3206defbc05"
+    },
+    {
+      "tag": "STORE_CATEGORY:LR_FENDERS",
+      "file": "bike-fenders-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_fenders_v1.png",
+      "sha256": "af061c496ebacdae7e27332724a6d1734920897673a47717e4e00e162ab2a3c3"
+    },
+    {
+      "tag": "STORE_CATEGORY:LR_FORKS",
+      "file": "bike-forks-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_forks_v1.png",
+      "sha256": "2677c807d8dd7ee8f60c542ef95a3ba89ddd451d406845ca25fac302231465cb"
+    },
+    {
+      "tag": "STORE_CATEGORY:LR_ACCESSORIES",
+      "file": "bike-accessories-v1.png",
+      "logo_guid": "store/image/private_wheels_bike_accessories_v1.png",
+      "sha256": "95d621ab9d89e09f959e987be6ddc93e4b91834548891e8ff4074a25355ed797"
+    }
+  ]
+}

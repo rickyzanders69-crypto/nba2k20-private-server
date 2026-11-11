@@ -25,6 +25,38 @@ def request(account=42):
 
 
 class NativeStoreLayoutTests(unittest.TestCase):
+    def test_native_footlocker_root_is_serialized_and_validated(self):
+        value = layout()
+        value['FOOTLOCKER'] = layout()['SWAGS']
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'layout.json'
+            path.write_text(json.dumps(value))
+            response = NativeStoreLayout(path).response(request())
+            raw = gzip.decompress(response)
+            record = next(r for r in inspect_response_fixture(response)['records']
+                          if r['field_id'] == 'e1e79306')
+            at = record['payload_offset']
+            self.assertEqual(json.loads(zlib.decompress(raw[at:at+record['payload_bytes']])[:-1]), value)
+            for bad in ([], 'invalid', [[[{'title': 'invalid'}]]]):
+                value['FOOTLOCKER'] = bad
+                path.write_text(json.dumps(value))
+                with self.assertRaises(ValueError):
+                    NativeStoreLayout(path)
+
+    def test_native_nbastore_root_and_reject_wrong_alias(self):
+        value=layout();value['NBASTORE']=layout()['SWAGS']
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'layout.json';path.write_text(json.dumps(value))
+            content=NativeStoreLayout(path)
+            raw=gzip.decompress(content.response(request()))
+            record=next(r for r in inspect_response_fixture(content.response(request()))['records']
+                        if r['field_id']=='e1e79306')
+            at=record['payload_offset']
+            self.assertIn('NBASTORE',json.loads(zlib.decompress(raw[at:at+record['payload_bytes']])[:-1]))
+            self.assertEqual(content.page_count,2)
+            value['NBA_STORE']=value.pop('NBASTORE');path.write_text(json.dumps(value))
+            with self.assertRaises(ValueError):NativeStoreLayout(path)
+
     def test_layout_compressed_contract_and_strict_request(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'layout.json';path.write_text(json.dumps(layout()))

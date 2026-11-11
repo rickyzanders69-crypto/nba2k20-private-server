@@ -78,6 +78,36 @@ class NativeCheckoutTests(unittest.TestCase):
         self.limits.write_text(json.dumps(data))
         with self.assertRaises(ValueError):NativeAttributeCheckout(self.ledger,self.registry,self.limits)
 
+    def test_switching_careers_preserves_separate_caps_levels_and_retry_receipts(self):
+        second = LocalCareerRegistration(self.root/'registry.sqlite3', 'second-build')
+        request = request_build(1).replace(qword(0xBDFE4551, 6), qword(0xBDFE4551, 2))
+        second_id = response_id(second.register(request))
+        digest, caps = second.attribute_caps(second_id)
+        second_limits = self.root/'second.json'
+        second_limits.write_text(json.dumps({'career_id': second_id, 'registration_digest': digest,
+            'attributes': {str(name): {'level': 0, 'cap': cap, 'upgradeable': name >= 6}
+                           for name, cap in caps.items()}}))
+        paths = [self.limits, second_limits]
+        adapter = NativeAttributeCheckout(self.ledger, self.registry, self.limits)
+        adapter.add_verified_career(json.loads(second_limits.read_text()), self.registry)
+        first_order = checkout(self.career_id, [(6, 0, 3)])
+        second_order = checkout(second_id, [(6, 0, 2)])
+        adapter.purchase(first_order)
+        with self.assertRaises(ValueError):
+            adapter.purchase(checkout(second_id, [(6, 0, 3)]))
+        adapter.purchase(second_order)
+        adapter.add_verified_career(json.loads(second_limits.read_text()), self.registry)
+        self.assertEqual(adapter.store.levels(account=ACCOUNT,career=str(second_id))[6],2)
+        self.assertEqual(self.ledger.balance(ACCOUNT), 99500)
+        reopened = NativeAttributeCheckout(self.ledger, second, paths)
+        reopened.purchase(second_order)
+        reopened.purchase(first_order)
+        self.assertEqual(self.ledger.balance(ACCOUNT), 99500)
+        self.assertEqual(reopened.store.levels(account=ACCOUNT, career=str(self.career_id))[6], 3)
+        self.assertEqual(reopened.store.levels(account=ACCOUNT, career=str(second_id))[6], 2)
+        with self.assertRaisesRegex(ValueError, 'duplicate verified career'):
+            NativeAttributeCheckout(self.ledger, self.registry, [self.limits, self.limits])
+
     def test_opt_in_http_checkout_and_rejected_orders(self):
         server=ResearchServer(0,profile_store=self.root/'profile',session_update=True,
             reward_ledger=self.root/'vc.sqlite3',vc_probe=True,attribute_prices=True,

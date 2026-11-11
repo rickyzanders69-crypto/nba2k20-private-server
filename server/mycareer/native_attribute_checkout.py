@@ -1,4 +1,4 @@
-"""Opt-in single-career native checkout using operator-verified cap data."""
+"""Opt-in native checkout using separate operator-verified career contracts."""
 import binascii
 import gzip
 import json
@@ -61,12 +61,28 @@ def parse_checkout(request):
 
 class NativeAttributeCheckout:
     def __init__(self,ledger,registry,verified_limits):
-        raw=Path(verified_limits).read_bytes()
-        if len(raw)>16384:raise ValueError('verified limits exceed bound')
-        limits=json.loads(raw)
-        self.career_id=limits['career_id']
-        if type(self.career_id) is not int:raise ValueError('invalid verified career')
-        digest,caps=registry.attribute_caps(self.career_id)
+        paths = list(verified_limits) if isinstance(verified_limits, (list, tuple)) else [verified_limits]
+        if not 1 <= len(paths) <= 64:
+            raise ValueError('expected 1 to 64 verified careers')
+        seeds = {}
+        for path in paths:
+            raw=Path(path).read_bytes()
+            if len(raw)>16384:raise ValueError('verified limits exceed bound')
+            limits=json.loads(raw)
+            career_id,seed=self._validated_seed(limits,registry)
+            if career_id in seeds:
+                raise ValueError('duplicate verified career')
+            seeds[career_id] = seed
+        self.career_ids = frozenset(seeds)
+        self.store = AttributePurchases(ledger)
+        for career_id, seed in seeds.items():
+            self.store.initialize_verified_career(account=ACCOUNT, career=str(career_id), attributes=seed)
+
+    @staticmethod
+    def _validated_seed(limits,registry):
+        career_id=limits['career_id']
+        if type(career_id) is not int:raise ValueError('invalid verified career')
+        digest,caps=registry.attribute_caps(career_id)
         if limits.get('registration_digest')!=digest:raise ValueError('verified limits belong to another build')
         attributes=limits['attributes']
         if not isinstance(attributes,dict) or set(attributes)!={str(name) for name in caps}:
@@ -79,12 +95,16 @@ class NativeAttributeCheckout:
             if type(entry.get('upgradeable')) is not bool:raise ValueError('missing verified attribute kind')
             if entry['upgradeable']:seed[name]=(0,cap)
         if len(seed)!=19:raise ValueError('expected 19 core upgrade attributes')
-        self.store=AttributePurchases(ledger)
-        self.store.initialize_verified_career(account=ACCOUNT,career=str(self.career_id),attributes=seed)
+        return career_id,seed
+
+    def add_verified_career(self,limits,registry):
+        career_id,seed=self._validated_seed(limits,registry)
+        self.store.initialize_verified_career(account=ACCOUNT,career=str(career_id),attributes=seed)
+        self.career_ids=self.career_ids | {career_id}
 
     def purchase(self,request):
         career_id,changes=parse_checkout(request)
-        if career_id!=self.career_id:raise ValueError('checkout career is not verified')
+        if career_id not in self.career_ids:raise ValueError('checkout career is not verified')
         result=self.store.purchase(account=ACCOUNT,career=str(career_id),changes=changes)
         records=[result_records(),qword(0x93B1E1E4,result['balance_vc'])]
         for name,previous,target in result['changes']:
@@ -101,6 +121,6 @@ class NativeAttributeCheckout:
             if field==0x68B693B2:names.append(struct.unpack_from('>I',raw,offset+8)[0])
             elif field==0x6DBE0EA3:levels.append(struct.unpack_from('>Q',raw,offset+8)[0])
             elif field==SAVE_ID:careers.append(struct.unpack_from('>Q',raw,offset+8)[0])
-        return (careers==[self.career_id] and len(names)==len(levels)==19 and
+        return (len(careers)==1 and careers[0] in self.career_ids and len(names)==len(levels)==19 and
                 len(set(names))==19 and dict(zip(names,levels))==
-                self.store.levels(account=ACCOUNT,career=str(self.career_id)))
+                self.store.levels(account=ACCOUNT,career=str(careers[0])))

@@ -1,8 +1,19 @@
 # Inventory and progress — October 5, 2026
 
-**Latest handoff:** [October 25 break checkpoint](checkpoint-2026-10-25.md).
-The sections below retain the earlier historical inventory; they are not the
-current implementation status.
+## November 11, 2026 checkpoint
+
+- [MyPLAYER progression](full-player-potential.md) records the shared build
+  tuning, attribute and badge support, and the live save/reload results.
+- [Neighborhood stores](neighborhood-stores.md) records catalog, artwork,
+  checkout and persistence work for apparel, shoes, tattoos and rides.
+- The outdoor Buy Boost stand now completes checkout in the PC client. The
+  server-side tests cover all twelve products in a mixed cart and stock
+  persistence. Client reload and game consumption are still pending.
+- The local suite passed 301 tests. This checkpoint covers the loopback
+  environment. Community multiplayer remains unverified.
+
+The [October 25 checkpoint](checkpoint-2026-10-25.md) and the sections below
+record earlier milestones.
 
 ## Confirmed from the local project
 

@@ -331,3 +331,310 @@ The user confirms v53 sneakers display and purchase succeeds. Health records one
 User confirms organized sneaker sections look good and sneaker equipment works, then requests every category picture be fixed. Existing layout logo_guid values reference store/image/image_store_directory assets not present in the installed manifest. Native clothing product thumbnails use installed store/thumbnails/*.iff resources; sneaker product metadata supplies shoes/win64/thumbnail/*.guid.iff paths, found under the manifest's cdn/store/ namespace. Private v8 assigns an installed representative item thumbnail to all 12 directory cells (including Nike, Adidas, Jordan, all clothing sections and formal categories), preserving category tags and catalog/ownership IDs. This is a pending native directory-image compatibility test; manifest existence alone does not prove logo_guid accepts those thumbnail resources.
 
 The layout validator now accepts narrowly scoped canonical local clothing/shoe thumbnail paths as well as legacy store/image paths, rejecting traversal, remote URLs, unsupported extensions and nested arbitrary paths. A reusable binder requires complete category coverage and installation membership without mutating the original layout. All 230 tests pass. Fresh save/settings and integrity-checked ledger backups at captures/backups/20261030-220042 precede v55 restart to clear the failed image cache. No generated or proprietary art is committed.
+
+### Category artwork test failed; native loader isolated (2026-10-30)
+
+The v55 screenshot still shows placeholders for every category. Read-only inspection confirmed all 12 replacement logo strings reached the native directory nodes, so stale layout data is not the explanation. The game later exited; the harness recorded GAME_EXITED and CLEANUP_PROCESS_EXITED with memory writes skipped. No purchases occurred in this test.
+
+Further read-only research isolated the actual category artwork consumer: the directory view records use a 0x318-byte stride, with logo text at +0x288. The callback at RVA 0x1313449 selects that logo (global view base plus the logo offset), prepends CONTENT: when absent, converts the path through the native resolver with mode 1, and requests it from UnifiedTextureManager_GetTexture (RVA 0x1065830, request kind 2). Working product thumbnails instead use the online-store resource lookup; sneaker thumbnails additionally use cdn/store/ and resolver mode 2. Thus assigning a manifest-listed item thumbnail is insufficient evidence of category compatibility. The required category texture/container path is still unresolved; no additional live retry or successful artwork claim is justified. Native research files remain private and ignored; no proprietary artwork or account data is committed.
+
+### Custom PNG artwork verified; styled set installed (2026-11-01)
+
+The user confirmed v56's original loose PNG displays in the NIKE SNEAKERS directory tile, with a screenshot showing the image replacing the red placeholder. The working binding is store/image/private_swags_sneakers_v1.png, backed by a loose file under the installed game root. This is the confirmed category-image path; installed product-thumbnail IFF paths failed in v55. Note that native string-resolver modes 1/2 indicate string encoding conversion, not independently verified asset namespaces.
+
+At the user's request for more style, built-in image generation produced 12 original v2 category banners. The shared art direction uses charcoal court/concrete textures, angled product compositions, colored rim lighting and streaks, and a quiet light upper-left area for native black category labels. Sports categories use orange/blue/red/teal/violet accents; formalwear uses gold. Assets, exact prompts and a SHA-256 manifest are in assets/store-categories. No proprietary game artwork is included.
+
+The installer validates complete title coverage, original PNG signatures and hashes, confines writes to store/image, and refuses to overwrite different installed art or an existing output layout. All 12 v2 files are installed; private layout v10 binds them and passes NativeStoreLayout validation. The game was closed during installation. The complete styled set still needs live visual verification on the next backed-up server launch. No gameplay, catalog identity, prices, ownership or save content was changed by the artwork installation.
+
+The user clarified that only category pictures should be applied. v57 is running with the full v10 artwork layout, after fresh verified 14-file and SQLite backups under captures/backups/20261101-164609. All 12 installed PNG hashes and title bindings match the artwork manifest; comparison with v9 confirms every field except logo_guid and the layout version remains unchanged. The four store-layout checks pass. Listener readiness is confirmed; live full-set browsing remains pending user entry into Swags.
+
+### Separate 2K Shoes catalog prepared (2026-11-01)
+
+The user entered 2K Shoes and received the native no-items message. The current catalog adapter only accepted the Swags page. Added explicit support for the native PAGE:TKWORLD_FOOT_LOCKER page, disabled by default and enabled through shoe_store/--shoe-store. The shoe page is filtered to its explicit native page tag; unsupported pages still fail and the default Swags behavior is unchanged. Shared catalog prices and item IDs preserve existing ownership and checkout validation.
+
+Private v8 retains all 171 catalog entries. Exactly seven previously verified sneaker colorways match native equipment kind 1 / shoe-category bits A000 and already carry the native shoe-store page tag; no product identities, prices or ownership data were invented or changed. Tests cover explicit shoe-only configuration, page isolation, filtered contents, missing tagged products, unknown pages and unchanged shared prices. All 232 tests pass. Native shoe-store rendering, selection, purchase and reload remain unverified; the next step is a backed-up live switch after the user's normal main-menu return.
+
+### Native shoe-directory root identified (2026-11-01)
+
+v58 removed the no-items error but left Page 1 of 0. Read-only inspection of the native layout parser at RVA 0x4A0810 found its nine root-name CRCs; FOOTLOCKER matches native store index 2 (SWAGS is index 1). The existing response only defined SWAGS. The layout validator now permits the explicit FOOTLOCKER root and applies the same bounded cell validation. The builder copies the three reviewed sneaker-brand cells, including tags and working PNG paths, into FOOTLOCKER without changing Swags or item identities. Tests cover root serialization, malformed shoe pages, source immutability, complete unique brand coverage and duplicate root rejection. All 234 tests pass.
+
+Fresh 14-file and integrity-checked ledger backups under captures/backups/20261101-172149 precede v59, using catalog v8 and layout v11. v58 URL/cache restoration verified before the clean restart. Native shoe-directory rendering and selection remain pending live verification.
+
+### Socks candidate prepared (2026-11-04)
+
+The user confirmed that the separate 2K Shoes catalog displays its brand sections,
+that sneakers equip, and that the equipped sneakers survive career reload.
+Checkout specifically initiated from 2K Shoes has not been separately verified.
+
+The next private Swags candidate adds eight registered ordinary sock products.
+The builder checks unique native product identity, the SOCKS definition slot,
+and the measured ordinary product flags (0x4004). Event variants are excluded.
+It does not borrow top or shoe eligibility tags. The generic collection directory
+and explicit park/street tags are experimental until native browsing confirms them.
+A matching loose PNG category banner is installed; the existing shoe directory is
+preserved. Purchase, equipping and reload persistence still require live testing.
+
+The focused catalog-builder tests passed. The full suite ran 235 tests with one
+Windows connection-aborted error in the profile server tests; the complete affected
+16-test module passed immediately on retry. Fresh save/settings and ledger backups
+were verified before starting the v60 listener. No sock ownership was pre-granted.
+
+### Socks verified; thumbnail and accessory test prepared (2026-11-04)
+
+The user confirmed sock browsing, purchase, equipping in Neighborhood and retention
+across normal career reload. Three registered sock products lacked installed item
+thumbnail files. Two missing checker thumbnails now have loose local aliases to
+installed matching-color checker scrunch thumbnails (the pose differs slightly).
+The missing 2KTV arrow sock has generated UI artwork encoded as a BC3 texture in a
+new loose IFF. These files need native loading verification; no packed archives or
+native product definitions were modified. The installer refuses existing differing
+files and mounted-target replacement, and bounds reads to the local manifest.
+
+The candidate adds six headbands and eight arm sleeves. Each selected item has a
+unique registered native product, flags 0x4004, verified HEAD/ARM_LEFT/ARM_RIGHT
+slot and installed thumbnail. Separate categories reuse the sock-tested park/street
+catalog tags. Native eligibility/equipping is still unverified for these groups.
+Category artwork matches headbands and arm sleeves. All 236 tests passed before
+the backed-up v61 switch. Existing ownership and prices are preserved.
+
+### Accessory persistence confirmed; checker aliases failed (2026-11-04)
+
+The user confirmed headband and arm-sleeve purchase/equipping and persistence after
+career reload. Their category banners and all selected item thumbnails display.
+The generated 2KTV sock thumbnail also displays. The two copied checker-scrunch
+IFF aliases remain blank, so their repair is unfinished. Generated black and white
+checker sock artwork is now packaged using the same plain ZIP/BC3 texture format
+that the client successfully loaded for the 2KTV sock. A focused regression checks
+DDS/header/metadata agreement and deterministic packaging. The repair function
+accepts only the known old aliases or the new content and backs up both old files.
+Awaiting normal main-menu return before installation and cache-clearing restart.
+
+The two generated checker thumbnails were installed with the prior aliases backed
+up after verified save/settings and ledger backups. The v61 listener restored both
+routing pointers normally. The v62 restart uses the same catalog and accessory
+products; only the two loose checker thumbnail files changed. Live visual
+confirmation remains pending.
+
+### Checker pictures confirmed; wrist/leg candidate prepared (2026-11-04)
+
+The user's screenshot confirms all eight sock item pictures now load, including
+both custom checker thumbnails and the 2KTV arrow thumbnail. Headbands and arm
+sleeves already passed the user's purchase/equip/reload checks.
+
+The next candidate adds four ordinary short wristbands (black/white, left/right)
+and six solid Park After Dark leg sleeves (blue/white/green, left/right). Native
+leg equipment names contain the installed `leglseeve` spelling; it is retained.
+Slots are verified as WRIST_LEFT/WRIST_RIGHT and LEG_LEFT/LEG_RIGHT. Only the leg
+sleeve group permits the measured 0x544004 event flags; other groups retain the
+0x4004-only gate. Native leg eligibility is still a live-test question.
+
+Wristband product thumbnails are absent from the installation, so four loose IFFs
+are staged from two generated color-matching images using the verified BC3 format.
+Leg item thumbnails exist in the manifest. Both categories have matching generated
+banners. Thirteen focused builder/texture tests pass, including wrong-slot rejection
+and checks that event flags cannot leak into the other accessory groups. The
+candidate has 203 items and 13 Swags pages. Installation awaits main-menu return.
+
+The ten wrist/leg items and six supporting picture files were installed after the
+user returned to the main menu. Fourteen save/settings files and the ledger were
+backed up and verified. The previous listener restored routing normally. The v63
+catalog switch is ready for the initial browsing test; purchase, visible equip and
+persistence for these new groups are not yet confirmed.
+
+### NBA Store request identification (2026-11-06)
+User entered NBA Store from current career; native No items message. v74 health
+confirmed one catalog request with valid three-field shape but zero successful
+catalog responses, plus one successful layout response. Current catalog supports
+Swags/Footlocker only; NBA query not retained. Existing private installed NBA
+product export has 2,895 named products, including 315 ordinary 0x4004 entries;
+not all jerseys are ordinary permanent products. No eligibility flags broadened.
+Fresh backup 20261106-031449 (16 verified save/settings files and both ledgers)
+precedes v75 bounded private catalog-request capture. v74 restored URL/cache.
+Await NBA Store entry to identify exact page; no purchase test yet.
+
+v75 captured PAGE:TKWORLD_NBA_STORE exactly. Catalog supports this page as an
+explicit opt-in, filtering only tagged NBA products. Initial private candidate
+adds 30 ordinary team hoodies and 30 team shorts with unique installed product
+IDs, matching embedded IDs, 0x4004 permanent flags and verified TOP/BOTTOMS slots.
+No jersey flags generalized. NBA_STORE layout root is a candidate, not yet
+native-verified; separate team categories use installed item thumbnails.
+257 tests pass including opt-in NBA response filtering. Fresh save/settings and
+both database backups 20261106-032625 precede v76. v75 restored routing cleanly.
+Live browsing is next; purchases/ownership/equipping/reload remain unverified.
+
+Paused at user request after v76 NBA Store screenshot: no error, Page 1 of 0.
+Catalog page support removed initial error; candidate NBA_STORE layout root is
+not verified and no categories displayed. Before another live test, read native
+layout root CRC array at RVA 0x21fd440 (9 entries); existing helper
+captures/shoe-layout-roots-20261101.local.py compares candidate roots and scans
+installed strings. First resumed read failed with OSError 299, so recheck current
+process/base before reading; no game changes made by that read. v76 stop marker
+issued at pause. No purchases requested or tested for NBA Store.
+
+Resumed: native root CRC table RVA 0x21fd440 verifies NBASTORE at index 0,
+CRC 8084dff5; NBA_STORE candidate was wrong. Catalog query remains correctly
+PAGE:TKWORLD_NBA_STORE. Layout validator/builder/private v2 directory now use
+NBASTORE, with regression rejecting old alias. 258 tests pass. Fresh verified
+backup 20261106-131047 and both database backups precede v77. Game was freshly
+opened, PID 7084/base7FF611400000. Await live NBA category browsing; no purchase
+or ownership result claimed.
+
+NBA browsing confirmed live v77: both team categories open; hoodie Add to cart,
+shorts blocked by Rookie Three; category thumbnails show placeholders.
+User requested variations of existing artwork. Built-in ImageGen created
+assets/store-categories/nba-team-hoodies-v1.png and nba-team-shorts-v1.png,
+with manifest nba-team-v1.json; installer accepts explicit NBASTORE root.
+Not installed yet; waiting normal main-menu return and backup.
+Read-only product comparison: thirty plaid hoodies have packed dword +1F0=0,
+thirty team-logo shorts +1F0=0x18000000. Native code at RVA4A7BC9 loads +1F0,
+shifts27 and compares against player byte+1A3; this yields shorts minimum3.
+No process/product/tuning changes made for reputation. Need supported product
+metadata override/source before implementing universal restriction policy;
+changing catalog price or hiding padlock would not remove it. Existing constraint
+against executable/process patching retained. Shorts unlock/purchase unverified.
+
+Installed two revised NBA team banners from workspace assets after backup
+20261106-132806 (16 verified files and both databases). Native catalog/layout
+focused checks pass (13). NBASTORE directory v3 references new PNG paths; v77
+restored URL/cache cleanly. v78 is artwork-only: no reputation override applied.
+Await banner display verification. Reputation minimum packed-field path remains
+known, but supported server product-definition override is not yet recovered.
+
+User explicitly authorized max Park rank on their profile for store testing.
+Read-only native rank enum sequence at RVA28BF2B8 begins PROSPECT, AMATEUR
+BRONZE/SILVER/GOLD, PRO..., ALLSTAR..., SUPERSTAR..., ELITE..., LEGEND at ordinal16
+(table window LEGEND RVA28BF2F8). Store rank source follows global59DB2A0 ->+18
+->+D8 ->byte1A3, measured ordinal0 before main-menu return. No grant applied.
+Profile backup20261106-134235 verified (16 files). v78 stop/restoration verified.
+Next: identify native saved-profile rank transport/serialization, implement and
+validate backed-up per-account Legend16 grant. Do not claim current rank changed,
+and do not confuse byte1A3 of returned profile object with unrelated parser
+struct fields at offset1A0. Server has no rank grant adapter yet.
+
+User further authorized applying what is needed for profile-rank test. Attempted
+one-byte live loaded-profile Legend grant with executable hash/getter signature
+and enum guards. Main-menu profile object was unavailable; read failed before
+backup/grant write, so rank unchanged and no live grant record created. No code,
+product flags or online flags patched. Live temporary rank grant is now explicitly
+communicated separately from persistent rank transport (still unfinished).
+Fresh saves/database backup20261106-134857 precedes v79 restart; next action load
+career then re-resolve guarded rank object before any write. Require readback and
+store behavior verification; do not claim persistent rank changed.
+
+Live Legend grant applied at explicit user request after career loaded under
+v79. Supported executable SHA/getter signature and 17-rank enum verified;
+prospect0 -> Legend16 changes only loaded profile byte+1A3. Private prewrite
+record captures previous value and pointer; immediate readback verified16.
+No executable/product/online flags modified. Persistence through restart is not
+claimed; native store eligibility and purchase still need live verification.
+
+2026-11-06: Store checkout and inventory now resolve careers through the configured
+owner registry rather than the old single test-save ID. 259 checks passed.
+User requested persistent max MyREP for their profile. Added strict owner-scoped
+rank policy and guarded supported-build loaded-profile adapter. Private v81 host
+loads captures/park-rank-policy.local.json and reapplies Legend (16) after native
+profile loads, including career switches. Verified save backup 20261106-141657.
+This is a durable server policy plus local host adapter, NOT a recovered native
+rank-save protocol. It requires the v81 host; it does not alter executable bytes,
+product restrictions, or unrelated profiles. Public authentication remains absent.
+Live store eligibility and reconnect verification pending user test.
+
+2026-11-06 NBA Store expansion prepared: 7 installed classic-player jerseys
+(flags 0x404004), 22 installed team slogan shirts, 30 installed team beanies.
+New builder validates embedded IDs, unique definitions, TOP/HEAD slots, flags,
+name CRCs and image paths, preserving prior catalog and ownership IDs. Prices
+remain 0 VC as in the preceding catalog. Native parser accepted v2 catalog and
+v4 layout. Dedicated generated jersey/beanie banners installed; existing shirt
+banner reused. Live activation and purchase/equip/reload checks pending.
+
+2026-11-06 live expansion result: user confirmed NBA apparel purchase, equip and
+reload persistence. Doc's Barber Shop already worked per user; do not repeat it.
+Next shop: The Paint tattoo shop. Entry succeeds but reports no items. Private
+v84 request fixture 1 decodes to PAGE:TKWORLD_TATTOO_PARLOR (fixture0 NBA page).
+Read-only installed root table confirms TATTOOS at index6, CRC f94ba394.
+Existing permanent clothing registry scan finds tattoo-themed clothes plus
+Remove Tattoo (flags10012), not a verified tattoo design catalog. Do not populate
+tattoo menu with these clothing IDs. Native strings confirm separate placement
+purchase callback, transaction helper, CUSTOMTATTOOMANAGERDATA and UserDataTattoos.
+Tattoo catalog/schema/placement persistence remain unimplemented. User asked to
+return to main menu while preparing support; no unchanged retry needed.
+
+Tattoo browsing test v85 prepared 2026-11-06. Loaded registry export identified
+689 design records with flags10000. Thumbnail asset stems have CRCs equal to
+both registry key and embedded item ID. Native price pairs at1e8/1ec agree
+(1000..8000 VC); builder preserves those prices. Catalog opt-in recognizes the
+captured tattoo page. Clothing checkout explicitly excludes all tattoo-tagged
+IDs, including forged clothing-type attempts. Two focused tests cover identities,
+opt-in and mutation denial; full265 checks pass. No tattoo placement/checkout or
+layout-root adapter enabled yet. v85 browsing test uses existing layout, so its
+result will distinguish catalog acceptance from remaining native tattoo layout.
+Fresh backup20261106-185019, game reopened at user request. Live result pending.
+
+v85 live tattoo browsing crashed after tattoo catalog delivery (one catalog,
+two inventory and one layout responses, zero checkouts). World movement had
+114 accepted updates and no rejected messages. Game CrashReport.txt and .dmp
+were backed up in20261106-185704. Native report c0000005, first frame0131fc80,
+tattoo menu frame00798650. No causal claim beyond tattoo path established.
+Experimental tattoo catalog disabled in v86; reopened last working NBA/Swags/
+shoe catalog with Legend adapter. Do not repeat v85. Need inspect native tattoo
+menu assumptions (layout/type/definition resolution) against crash stack first.
+
+Tattoo browsing follow-up (2026-11-06): the crash report and read-only inspection identified a null category cell in the native tattoo menu. The corrected layout supplies the native TATTOOS root and store type (55), with a matching nonempty catalog category. Startup now rejects missing or unbound tattoo layouts. All 266 tests pass. Backups verified at captures/backups/20261106-193807; v87 live browsing test enabled. Tattoo purchase and placement remain disabled pending validation.
+
+Rank unlock follow-up (2026-11-06): native tattoo placement calls the shared reward getter at RVA1152900 for reward IDs64,65,66, rather than comparing the displayed rank. The native rank reward calculator reads 70 packed grant/revoke thresholds (16-byte stride at RVA6644DF4); these three require ordinal10. A shared evaluator now handles all rank-derived entries, preserves unrelated rewards, and supports lower-rank denial and revoke thresholds. A guarded loaded-state adapter checks the getter signature, reads current native thresholds, and synchronizes only derived flags. Four focused tests pass; v88 is prepared but not yet enabled. This remains a local research-host adapter; public multiplayer authentication and native rank transport are not implemented. Tattoo purchase/placement persistence is not yet verified.
+
+The v88 live attempt reached tattoo placement and submitted a 1000-VC cart. Server health confirms zero successful checkouts, rejected as unknown or duplicate clothing item; inventory rejected an unsupported filter. Tattoo IDs intentionally remain excluded from permanent clothing checkout. The next private bounded capture will decode tattoo cart/placement semantics before enabling debits or ownership.
+
+User paused v89 tattoo checkout capture. Listener stopped; resume by inspecting any captured tattoo-checkout-v89-20261106.local.bin before requesting another attempt. Latest verified backup: captures/backups/20261106-211522. No tattoo purchase success has been verified.
+
+2026-11-07: v90 captured a 160-byte tattoo cart containing a reviewed tattoo ID, STORE item type, savebound=false, quantity1, price1000; placement coordinates are absent. Native purchase callback at RVA796F60 consumes item/instance pairs and assigns instance IDs to local tattoo slots. v91 captures bounded inventory requests to identify the separate filter before enabling tattoo ownership/checkout. Backup captures/backups/20261107-055550 verified. Tattoo purchases remain disabled.
+
+2026-11-07 v91: captured inventory filters TYPE:STORE and CATEGORY:FIREWORK. The latter is now explicitly empty, not mapped to tattoo ownership. Opt-in tattoo_checkout uses the observed STORE cart format and reviewed tattoo prices, validates owned career, supports one permanent design copy, stable item/instance receipts, and atomic retry-safe VC debit/ownership. Default clothing mode still rejects tattoo IDs and now filters inventory to its catalog. Twelve focused tests pass. Native placement save and multiple copies of the same design remain unverified; v92 live one-design checkout is prepared, not yet enabled.
+
+V92 one-design tattoo checkout test enabled after all269 tests passed. Save/settings backup verified on D:/Codex-NBA2K20-Backups/20261107-060848 (C: reserve check failed); SQLite ledger backed up there before an explicitly requested 300000-VC grant. Idempotent operation operator-extra-300k-20261107 changed balance1100 to301100. Native purchase/apply/reload remains pending live verification.
+
+Wheels browsing (2026-11-08): missing WHEELZ layout caused a null active-cell crash at RVA131FC80. The installed hierarchy and WHEELZ store type now have bounded validation. Captured catalog page is PAGE:TKWORLD_WHEELZ_STORE. The first skateboard-only catalog left the other five vehicle groups empty; v104 supplies 101 verified installed parts across all six groups and all 23 leaf categories, including ancestor PAGE and PARTS tags. Startup rejects empty parent or leaf categories. Native thumbnail DDS files are converted to PNG using verified shared archive members; packed game files are preserved. The live Legend rank and all native rank-derived flags were already set, including Wheels rewards41–44. No global unlock bypass was added. All286 tests pass. Vehicle checkout remains excluded from the clothing adapter until its native request and receipt behavior are verified; vehicle equip, riding and reload persistence are still pending.
+
+### Wheels artwork correction (2026-11-08)
+The installed archive thumbnail lookup displayed clothing for vehicle category names and has been retired. Six reviewed vehicle covers are now stored in assets/wheels-categories/categories-v1.json and installed through install_store_category_art.py with WHEELZ support. Layout v3 uses the matching family cover for every nested category. Focused catalog/layout checks: 13 passed. Live visual confirmation remains pending; vehicle checkout and riding are not yet verified.
+
+
+### Wheels checkout (2026-11-09)
+The live 39-part cart uses the existing permanent-item request shape (store item type, savebound=false, count=1). Wheels opt-in now includes reviewed vehicle IDs in checkout and durable inventory responses. Focused tests cover authorization, invalid type/quantity/price, retry stability and ownership after adapter reload. Live purchase, native equipment selection and riding remain pending. The earlier claim that Wheels is always excluded from checkout is superseded when wheels_store is enabled.
+
+
+Wheels equipment follow-up: the purchased body is durable in the ownership ledger. The native Equipment menu queries PAGE:MYPLAYER_EQUIPMENT; the adapter now accepts that authorized request and returns vehicle parts only, while closet queries exclude them. Focused checkout/inventory checks: 13 passed. Native equipment selection/riding remain unverified.
+
+
+Live validation (2026-11-09): user confirmed skateboard purchase, Equipment visibility, riding and persistence after reload. Wheel customization also persists; user confirmed the same purchase/equip/ride/save flow for scooters. Cruiser, BMX, Low Rider and Hoverboard remain pending live validation.
+
+Parts artwork revision (2026-11-09): assets/wheels-categories/categories-v3.json binds 21 nested categories to explicit part artwork, including preserved skateboard wheels. Layout v5 replaces repeated complete-bike covers with wheels, saddles, handlebars, accessories, bare frames, forks and fenders. Installed files and catalog bindings validated; 14 focused checks pass. Live artwork check pending.
+
+
+Live validation follow-up (2026-11-09): user confirmed Cruiser and BMX purchase/equip/riding/reload persistence. Expanded Low Rider catalog v3 provides 40 base frames and matching installed parts; user confirmed custom parts work and persist after reload. Hoverboard riding and ownership/equipment persistence after reload are also confirmed. Vehicle and nested parts artwork were visually confirmed. All six ride families now have user-reported live persistence validation. Gatorade catalog/checkout/consumption remains unverified; next step is a bounded shop-entry request capture.
+
+
+## Outdoor Buy Boost checkout — 2026-11-11
+
+The outdoor stand requests prices through service `5978B00C`. The local test
+uses 200 VC per product for both singles and ten-packs. This is the configured
+test price. The original retail prices have yet to be recovered.
+
+Checkout uses the shared `853DA8F7` purchase service. The loopback server
+enables boost checkout when constructed with `boost_prices` for all twelve
+product IDs, an owner-scoped career registry, the reward ledger, and the
+shared attribute purchase route. Use the same prices for
+`NativeConsumablePrices` and `NativeBoostCheckout`.
+
+The server verifies the career and the quoted prices before committing the
+entire cart. Singles grant one use and ten-packs grant ten uses. Purchases
+update stock and the VC balance in one transaction. A replay with the same
+transport request ID and cart does not charge again. A new request ID allows
+an intentional repeat purchase. Attribute purchases still use their existing
+handler.
+
+The player confirmed checkout in the live PC client. Automated tests cover
+a cart containing all twelve products, request replay, and persisted stock.
+Client inventory after career reload and boost effects and consumption in a
+completed game still need live verification. Gatorade remains a separate
+untested flow.

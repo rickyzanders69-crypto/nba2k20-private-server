@@ -184,3 +184,35 @@ class RegistrationTests(unittest.TestCase):
                        {'career_registration_db': 'unused', 'career_registration_operation': 'test'}):
             with self.assertRaises(ValueError):
                 ResearchServer(0, **kwargs)
+
+
+class AutomaticRegistrationTests(unittest.TestCase):
+    def test_automatic_builds_retry_restart_ownership_and_identical_new_creation(self):
+        from server.mycareer.registration import AutomaticCareerRegistration
+        with tempfile.TemporaryDirectory() as folder:
+            db=Path(folder)/'registry.sqlite3'
+            registry=AutomaticCareerRegistration(db,'player-one')
+            first=registry.register(request_build())
+            second=registry.register(request_build(1))
+            self.assertNotEqual(response_id(first),response_id(second))
+            reopened=AutomaticCareerRegistration(db,'player-one')
+            self.assertEqual(first,reopened.register(request_build()))
+            assigned=request_build().replace(struct.pack('>IIQ',SAVE_ID,QWORD,0),struct.pack('>IIQ',SAVE_ID,QWORD,response_id(first)))
+            self.assertEqual(first,reopened.register(assigned))
+            foreign=AutomaticCareerRegistration(db,'player-two')
+            with self.assertRaises(ValueError):foreign.register(assigned)
+            with self.assertRaises(ValueError):foreign.attribute_caps(response_id(first))
+            other=foreign.register(request_build())
+            self.assertNotEqual(response_id(first),response_id(other))
+            reopened.complete_creation(response_id(first))
+            third=reopened.register(request_build())
+            self.assertNotEqual(response_id(first),response_id(third))
+            self.assertEqual(first,reopened.register(assigned))
+
+    def test_concurrent_initial_retries_have_one_identity(self):
+        from server.mycareer.registration import AutomaticCareerRegistration
+        with tempfile.TemporaryDirectory() as folder:
+            registry=AutomaticCareerRegistration(Path(folder)/'registry.sqlite3','player')
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                ids=list(pool.map(lambda _:response_id(registry.register(request_build())),range(16)))
+            self.assertEqual(len(set(ids)),1)

@@ -1,9 +1,85 @@
 import unittest
 import zlib
+import copy
+from tools.scripts.neighborhood_clothing_catalog import add_shoe_store_layout
+from tools.scripts.neighborhood_clothing_catalog import extend_native_socks, extend_native_accessories
 from tools.scripts.neighborhood_clothing_catalog import extend_neighborhood_tops, extend_neighborhood_clothing, extend_native_sneakers, organize_sneaker_brands, bind_installed_category_images
 
 
 class NeighborhoodClothingCatalogTests(unittest.TestCase):
+    def test_accessory_groups_preserve_native_side_and_slot(self):
+        for group, name, slot in (
+                ('HEADBANDS', 'acc_headband_synthetic', 'HEAD'),
+                ('ARM SLEEVES', 'acc_armsleeve_full_synthetic_left', 'ARM_LEFT'),
+                ('ARM SLEEVES', 'acc_armsleeve_full_synthetic_right', 'ARM_RIGHT'),
+                ('WRISTBANDS', 'acc_wristband_short_synthetic_left', 'WRIST_LEFT'),
+                ('WRISTBANDS', 'acc_wristband_short_synthetic_right', 'WRIST_RIGHT'),
+                ('LEG SLEEVES', 'acc_legsleeve_synthetic_left', 'LEG_LEFT'),
+                ('LEG SLEEVES', 'acc_leglseeve_synthetic_right', 'LEG_RIGHT')):
+            definitions = [{'cname': name, 'name_crc': zlib.crc32(name.encode()),
+                            'slot_crc': zlib.crc32(slot.encode())}]
+            products = [{'cname': name, 'item_id': 987, 'embedded_item_id': 987, 'flags': 0x4004}]
+            result, layout = extend_native_accessories(self.items, self.layout, definitions,
+                [name], products, group=group, logo_guid='store/image/accessories.png')
+            self.assertEqual(layout['SWAGS'][0][0][0]['title'], group)
+            self.assertEqual(result[-1]['cname'], name)
+            event_product = [dict(products[0], flags=0x544004)]
+            if group == 'LEG SLEEVES':
+                extend_native_accessories(self.items, self.layout, definitions,
+                    [name], event_product, group=group, logo_guid='store/image/accessories.png')
+            else:
+                with self.assertRaises(ValueError):
+                    extend_native_accessories(self.items, self.layout, definitions,
+                        [name], event_product, group=group, logo_guid='store/image/accessories.png')
+            with self.assertRaises(ValueError):
+                extend_native_accessories(self.items, self.layout,
+                    [dict(definitions[0], slot_crc=zlib.crc32(b'SOCKS'))], [name], products,
+                    group=group, logo_guid='store/image/accessories.png')
+        with self.assertRaises(ValueError):
+            extend_native_accessories(self.items, self.layout, [], [], [],
+                group='UNKNOWN', logo_guid='store/image/accessories.png')
+
+    def test_socks_require_native_slot_product_and_ordinary_flags(self):
+        name = 'acc_sock_synthetic_crew'
+        definitions = [{'cname': name, 'name_crc': zlib.crc32(name.encode()),
+                        'slot_crc': zlib.crc32(b'SOCKS')}]
+        products = [{'cname': name, 'item_id': 567, 'embedded_item_id': 567, 'flags': 0x4004}]
+        before = copy.deepcopy((self.items, self.layout))
+        args = (self.items, self.layout, definitions, [name], products)
+        result, layout = extend_native_socks(*args, logo_guid='store/image/socks.png')
+        self.assertEqual((self.items, self.layout), before)
+        self.assertEqual(result[-1]['item_id'], 567)
+        self.assertEqual(result[-1]['price'], 0)
+        self.assertEqual(layout['SWAGS'][0][0][0]['title'], 'SOCKS')
+        self.assertNotIn(12345, result[-1]['tag_crcs'])
+        for flags in (0x544004, 0x4003, None):
+            with self.assertRaises(ValueError):
+                extend_native_socks(*args[:-1], [dict(products[0], flags=flags)],
+                                    logo_guid='store/image/socks.png')
+        for slot in (b'TOP', b'SHOES'):
+            with self.assertRaises(ValueError):
+                extend_native_socks(self.items, self.layout,
+                    [dict(definitions[0], slot_crc=zlib.crc32(slot))], [name], products,
+                    logo_guid='store/image/socks.png')
+        with self.assertRaises(ValueError):
+            extend_native_socks(result, layout, definitions, [name], products,
+                                logo_guid='store/image/socks.png')
+
+    def test_shoe_directory_reuses_brands_without_changing_swags(self):
+        source = {'version': 4, 'SWAGS': [[[dict(title=name, tag='STORE_CATEGORY:SHOES_'+name,
+                     logo_guid='store/image/'+name) for name in ('NIKE','ADIDAS','JORDAN')]]]}
+        before = copy.deepcopy(source)
+        result = add_shoe_store_layout(source)
+        self.assertEqual(source, before)
+        self.assertEqual(result['SWAGS'], source['SWAGS'])
+        self.assertEqual(result['FOOTLOCKER'], source['SWAGS'])
+        self.assertEqual(result['version'], 5)
+        with self.assertRaises(ValueError):
+            add_shoe_store_layout(result)
+        source['SWAGS'][0][0].pop()
+        with self.assertRaises(ValueError):
+            add_shoe_store_layout(source)
+
     def setUp(self):
         self.items=[{'item_id':1,'cname':'old','tag_crcs':[12345,zlib.crc32(b'STORE_CATEGORY:OLD')]}]
         self.layout={'version':1,'SWAGS':[[[{'title':'old','tag':'STORE_CATEGORY:OLD',

@@ -9,9 +9,10 @@ import threading
 from pathlib import Path
 from tools.scripts.profile_bundle import MAX_BYTES
 from server.profile_store import LocalProfileStore
-from server.mycareer.registration import LocalCareerRegistration
+from server.mycareer.registration import LocalCareerRegistration, AutomaticCareerRegistration
 from server.mycareer.pricing import attribute_price_response, VC_PER_POINT
 from server.mycareer.native_attribute_checkout import NativeAttributeCheckout
+from server.stores.native_boost_checkout import NativeBoostCheckout, is_boost_checkout
 from server.name_validation import name_validation_response
 from server.mycareer.rewards import CareerRewardLedger, load_reward_policy
 from tools.scripts.profile_sync_fixture import ProfileSyncFixture, STORE_PROBE_ROUTES
@@ -29,8 +30,9 @@ class ResearchServer(ThreadingHTTPServer):
                  negative_account_data=False, minimal_account_data=False, profile_bundle=None,
                  session_update=False, upload_probe=False, profile_store=None, name_validation=False,
                  reward_ledger=None, reward_policy=None, vc_probe=False, upgrade_price_probe=False,
-                 career_create_probe=False, career_registration_db=None, career_registration_operation=None,
-                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None, neighborhood_probe=False, store_probe=False, store_catalog_path=None, store_layout_path=None, clothing_checkout=False, store_career_id=None):
+                 career_create_probe=False, career_registration_db=None, career_registration_operation=None, career_registration_owner=None,
+                 creation_potential=None, badge_update_probe=False, badge_update_contracts=None, badge_contract_resolver=None,
+                 attribute_prices=False, attribute_purchase_probe=False, attribute_purchase_limits=None, neighborhood_probe=False, store_probe=False, store_catalog_path=None, store_layout_path=None, clothing_checkout=False, store_career_id=None, shoe_store=False, nba_store=False, tattoo_store=False, tattoo_checkout=False, appearance_uploads=False, wheels_store=False, boost_prices=None):
         # Binding is deliberately fixed; there is no option to expose it remotely.
         if sum((negative_login, missing_session_key, negative_account_data, minimal_account_data, profile_bundle is not None, profile_store is not None)) > 1:
             raise ValueError("choose only one protocol probe")
@@ -39,6 +41,12 @@ class ResearchServer(ThreadingHTTPServer):
         if (session_update or upload_probe) and profile_bundle is None and profile_store is None:
             raise ValueError("session/update probes require a private profile bundle")
         self.profile_store = LocalProfileStore(profile_store) if profile_store is not None else None
+        if type(appearance_uploads) is not bool or (appearance_uploads and self.profile_store is None):
+            raise ValueError('appearance uploads require profile storage')
+        self.appearance_uploads = None
+        if appearance_uploads:
+            from server.appearance_uploads import LocalAppearanceUploads
+            self.appearance_uploads = LocalAppearanceUploads(self.profile_store.directory / 'appearance')
         if reward_ledger is not None and self.profile_store is None:
             raise ValueError('reward ledger requires profile storage')
         if reward_policy is not None and reward_ledger is None:
@@ -53,12 +61,21 @@ class ResearchServer(ThreadingHTTPServer):
         self.upgrade_price_shape = None
         if career_create_probe and self.profile_store is None:
             raise ValueError('career creation probe requires profile storage')
-        if (career_registration_db is None) != (career_registration_operation is None):
+        if career_registration_operation is not None and career_registration_owner is not None:
+            raise ValueError("choose automatic owner or explicit operation")
+        if (career_registration_db is None) != (career_registration_operation is None and career_registration_owner is None):
             raise ValueError("registration database and operation must be supplied together")
         if career_registration_db is not None and (self.profile_store is None or career_create_probe):
             raise ValueError("registration requires profile storage and excludes negative probe")
-        self.career_registration = (LocalCareerRegistration(career_registration_db, career_registration_operation)
-                                    if career_registration_db is not None else None)
+        if creation_potential is not None and career_registration_db is None:
+            raise ValueError('creation potential requires a controlled registration operation')
+        if badge_update_probe and career_registration_db is None:
+            raise ValueError('badge probe requires a career registry')
+        self.career_registration = (LocalCareerRegistration(career_registration_db, career_registration_operation,
+                                                           creation_potential=creation_potential)
+                                    if career_registration_operation is not None else None)
+        if career_registration_owner is not None:
+            self.career_registration = AutomaticCareerRegistration(career_registration_db,career_registration_owner,creation_potential=creation_potential)
         if attribute_prices and (self.career_registration is None or not vc_probe):
             raise ValueError('attribute prices require registration and VC transport')
         self.attribute_prices = attribute_prices
@@ -67,6 +84,7 @@ class ResearchServer(ThreadingHTTPServer):
         self.attribute_purchase_shape = None
         self.attribute_purchase_successes = 0
         self.attribute_purchase_rejection = None
+        self.attribute_quote_rejection = None
         if neighborhood_probe and self.profile_store is None:
             raise ValueError('Neighborhood probe requires profile storage')
         self.neighborhood_shape = None
@@ -76,12 +94,22 @@ class ResearchServer(ThreadingHTTPServer):
         if store_catalog_path is not None and (not store_probe or self.profile_store is None):
             raise ValueError('store catalog requires store routing and profile storage')
         from server.stores.catalog import NativeStoreCatalog, NativeStoreLayout
-        self.store_catalog = NativeStoreCatalog(store_catalog_path) if store_catalog_path is not None else None
+        if shoe_store and store_catalog_path is None:
+            raise ValueError('shoe store requires a reviewed catalog')
+        self.store_catalog = NativeStoreCatalog(store_catalog_path, shoe_store=shoe_store,nba_store=nba_store,tattoo_store=tattoo_store,wheels_store=wheels_store) if store_catalog_path is not None else None
         self.store_catalog_responses = 0
         self.store_checkout_shape = None
         if store_layout_path is not None and self.store_catalog is None:
             raise ValueError('store layout requires an explicit catalog')
         self.store_layout = NativeStoreLayout(store_layout_path) if store_layout_path is not None else None
+        if type(wheels_store) is not bool:
+            raise ValueError('invalid Wheels mode')
+        if wheels_store:
+            import json
+            if self.store_catalog is None or self.store_layout is None:
+                raise ValueError('Wheels browsing requires catalog and layout')
+            from server.stores.catalog import validate_wheels_catalog_binding
+            validate_wheels_catalog_binding(store_catalog_path, store_layout_path)
         self.store_layout_responses = 0
         self.store_inventory_responses = 0
         self.store_inventory_rejection = None
@@ -100,11 +128,33 @@ class ResearchServer(ThreadingHTTPServer):
             raise ValueError('purchases require prices, registry, ledger and exclude negative probe')
         self.attribute_checkout = (NativeAttributeCheckout(self.reward_ledger,self.career_registration,attribute_purchase_limits)
                                    if attribute_purchase_limits is not None else None)
+        self.boost_checkout = None
+        if boost_prices is not None:
+            if self.attribute_checkout is None or not isinstance(self.career_registration, AutomaticCareerRegistration):
+                raise ValueError('boost checkout requires the shared purchase route and an owner-scoped registry')
+            self.boost_checkout = NativeBoostCheckout(self.reward_ledger, prices=boost_prices)
+        self.badge_checkout = None
+        if badge_update_contracts is not None or badge_contract_resolver is not None:
+            if badge_update_probe or self.reward_ledger is None or self.career_registration is None:
+                raise ValueError('badge confirmation requires registry and ledger; excludes negative probe')
+            from server.mycareer.native_badge_checkout import NativeBadgeCheckout
+            self.badge_checkout = NativeBadgeCheckout(self.reward_ledger,self.career_registration,badge_update_contracts or (),resolve_contract=badge_contract_resolver)
+        if tattoo_store:
+            import json
+            if self.store_layout is None or store_layout_path is None:
+                raise ValueError('tattoo browsing requires native tattoo layout')
+            from server.stores.catalog import validate_tattoo_layout_binding
+            validate_tattoo_layout_binding(store_catalog_path,store_layout_path)
+        if type(tattoo_checkout) is not bool or (tattoo_checkout and not (tattoo_store and clothing_checkout)):
+            raise ValueError('tattoo checkout requires tattoo browsing and checkout')
         if clothing_checkout:
-            if self.store_catalog is None or self.reward_ledger is None or store_career_id is None:
+            if self.store_catalog is None or self.reward_ledger is None or (store_career_id is None and self.career_registration is None):
                 raise ValueError('clothing checkout requires catalog, ledger and verified career')
             from server.stores.native_checkout import NativeClothingCheckout
-            self.clothing_checkout = NativeClothingCheckout(self.reward_ledger,self.store_catalog,store_career_id)
+            self.clothing_checkout = NativeClothingCheckout(self.reward_ledger,self.store_catalog,
+                None if self.career_registration is not None else store_career_id,
+                verify_career=self.career_registration._registered_build if self.career_registration is not None else None,
+                tattoo_checkout=tattoo_checkout,wheels_checkout=wheels_store)
         if name_validation and self.profile_store is None:
             raise ValueError('name validation experiment requires profile storage')
         self.profile_fixture = (ProfileSyncFixture(profile_bundle, session_update=session_update,
@@ -117,8 +167,10 @@ class ResearchServer(ThreadingHTTPServer):
                                                   attribute_purchase_probe=attribute_purchase_probe,
                                                   attribute_purchase=self.attribute_checkout is not None,
                                                   neighborhood_probe=neighborhood_probe,
-                                                  store_probe=store_probe)
+                                                  store_probe=store_probe,
+                                                  badge_update_probe=badge_update_probe or self.badge_checkout is not None)
                                 if profile_bundle is not None or self.profile_store is not None else None)
+        self.badge_update_shape = None
         self.upload_commits = 0
         self.profile_counts = {path: 0 for path in self.profile_fixture.routes} if self.profile_fixture else {}
         self.upload_probe = upload_probe
@@ -195,6 +247,7 @@ class ResearchHandler(BaseHTTPRequestHandler):
                                                     'purchases_enabled': self.server.attribute_checkout is not None,
                                                     'purchase_success_responses': self.server.attribute_purchase_successes,
                                                     'last_purchase_rejection': self.server.attribute_purchase_rejection,
+                                                    'last_quote_rejection': self.server.attribute_quote_rejection,
                                                     'last_quote_matches_stored_levels': self.server.attribute_quote_levels_match,
                                                     'last_purchase_shape': self.server.attribute_purchase_shape},
                              'neighborhood': {'implemented': False, 'last_search_shape': self.server.neighborhood_shape},
@@ -251,7 +304,8 @@ class ResearchHandler(BaseHTTPRequestHandler):
         purchase_probe_route = profile_route and profile_path == '/research/attribute-purchase-probe'
         neighborhood_route = profile_route and profile_path == '/research/world-search-probe'
         store_probe_route = profile_route and profile_path in STORE_PROBE_ROUTES
-        diagnostic_route = vc_earn_route or price_route or career_create_route or purchase_probe_route or neighborhood_route or store_probe_route
+        badge_probe_route = profile_route and profile_path == '/research/badge-update-probe'
+        diagnostic_route = badge_probe_route or vc_earn_route or price_route or career_create_route or purchase_probe_route or neighborhood_route or store_probe_route
         if upload_route:
             with self.server.profile_lock:
                 self.server.upload_attempts += 1
@@ -308,10 +362,18 @@ class ResearchHandler(BaseHTTPRequestHandler):
                     with self.server.profile_lock:
                         self.server.store_checkout_shape = checkout_shape
                 try:
-                    body = self.server.attribute_checkout.purchase(b''.join(upload_parts))
-                    with self.server.profile_lock:
-                        self.server.attribute_purchase_successes += 1
-                        self.server.attribute_purchase_rejection = None
+                    request = b''.join(upload_parts)
+                    boost_checkout = self.server.boost_checkout
+                    if boost_checkout is not None and is_boost_checkout(request):
+                        body = boost_checkout.response(
+                            request, registration=self.server.career_registration,
+                            request_ids=self.headers.get_all('VC-Request-ID', []),
+                        )
+                    else:
+                        body = self.server.attribute_checkout.purchase(request)
+                        with self.server.profile_lock:
+                            self.server.attribute_purchase_successes += 1
+                            self.server.attribute_purchase_rejection = None
                 except ValueError as error:
                     # Native failure callback remains recoverable; no grant or
                     # debit occurs for rejected orders. Never log request values.
@@ -335,19 +397,54 @@ class ResearchHandler(BaseHTTPRequestHandler):
                     self.server.profile_counts[profile_path] += 1
                 self.respond(200,body,'application/octet-stream',fieldlist_size=len(body))
                 return
+            if badge_probe_route:
+                from server.mycareer.badge_updates import parse_badge_changes
+                from tools.scripts.profile_sync_fixture import result_records
+                try:
+                    request = b''.join(upload_parts)
+                    career_id, changes = parse_badge_changes(request)
+                    self.server.career_registration._registered_build(career_id)
+                    shape = {'parsed': True, 'change_count': len(changes)}
+                    body = (self.server.badge_checkout.confirm(request) if self.server.badge_checkout is not None
+                            else gzip.compress(result_records(0x0BADC0DE)+bytes(16),mtime=0))
+                except ValueError:
+                    shape = {'parsed': False}
+                    body = gzip.compress(result_records(0x0BADC0DE)+bytes(16),mtime=0)
+                except (OSError,sqlite3.Error):
+                    self.respond(503,b'{"error":"badge storage unavailable"}','application/json')
+                    return
+                with self.server.profile_lock:
+                    self.server.badge_update_shape = shape
+                    self.server.profile_counts[profile_path] += 1
+                self.respond(200,body,'application/octet-stream',fieldlist_size=len(body))
+                return
             if quote_route:
                 try:
                     body = attribute_price_response(b''.join(upload_parts), self.server.career_registration)
+                    from tools.scripts.response_fixture import _unwrap
+                    quote_raw, _ = _unwrap(b''.join(upload_parts))
+                    quote_career = next(struct.unpack_from('>Q', quote_raw, offset+8)[0]
+                                        for offset in range(0,len(quote_raw)-16,16)
+                                        if struct.unpack_from('>I',quote_raw,offset)[0] == 0xD5E5F21D)
+                    self.server.career_registration.complete_creation(quote_career)
                     if self.server.attribute_checkout is not None:
                         match=self.server.attribute_checkout.quote_levels_match(b''.join(upload_parts))
                         with self.server.profile_lock:self.server.attribute_quote_levels_match=match
-                except ValueError:
+                except ValueError as error:
+                    labels = {'price request exceeds bound', 'unexpected price framing',
+                              'unexpected price field', 'invalid price attributes',
+                              'invalid price metadata', 'unknown quote career',
+                              'invalid registered build', 'invalid price attribute or level'}
+                    with self.server.profile_lock:
+                        self.server.attribute_quote_rejection = (str(error) if str(error) in labels
+                                                                 else 'invalid quote framing')
                     self.respond(400, b'{"error":"invalid attribute quote request"}', 'application/json')
                     return
                 except (OSError, sqlite3.Error):
                     self.respond(503, b'{"error":"quote storage unavailable"}', 'application/json')
                     return
                 with self.server.profile_lock:
+                    self.server.attribute_quote_rejection = None
                     self.server.profile_counts[profile_path] += 1
                 self.respond(200, body, 'application/octet-stream', fieldlist_size=len(body))
                 return
@@ -494,7 +591,21 @@ class ResearchHandler(BaseHTTPRequestHandler):
                         or not 0 < int(value) < admitted_length):
                     self.respond(400, b'{"error":"invalid upload boundary"}', "application/json")
                     return
-                payload = b"".join(upload_parts)[int(value):]
+                request = b"".join(upload_parts)
+                payload = request[int(value):]
+                if self.server.appearance_uploads is not None and not payload.startswith(b'BNH"'):
+                    try:
+                        body = self.server.appearance_uploads.put(request[:int(value)], payload)
+                    except ValueError:
+                        self.respond(400, b'{"error":"appearance upload rejected"}', 'application/json')
+                        return
+                    except OSError:
+                        self.respond(503, b'{"error":"appearance storage unavailable"}', 'application/json')
+                        return
+                    with self.server.profile_lock:
+                        self.server.profile_counts[profile_path] += 1
+                    self.respond(200, body, 'application/octet-stream', fieldlist_size=len(body))
+                    return
                 try:
                     self.server.profile_store.put(payload)
                 except ValueError:
@@ -593,7 +704,7 @@ def main():
                         help='Experimental 100 VC per point attribute quotes; no purchases')
     parser.add_argument('--attribute-purchase-probe', action='store_true',
                         help='Negative checkout transport probe; no debit or upgrade success')
-    parser.add_argument('--attribute-purchase-limits',type=Path,
+    parser.add_argument('--attribute-purchase-limits',type=Path,action='append',
                         help='Opt-in purchases for one career with operator-verified native limits')
     parser.add_argument('--career-create-probe', action='store_true',
                         help='Negative career registration probe; shape only, no IDs or save success')
@@ -601,7 +712,11 @@ def main():
                         help='Controlled single-operation build registry; requires profile storage')
     parser.add_argument('--career-registration-operation',
                         help='Unique operator-issued operation for one intentionally new test save')
+    parser.add_argument('--shoe-store', action='store_true',
+                        help='Serve the native shoe-store page from explicitly tagged catalog items')
     args = parser.parse_args()
+    if args.shoe_store and args.store_catalog is None:
+        parser.error('--shoe-store requires --store-catalog')
     if args.store_probe and args.profile_store is None:
         parser.error('--store-probe requires --profile-store')
     if args.store_catalog is not None and (not args.store_probe or args.profile_store is None):
@@ -667,7 +782,8 @@ def main():
                         store_catalog_path=args.store_catalog,
                         store_layout_path=args.store_layout,
                         clothing_checkout=args.clothing_checkout,
-                        store_career_id=args.store_career_id) as server:
+                        store_career_id=args.store_career_id,
+                        shoe_store=args.shoe_store) as server:
         print(f"Research fixture server: http://127.0.0.1:{server.server_port}", flush=True)
         print("Synthetic fixtures only; MyCAREER/MyPARK are not implemented.", flush=True)
         try:

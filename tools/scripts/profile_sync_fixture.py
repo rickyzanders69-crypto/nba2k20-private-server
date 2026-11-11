@@ -28,11 +28,15 @@ def qword(field, value):
 
 
 class ProfileSyncFixture:
-    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False, attribute_purchase_probe=False, attribute_purchase=False, neighborhood_probe=False, store_probe=False):
+    def __init__(self, bundle=None, *, session_update=False, upload_probe=False, store=None, name_validation=False, vc_probe=False, upgrade_price_probe=False, career_create_probe=False, career_registration=False, attribute_prices=False, attribute_purchase_probe=False, attribute_purchase=False, neighborhood_probe=False, store_probe=False, badge_update_probe=False):
         self.routes = frozenset(ROUTES | ({'/Session/update'} if session_update else set()))
         if store is not None and (bundle is not None or upload_probe):
             raise ValueError("store cannot be combined with fixture/probe")
         self.store = store
+        self.badge_update_probe = badge_update_probe
+        if badge_update_probe:
+            if store is None:raise ValueError('badge probe requires profile storage')
+            self.routes = self.routes | {'/research/badge-update-probe'}
         if store_probe and store is None:
             raise ValueError('store probe requires profile storage')
         self.store_probe = store_probe
@@ -102,7 +106,7 @@ class ProfileSyncFixture:
         bundle = self.store.read() if self.store is not None else self.bundle
         records = result_records()
         payload = b''
-        if path == '/Session/login' or (path == '/Session/update' and (self.upgrade_price_probe or self.career_create_probe or self.career_registration or self.neighborhood_probe or self.store_probe)):
+        if path == '/Session/login' or (path == '/Session/update' and (self.upgrade_price_probe or self.career_create_probe or self.career_registration or self.neighborhood_probe or self.store_probe or self.badge_update_probe)):
             entries = ((0x010A933A, '/research/account-data'),
                        (0x8C8B8BF4, '/research/userdata-enumerate'),
                        (0xCA7A1109, '/research/userdata-download'))
@@ -134,6 +138,8 @@ class ProfileSyncFixture:
                 entries += ((0xEF890E83, '/research/career-create-probe'),)
             if self.career_registration:
                 entries += ((0xEF890E83, '/research/career-register'),)
+            if self.badge_update_probe:
+                entries += ((0x83B654D4, '/research/badge-update-probe'),)
             catalog = _build_entries(tuple((key, f'http://127.0.0.1:{port}{uri}'.encode())
                                            for key, uri in entries))
             records += qword(0xDA780E45, 1)

@@ -25,6 +25,12 @@ def fixture(rows=2, column_order=False, text=b"LOCAL-ONLY\0"):
 
 
 class ServiceFixtureTests(unittest.TestCase):
+    def test_duplicate_upload_route_is_rejected_before_login(self):
+        from tools.scripts.service_fixture import _build_entries
+        with self.assertRaisesRegex(ValueError, "duplicate service identifier"):
+            _build_entries(((0x8290B650, b"/research/userdata-upload"),
+                            (0x8290B650, b"/research/tattoo-image-upload-probe")))
+
     def test_account_sync_catalog_routes_only_the_two_traced_operations(self):
         from tools.scripts.service_fixture import build_account_sync_routing_fixture
         data = build_account_sync_routing_fixture()

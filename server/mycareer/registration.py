@@ -71,16 +71,21 @@ def validated_build(data):
 
 
 class LocalCareerRegistration:
-    def __init__(self, database, operation):
+    def __init__(self, database, operation, *, creation_potential=None):
         if not isinstance(operation, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,96}', operation):
             raise ValueError('explicit local operation required')
         self.operation = operation
+        self.creation_potential = creation_potential
         self.database = Path(database)
         self.database.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as connection:
             connection.execute('''CREATE TABLE IF NOT EXISTS registrations (
                 sequence INTEGER PRIMARY KEY AUTOINCREMENT,
                 operation TEXT NOT NULL UNIQUE, digest TEXT NOT NULL, build BLOB NOT NULL)''')
+            connection.execute('''CREATE TABLE IF NOT EXISTS creation_potential_responses (
+                operation TEXT PRIMARY KEY, records BLOB NOT NULL)''')
+            connection.execute('''CREATE TABLE IF NOT EXISTS completed_creations (
+                operation TEXT PRIMARY KEY)''')
             connection.commit()
 
     def _connect(self):
@@ -99,8 +104,13 @@ class LocalCareerRegistration:
                 if row is None:
                     if claimed_id not in (0, 1):
                         raise ValueError('unknown registered career identity')
+                    additions = (self.creation_potential.records(build)
+                                 if self.creation_potential is not None else b'')
                     sequence = connection.execute('INSERT INTO registrations(operation,digest,build) VALUES (?,?,?)',
                         (self.operation, digest, build)).lastrowid
+                    if additions:
+                        connection.execute('INSERT INTO creation_potential_responses VALUES (?,?)',
+                                           (self.operation, additions))
                 else:
                     sequence, previous_digest, previous_build = row
                     if claimed_id not in (0, 1, sequence+1):
@@ -115,34 +125,62 @@ class LocalCareerRegistration:
         with closing(self._connect()) as connection:
             verified = connection.execute('SELECT sequence,digest,build FROM registrations WHERE operation=?',
                                           (self.operation,)).fetchone()
+            saved_additions = connection.execute(
+                'SELECT records FROM creation_potential_responses WHERE operation=?',
+                (self.operation,)).fetchone()
+            completed = connection.execute('SELECT 1 FROM completed_creations WHERE operation=?',
+                                           (self.operation,)).fetchone()
         if verified != (sequence, digest, build):
             raise OSError('registration readback failed')
         career_id = sequence + 1  # 0 and 1 are reserved in native save/import paths.
         if not 2 <= career_id <= 0x7FFFFFFFFFFFFFFF:
             raise ValueError('career identifier out of range')
-        return gzip.compress(result_records() + build + qword(SAVE_ID, career_id) + bytes(16), mtime=0)
+        if self.creation_potential is not None and self.creation_potential.activate is not None:
+            # Seed verified purchasing before acknowledging creation. If this
+            # fails, a retry resumes the committed identity, never creates one.
+            self.creation_potential.activate(career_id, build)
+        # Native creation registers again with its assigned ID. Both creation
+        # stages need the grant; sealing after normal career use prevents a
+        # later registration from replacing existing badge allocation accounting.
+        additions = saved_additions[0] if saved_additions and not completed else b''
+        if additions and self.creation_potential is not None:
+            additions = self.creation_potential.refresh_tuning(additions)
+        return gzip.compress(result_records() + build + qword(SAVE_ID, career_id)
+                             + additions + bytes(16), mtime=0)
 
-    def attribute_names(self, career_id):
-        """Validate this controlled operation before serving a read-only quote."""
+    def complete_creation(self, career_id):
+        self._registered_build(career_id)
         with closing(self._connect()) as connection:
-            row = connection.execute('SELECT sequence,digest,build FROM registrations WHERE operation=?',
-                                     (self.operation,)).fetchone()
+            connection.execute('''INSERT OR IGNORE INTO completed_creations(operation)
+                SELECT registrations.operation FROM registrations
+                JOIN creation_potential_responses USING(operation)
+                WHERE sequence=?''', (career_id-1,))
+            connection.commit()
+
+    def _registered_build(self, career_id):
+        """Resolve an existing local career by its assigned identity, not creation operation."""
+        if type(career_id) is not int or not 2 <= career_id <= 0x7fffffffffffffff:
+            raise ValueError('unknown quote career')
+        with closing(self._connect()) as connection:
+            row = connection.execute(
+                'SELECT sequence,digest,build FROM registrations WHERE sequence=?',
+                (career_id-1,)).fetchone()
         if row is None or career_id != row[0]+1:
             raise ValueError('unknown quote career')
-        build = row[2]
-        if hashlib.sha256(build).hexdigest() != row[1]:
+        if hashlib.sha256(row[2]).hexdigest() != row[1]:
             raise ValueError('invalid registered build')
+        return row
+
+    def attribute_names(self, career_id):
+        """Validate the selected local career before serving a read-only quote."""
+        build = self._registered_build(career_id)[2]
         return {struct.unpack_from('>I', build, offset+8)[0]
                 for offset in range(0, len(build), 16)
                 if struct.unpack_from('>I', build, offset)[0] == 0x68B693B2}
 
     def attribute_caps(self, career_id):
         """Native new-save request uses BDFE4551 for computed level caps."""
-        with closing(self._connect()) as connection:
-            row = connection.execute('SELECT sequence,digest,build FROM registrations WHERE operation=?',
-                                     (self.operation,)).fetchone()
-        if row is None or career_id != row[0]+1 or hashlib.sha256(row[2]).hexdigest()!=row[1]:
-            raise ValueError('invalid registered career')
+        row = self._registered_build(career_id)
         groups = {}
         for offset in range(0,len(row[2]),16):
             field,marker = struct.unpack_from('>II',row[2],offset)
@@ -153,3 +191,56 @@ class LocalCareerRegistration:
         if any(not 0<=cap<=75 for cap in groups[0xBDFE4551]):
             raise ValueError('registered cap out of range')
         return row[1],dict(zip(groups[0x68B693B2],groups[0xBDFE4551]))
+
+
+class AutomaticCareerRegistration(LocalCareerRegistration):
+    """Automatic creation lifecycle scoped to a server-established owner.
+
+    A pending build survives retries/restarts. Normal career use seals it;
+    a later creation, even with identical build data, gets a distinct identity.
+    The owner must come from trusted server session context, never request data.
+    This does not implement authentication or import zero-ID existing saves.
+    """
+    def __init__(self, database, owner, *, creation_potential=None):
+        if not isinstance(owner,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,96}',owner):
+            raise ValueError('trusted registration owner required')
+        super().__init__(database,'automatic-bootstrap',creation_potential=creation_potential)
+        self.owner=owner
+        with closing(self._connect()) as connection:
+            connection.execute('CREATE TABLE IF NOT EXISTS automatic_creations (owner TEXT NOT NULL, digest TEXT NOT NULL, operation TEXT NOT NULL UNIQUE, pending INTEGER NOT NULL, PRIMARY KEY(owner,digest,operation))')
+            connection.execute('CREATE UNIQUE INDEX IF NOT EXISTS one_pending_build ON automatic_creations(owner,digest) WHERE pending=1')
+            connection.commit()
+
+    def register(self, request):
+        import secrets
+        build,claimed=parse_registration(request)
+        digest=hashlib.sha256(build).hexdigest()
+        with closing(self._connect()) as connection:
+            connection.execute('BEGIN IMMEDIATE')
+            if claimed in (0,1):
+                row=connection.execute('SELECT operation FROM automatic_creations WHERE owner=? AND digest=? AND pending=1',(self.owner,digest)).fetchone()
+                operation=row[0] if row else 'auto-'+secrets.token_hex(24)
+                if row is None:
+                    connection.execute('INSERT INTO automatic_creations VALUES (?,?,?,1)',(self.owner,digest,operation))
+            else:
+                row=connection.execute('SELECT a.operation FROM automatic_creations a JOIN registrations r ON r.operation=a.operation WHERE a.owner=? AND r.sequence=? AND r.digest=?',(self.owner,claimed-1,digest)).fetchone()
+                if row is None:raise ValueError('unknown owned career identity')
+                operation=row[0]
+            connection.commit()
+        # Do not mutate a shared operation property: concurrent players/builds
+        # use independent adapters backed by the same atomic registry.
+        return LocalCareerRegistration(self.database,operation,creation_potential=self.creation_potential).register(request)
+
+    def _registered_build(self, career_id):
+        row=super()._registered_build(career_id)
+        with closing(self._connect()) as connection:
+            owned=connection.execute('SELECT 1 FROM automatic_creations a JOIN registrations r ON r.operation=a.operation WHERE a.owner=? AND r.sequence=?',(self.owner,career_id-1)).fetchone()
+        if owned is None:raise ValueError('unknown owned career identity')
+        return row
+
+    def complete_creation(self, career_id):
+        self._registered_build(career_id)
+        super().complete_creation(career_id)
+        with closing(self._connect()) as connection:
+            connection.execute('UPDATE automatic_creations SET pending=0 WHERE owner=? AND operation=(SELECT operation FROM registrations WHERE sequence=?)',(self.owner,career_id-1))
+            connection.commit()

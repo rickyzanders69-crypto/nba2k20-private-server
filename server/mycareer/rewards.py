@@ -46,6 +46,10 @@ class CareerRewardLedger:
                 account TEXT NOT NULL, digest TEXT NOT NULL,
                 amount INTEGER NOT NULL CHECK(amount >= 0), items TEXT NOT NULL,
                 PRIMARY KEY(account,digest))''')
+            connection.execute('''CREATE TABLE IF NOT EXISTS consumable_transactions (
+                account TEXT NOT NULL, operation TEXT NOT NULL, payload TEXT NOT NULL,
+                amount INTEGER NOT NULL CHECK(amount >= 0),
+                PRIMARY KEY(account,operation))''')
             connection.commit()
 
     def _connect(self):
@@ -70,8 +74,9 @@ class CareerRewardLedger:
             SELECT amount FROM game_rewards WHERE account=? UNION ALL
             SELECT amount FROM test_grants WHERE account=? UNION ALL
             SELECT -amount FROM attribute_purchases WHERE account=? UNION ALL
-            SELECT -amount FROM store_purchases WHERE account=?)''',
-                                  (account, account, account, account)).fetchone()[0]
+            SELECT -amount FROM store_purchases WHERE account=? UNION ALL
+            SELECT -amount FROM consumable_transactions WHERE account=?)''',
+                                  (account, account, account, account, account)).fetchone()[0]
 
     def grant_test_vc(self, *, account, operation, amount):
         """Operator-only test funds; no HTTP route and no fabricated game result."""

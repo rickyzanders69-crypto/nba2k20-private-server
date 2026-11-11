@@ -22,6 +22,27 @@ def price_request(career_id, names=(1, 2), levels=(0, 30)):
 
 
 class AttributePriceTests(unittest.TestCase):
+    def test_switching_registered_careers_uses_selected_build(self):
+        with tempfile.TemporaryDirectory() as folder:
+            database = Path(folder)/'registry.sqlite3'
+            first = LocalCareerRegistration(database, 'first-build')
+            first_id = response_id(first.register(request_build()))
+            second = LocalCareerRegistration(database, 'second-build')
+            request = bytearray(request_build())
+            for offset in range(0, len(request)-16, 16):
+                if struct.unpack_from('>I', request, offset)[0] == NAME:
+                    value = struct.unpack_from('>I', request, offset+8)[0]
+                    struct.pack_into('>I', request, offset+8, value+100)
+            second_id = response_id(second.register(bytes(request)))
+            for registry in (first, second):
+                self.assertTrue(attribute_price_response(price_request(first_id), registry))
+                self.assertTrue(attribute_price_response(price_request(second_id, (101, 102)), registry))
+                with self.assertRaises(ValueError):
+                    attribute_price_response(price_request(second_id), registry)
+                with self.assertRaises(ValueError):
+                    attribute_price_response(price_request(0), registry)
+            self.assertNotEqual(first.attribute_caps(first_id)[0], first.attribute_caps(second_id)[0])
+
     def test_cumulative_tables_decode_to_100_vc_for_every_point(self):
         with tempfile.TemporaryDirectory() as folder:
             registry = LocalCareerRegistration(Path(folder)/'registry.sqlite3', 'build')
@@ -88,6 +109,11 @@ class AttributePriceTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertEqual(int(size), len(body))
                 self.assertEqual(post('/research/attribute-prices', price_request(999))[0], 400)
+                self.assertEqual(server.attribute_quote_rejection, 'unknown quote career')
+                self.assertEqual(post('/research/attribute-prices', b'private-invalid-body')[0], 400)
+                self.assertNotIn('private', server.attribute_quote_rejection)
+                self.assertEqual(post('/research/attribute-prices', price_request(career_id))[0], 200)
+                self.assertIsNone(server.attribute_quote_rejection)
                 status, _, denied = post('/research/attribute-purchase-probe?private=secret', price_request(career_id))
                 self.assertEqual(status, 200)
                 self.assertEqual(struct.unpack_from('>I', gzip.decompress(denied), 8)[0], 0x0BADC0DE)
@@ -99,7 +125,7 @@ class AttributePriceTests(unittest.TestCase):
                 self.assertEqual(server.attribute_purchase_shape, {'parsed': False})
                 self.assertEqual(server.reward_ledger.balance('local-research-player'), 0)
                 self.assertEqual((root/'registry.sqlite3').read_bytes(), before)
-                self.assertEqual(server.profile_counts['/research/attribute-prices'], 1)
+                self.assertEqual(server.profile_counts['/research/attribute-prices'], 2)
             finally:
                 server.shutdown()
                 server.server_close()
