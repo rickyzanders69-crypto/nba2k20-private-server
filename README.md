@@ -1,15 +1,25 @@
 # NBA 2K20 Private Server Research
 
-Research project for restoring private MyCAREER and MyPARK functionality for an
-owned PC copy. Full online connection and playable modes are not restored.
+A private-server research project for NBA 2K20 on PC, focused on restoring
+MyCAREER and Neighborhood features for players who own the game.
 
-October 24: validated native profile uploads now persist in a single-profile
-loopback store. The live test reached the MyCAREER cutscene and MyPLAYER setup.
-The optional local name-validation service passed a live test: two responses
-completed and the player reached the completed build screen. Gameplay, career save/load and MyPARK
-remain unverified. See [the requirements matrix](docs/connection-requirements.md),
-[the profile probe setup](docs/profile-probe-server.md), and
-[the local profile store](docs/local-profile-store.md).
+## Current status
+
+The November 11, 2026 checkpoint includes these results from local PC testing.
+
+- **MyCAREER** supports skipping the intro, choosing a rookie team, and
+  reloading the resulting career. Attribute and badge upgrades have saved
+  and survived reload in tested builds.
+- **Neighborhood** loads and lets players walk around. Purchases and reload
+  persistence have been verified for tested clothing, shoes, tattoos, and rides.
+- **Buy Boost** checkout works in-game. The server tests cover all 12 boost
+  products, including mixed carts. In-game boost inventory after reload and
+  consumption during games still need verification.
+
+Community multiplayer, including playable Park and Rec matches, remains
+unverified. See the [latest checkpoint](docs/progress.md),
+[MyPLAYER progression](docs/full-player-potential.md), and
+[Neighborhood store notes](docs/neighborhood-stores.md).
 
 ## Project hub
 
@@ -19,12 +29,8 @@ remain unverified. See [the requirements matrix](docs/connection-requirements.md
 - [Setup and capture procedure](docs/setup.md)
 - [Confirmed progress and limitations](docs/progress.md)
 - [Login builder](docs/login-builder.md), [response checks](docs/login-response.md), and [partial response framing](docs/response-framing.md)
-- [Run the loopback research server](docs/research-server.md) — synthetic fixtures only
+- [Run the loopback research server](docs/research-server.md)
 - [How to contribute](CONTRIBUTING.md)
-
-Current phase: **verify the protocol**. The attempted TCP destination is process-correlated,
-and a matching HTTPS `/Session` URL was found in the executable. Login construction, response checks, and partial binary framing are mapped from code; neither MyCAREER nor MyPARK is restored. Start with a ready issue;
-leave blocked implementation tasks until their evidence dependencies are satisfied.
 
 ## Project structure
 
